@@ -114,10 +114,10 @@ PQN/PPO resume uses saved settings and keeps the same run directory. Incompatibl
 - `training/`: CLI, trainers, evaluation, metrics, optimizer, logging and checkpoint persistence.
 - `runtime/`, `experiments/`, `tools/`: process ownership, protected studies, source snapshots and diagnostics.
 - `configs/`, `runs/`, `tests/`, `docs/`: presets, per-game runs, validation and user documentation.
-- `third_party/`: unchanged pinned reference sources and their licenses.
-- `archive/`: preserved screen DDPG/PD, MPC and exact-survival research.
+- `models/_vendor/`, `tests/reference/`, `algorithms/licenses/`: minimal pinned runtime/test sources and upstream licenses; see [source attribution](docs/SOURCES.md).
+- `archive/` and `third_party/`: local research history and full reference checkouts, excluded from Git and distribution.
 
-Existing research data remains in measurements. Legacy run paths are maintained through a directory junction. Old RL commands are retired. Read the [migration and checkpoint notes](docs/MIGRATION.md), [archive overview](archive/README.md), and [API/extension guide](docs/API.md).
+Existing research data remains in measurements. Legacy run paths are maintained through a directory junction. Old RL commands are retired. Read the [migration and checkpoint notes](docs/MIGRATION.md) and [API/extension guide](docs/API.md). Historical archive files are available only in local checkouts that retained them.
 
 Git tracks source, documentation, tests, small validation summaries and asset provenance. Runs, checkpoints, TensorBoard events, measurements, generated verification packages/backups and archived local emulator binaries are excluded. Download QWOP assets with `flashgame-rl fetch-qwop` after cloning.
 

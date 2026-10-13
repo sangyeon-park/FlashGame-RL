@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 from runtime.paths import PROJECT_ROOT
 
-SOURCE_DIRECTORIES=('flashgame_rl','games','envs','models','algorithms','training','runtime','configs','experiments','examples','tools/benchmark','third_party')
+SOURCE_DIRECTORIES=('flashgame_rl','games','envs','models','algorithms','training','runtime','configs','experiments','examples','tools/benchmark')
 
 
 def source_files(root=PROJECT_ROOT):

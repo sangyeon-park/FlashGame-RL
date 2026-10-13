@@ -34,7 +34,7 @@ class SACFixtures:
 class SACTests(unittest.TestCase):
     def setUp(self):torch.set_num_threads(1)
     def test_defaults_match_pinned_cleanrl(self):
-        tree=ast.parse((resource_path('RL/reference/cleanrl_sac_atari.py')).read_text())
+        tree=ast.parse((Path(__file__).parent/'reference/cleanrl_sac_atari.py').read_text())
         node=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='Args')
         defaults={n.target.id:n.value for n in node.body if isinstance(n,ast.AnnAssign)}
         config=SACConfig()

@@ -272,7 +272,7 @@ def prepare(algorithm,frames,profile_only=False,completion_aligned=False,env_con
         fast_offpolicy_config=c.to_dict(),profile_only=profile_only,profile_algorithms=['flashsac_discrete','fasttd3_keys'],
         jobs=[dict(key=algorithm,algorithm=algorithm,output=str(output),source_root=str(source),device='cuda',env_config=env.to_dict())],
         differences=differences,initialization='from_scratch_only',preflight_frames=131072,
-        references={k:read(root/f'RL/reference/fast_offpolicy/{k}/provenance.json') for k in ['fasttd3','flashsac']})
+        references={k:read(root/f'algorithms/licenses/{k}.provenance.json') for k in ['fasttd3','flashsac']})
     write(group/'manifest.json',manifest);write(group/'preview.json',dict(config=c.to_dict(),differences=differences,
         updates=collect_events(0,math.ceil(frames/128)*128,c),post_warmup_utd=c.updates_per_collect/c.collect_frames))
     if not profile_only:write(group/'source_sha256.json',{str(p.relative_to(source)):hashlib.sha256(p.read_bytes()).hexdigest()

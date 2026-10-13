@@ -9,7 +9,7 @@ from torch import nn
 from torch.nn import functional as F
 from runtime.paths import resource_path
 def _td3_module():
-    path=resource_path('RL/reference/fast_offpolicy/fasttd3/fast_td3/fast_td3.py')
+    path=Path(__file__).parent/'_vendor/fast_td3.py'
     spec=importlib.util.spec_from_file_location('qwop_pinned_fast_td3',path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 

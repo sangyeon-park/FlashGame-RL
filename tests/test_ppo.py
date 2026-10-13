@@ -29,7 +29,7 @@ from training.logging import TRAIN_TAGS
 from training.trainers.on_policy import train
 from training.checkpoints import save_checkpoint
 
-REFERENCE = resource_path('RL/reference') / "cleanrl_ppo.py"
+REFERENCE = Path(__file__).parent / 'reference/cleanrl_ppo.py'
 
 
 def reference_objects():
