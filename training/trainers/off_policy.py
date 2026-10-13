@@ -36,7 +36,7 @@ def seed(c):
 
 
 def save(path,agent,env,frames,metrics):
-    if path.name=='best.pt' and not is_better_qwop_evaluation(metrics,None):raise ValueError('Clean landing required')
+    if path.name=='best.pt' and not is_better_qwop_evaluation(metrics,None):raise ValueError('Evaluation does not qualify under the saved best criterion')
     ckpt=dict(algorithm=agent.config.algorithm,config=agent.config.to_dict(),env_config=env.to_dict(),
         model_state_dict={k:v.detach().cpu() for k,v in agent.actor.state_dict().items()},
         global_step=frames,eval=metrics,initialization='from_scratch_only',
@@ -61,7 +61,7 @@ def profile(manifest,c,envc,device,gate):
         cfg=FastConfig() if algorithm=='flashsac_discrete' else FastConfig.td3()
         seed(cfg);gate.wait();agent=build_fast_agent(cfg,device)
         replay=FastReplay(cfg,65536);rng=np.random.default_rng(cfg.seed)
-        obs=rng.normal(size=(65536,288)).astype('float32')
+        obs=rng.normal(size=(65536,cfg.observation_dim)).astype('float32')
         actions=rng.integers(0,16,65536) if algorithm=='flashsac_discrete' else rng.uniform(-1,1,(65536,4)).astype('float32')
         replay.add(obs,obs*.99,actions,rng.normal(scale=.01,size=65536).astype('float32'),rng.random(65536)<.01)
         times=[];data=replay.sample(cfg.batch_size,device)
@@ -86,7 +86,7 @@ def profile(manifest,c,envc,device,gate):
                 with torch.no_grad():keys,stored=agent.act(obs.to(device),done)
                 keys=keys.cpu();stored=stored.cpu();torch.cuda.synchronize();action_seconds+=time.perf_counter()-t
                 t=time.perf_counter();result=env.step(keys);step_seconds+=time.perf_counter()-t
-                transition=replay_transition(obs,result,keys,envc.completion_time_objective)
+                transition=replay_transition(obs,result,keys,envc.finite_qwop_task)
                 small.add(transition[0],transition[1],stored.numpy(),transition[3],transition[4])
                 if agent.reward_scale:agent.reward_scale.observe(transition[3],transition[4])
                 obs=result.obs;done=result.terminated|result.truncated
@@ -151,7 +151,7 @@ def run_phase(manifest,c,envc,device,gate,preflight=False,expected_hash=None):
                     else:keys=stored=torch.from_numpy(rng.integers(0,16,c.num_envs))
                 else:
                     keys,stored=agent.act(obs.to(device),done);keys=keys.cpu();stored=stored.cpu()
-                result=env.step(keys);transition=replay_transition(obs,result,keys,envc.completion_time_objective)
+                result=env.step(keys);transition=replay_transition(obs,result,keys,envc.finite_qwop_task)
                 replay.add(transition[0],transition[1],stored.numpy(),transition[3],transition[4])
                 if agent.reward_scale:agent.reward_scale.observe(transition[3],transition[4])
                 obs=result.obs;done=result.terminated|result.truncated;frames+=c.num_envs
@@ -175,7 +175,7 @@ def run_phase(manifest,c,envc,device,gate,preflight=False,expected_hash=None):
                     if is_better_qwop_evaluation(latest,best):
                         best=dict(global_step=frames,**latest);save(output/'best.pt',agent,envc,frames,best)
                     with (support/'evaluations.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(dict(step=frames,**latest))+'\n')
-                    for k in ['score','clear_rate','time_100m_seconds','finish_time_seconds']:
+                    for k in ['score','ep_return','clear_rate','time_100m_seconds','finish_time_seconds','distance_m','mean_step_reward']:
                         if latest.get(k) is not None:writer.add_scalar('eval/'+k,latest[k],frames)
                     next_eval+=c.eval_interval_frames
                 if frames>=next_log or frames==total:

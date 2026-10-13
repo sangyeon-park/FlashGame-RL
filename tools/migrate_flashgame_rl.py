@@ -36,7 +36,7 @@ MAP = {
     'ppo_complete_episodes': 'training.trainers.complete_episodes',
     'train_pqn': 'training.trainers.on_policy', 'train': 'training.train',
     'evaluate_checkpoint': 'training.evaluate',
-    'qwop_repeat': 'envs.tasks.qwop_repeat', 'qwop_curriculum': 'envs.tasks.qwop_curriculum',
+    'qwop_repeat': 'envs.tasks.qwop_repeat',
     'qwop_completion_distance': 'envs.tasks.qwop_completion_distance',
     'qwop_completion_priority': 'envs.tasks.qwop_completion_priority',
     'qwop_bounded_progress': 'envs.tasks.qwop_bounded_progress',

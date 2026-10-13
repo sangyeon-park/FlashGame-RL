@@ -74,6 +74,11 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     checkpoint = torch.load(args.checkpoint, map_location='cpu', weights_only=False)
+    from training.checkpoints import checkpoint_env_config
+    from envs.qwop import state as qwop_state
+    saved_env = checkpoint_env_config(checkpoint)
+    observation_indices = [qwop_state.NATIVE_FEATURES.index(name)
+                           for name in saved_env.qwop_observation_features]
     algorithm = checkpoint.get('algorithm', checkpoint['config'].get('algorithm', 'ppo'))
     if algorithm in ('fasttd3_keys', 'flashsac_discrete'):
         from algorithms.off_policy import FastConfig, build_fast_actor
@@ -127,6 +132,7 @@ def main():
             page.goto(f'http://localhost:{server.server_port}/', wait_until='domcontentloaded')
             page.wait_for_function('globalThis.app?._game?.doneLoading', timeout=30000)
             page.wait_for_timeout(1000)
+            page.evaluate('indices => {globalThis.policyObservationIndices=indices;}', observation_indices)
             page.evaluate(parts+observer+'''
               globalThis.g=app._game;
               globalThis.bodyNames=PARTS;globalThis.jointNames=JOINTS;
@@ -155,7 +161,7 @@ def main():
                   const b=g[n]._components.get('physicsBody').body,p=b.getWorldCenter(),v=b.getLinearVelocity();
                   feet[n]={x:p.x/10,y:p.y/10,vx:v.x,vy:v.y,ground:touching.some(c=>c.includes(n))};
                 }
-                return {obs:Array.from(obs),frame,distance:g.fastBodies[0].getPosition().x/10,
+                return {obs:policyObservationIndices.map(i=>obs[i]),frame,distance:g.fastBodies[0].getPosition().x/10,
                   score:g.score,scoreTime:g.scoreTime,jumped:!!g.jumped,landed:!!g.jumpLanded,
                   ended:!!g.gameEnded,fallen:!!g.fallen,feet,touching};
               };
@@ -278,7 +284,7 @@ def main():
             if args.reference:
                 from envs.qwop.env import VectorQWOPEnv
                 from configs.schema import EnvConfig
-                reference = VectorQWOPEnv(1, replace(EnvConfig(**checkpoint['env_config']),
+                reference = VectorQWOPEnv(1, replace(saved_env,
                     qwop_backend=args.reference_backend), 'cpu')
                 reference_obs = reference.reset()[0].numpy()
                 comparisons.append(dict(frame=0, max_abs=float(np.max(np.abs(reference_obs-np.array(initial['obs']))))))
@@ -308,7 +314,7 @@ def main():
                         video.write(page.screenshot(), state['frame'])
                     if reference is not None:
                         result = reference.step(torch.tensor([action]))
-                        reference_obs = reference._final[0].copy() if (result.terminated[0] or result.truncated[0]) else result.obs[0].numpy()
+                        reference_obs = result.final_obs[0].numpy() if (result.terminated[0] or result.truncated[0]) else result.obs[0].numpy()
                         expected = np.array(state['obs'], dtype=np.float32)
                         error = np.abs(expected-reference_obs)
                         index = int(error.argmax())

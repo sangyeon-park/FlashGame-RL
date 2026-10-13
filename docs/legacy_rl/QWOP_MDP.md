@@ -96,7 +96,7 @@ python -m RL.fetch_qwop
 - **T**: 입력 설정 후 `Main.update(1/30)` 한 번. 내부 실제 물리 전이는
   `world.step(0.04, 5, 5)`다. 5는 velocity/position solver iteration 수다.
 - **rho0**: 원본의 신체 좌표·각도·관절·지형에서 시작하는 새 world.
-  임의 pose, curriculum, 전문가 행동, random start는 없다.
+  임의 pose, 전문가 행동, random start는 없다.
 - **R**: 아래 진행 보상과 종료 보상.
 - **gamma**: 기존 PQN/PPO 기본값 0.99. 매 **프레임**에 적용한다.
 
@@ -253,7 +253,7 @@ Q 출력을 `-(1-t/H)-Phi(s)`와 `1-Phi(s)` 사이로 제한한다. sigmoid 출�
 사용하며 기존 unbounded 체크포인트/다른 게임은 변경하지 않는다. 이는 수익 범위를 벗어나는
 추정을 막는 구조적 제약이지, 완주 발견 또는 최적 정책 학습의 보장은 아니다.
 
-### PQN 보상 커리큘럼
+### PQN completion_distance 보상
 
 2026-10-11 사용자 수정 이후 기본 `qwop_env.json`은 `completion_distance`다.
 정상 native 점프 착지의 총보상은 `clip((250-T_seconds)/200,0,1)`이며
@@ -268,31 +268,10 @@ Q 출력을 `-(1-t/H)-Phi(s)`와 `1-Phi(s)` 사이로 제한한다. sigmoid 출�
 결과 보정은 종료 시 남는다. 과거 시간비용 버전은 각 실험의 frozen source에 보존한다.
 gamma=.999 및 .99를 비교하며 timeout bootstrap=0, 기본 선형 Q출력과 PyTorch 기본 초기화를 사용한다.
 gamma<1인 학습 할인 수익은 이 할인 없는 총보상 공식과 다르며 목적 보존 shaping은 아니다.
-관측은 원래 288차원이며 alpha 조건이나 커리큘럼 gate는 이 새 기본 목적에 사용하지 않는다.
+이전 구현의 관측은 288차원이었다. 현재 관측 정의는 [QWOP MDP](../mdp/qwop.md)를 따른다.
 원본 물리, native 성공 판정과 키 행동은 유지한다. 100m에서 실패와 250초 정상 착지는
 둘 다 0이라는 동점이 있고, 이는 사용자 지정 수식의 결과다.
 
-아래는 중단된 이전 커리큘럼의 정의이며 기존 checkpoint 재평가용으로 보존한다.
-
-`qwop_curriculum_env.json`은 처음부터 시작하는 PQN gamma=1 실험이다.
-초기 보상은 `delta clip(distance,0,100) - .01/frame`, 정상 착지 +20,
-실패/시간초과 -5다. 최종 보상은 위 유한 완주 시간 보상(scale=1)의 100배다.
-`r=(1-alpha)*초기보상+alpha*최종보상`이며 alpha는 에피소드 시작 때 고정한다.
-원래 288차원 관측 뒤에 에피소드 alpha를 추가해 289차원으로 학습한다.
-원본 물리와 성공 판정은 바꾸지 않는다. gamma=1과 시간초과 bootstrap=0을 유지한다.
-
-최근100훈련 에피소드에서 정상 착지40회 이상, 현재 단계의 greedy 평가2회 연속 정상
-착지를 모두 만족하면 alpha를 5M 물리프레임에 걸쳐 0에서1로 높인다. 조건이 무너지면
-증가를 멈추고, 이전 단계로 되돌리지 않는다. 조건을 끝내 못 채우면 최종 단계에 도달하지
-못한 것으로 보고한다. 이는 heuristic이며 일반적 성공률이나 수렴 보장이 아니다.
-`curriculum/mix`, 단계 평가, 최종 목적 평가, 개별 환경의 alpha범위를 기록한다.
-best.pt는 항상 alpha=1의 원본 시작 greedy 정상 착지 평가로만 선정한다.
-`stage_latest_clean.pt`는 해당 보상 단계에서만 확인한 모델이며 최종 목적 best와 구별한다.
-
-Q 출력은 관측 alpha에서 해당 에피소드의 남은 수익 범위에 sigmoid로 제한한다.
-초기 단계 범위는 `-100*Phi-75*remaining-5 .. 100*(1-Phi)+20`, 최종 단계는
-`100*(-remaining-Phi) .. 100*(1-Phi)`이고 혼합 단계는 두 범위의 가중합이다.
-시간 remaining=1-frame/7500이며 output weight gain=.01, bias=-.405465로 새 초기화한다.
 `death_reward`, `qwop_time_penalty`, `qwop_success_reward`, `qwop_progress_cap`은
 completion_time 모드에서는 사용하지 않는다.
 

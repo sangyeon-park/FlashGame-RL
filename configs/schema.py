@@ -42,7 +42,6 @@ class PQNConfig:
     observation_dim: int = 3
     action_dim: int = 3
     qwop_completion_q_bounds: bool = False
-    qwop_curriculum_q_bounds: bool = False
 
 
     @property
@@ -54,9 +53,6 @@ class PQNConfig:
             raise ValueError("PQNConfig requires algorithm=pqn")
         if self.qwop_completion_q_bounds and (self.gamma != 1. or self.observation_dim != 288):
             raise ValueError('Finite QWOP Q bounds require gamma=1 and 288 observations')
-        if self.qwop_curriculum_q_bounds and (self.gamma != 1. or self.observation_dim != 289
-                or self.qwop_completion_q_bounds):
-            raise ValueError('Curriculum Q bounds require gamma1, 289 observations, and exclusive mode')
         if self.optimizer not in ("adam", "adamw", "kron"):
             raise ValueError("optimizer must be adam, adamw or kron")
         if not math.isfinite(self.learning_rate) or self.learning_rate <= 0:
@@ -190,50 +186,70 @@ class EnvConfig:
     qwop_success_reward: float = 20.
     qwop_progress_cap: float | None = None
     qwop_reward_mode: str = "progress"
+    qwop_run_head_height: float = 1.3
+    qwop_run_target_speed: float = 100 / 45.530
+    qwop_run_control_margin_ratio: float = 1.0
+    qwop_run_target_speed_source: str = "https://www.speedrun.com/qwop/runs/y9vk0k2m"
+    qwop_run_target_speed_verified_on: str = "2026-10-13"
+    qwop_run_target_speed_basis: str = "QWOP HTML5 100 Meters certified rank 1: 100m / 45.530s; design reference, not measured instantaneous COM speed"
     qwop_completion_horizon: int = 7500
     qwop_potential_scale: float = .1
-    qwop_curriculum_eval_mix: float = 1.
     # Bounded-progress learning reward units; episode reports stay normalized.
     qwop_bounded_learning_scale: float = 1.
+    # None uses state.py; saved runs record the exact input selection/order.
+    qwop_observation_features: tuple[str, ...] | None = None
 
-    @property
-    def curriculum_objective(self):
-        return self.game=='qwop' and self.qwop_reward_mode=='curriculum'
 
     @property
     def qwop_reward_options(self):
         return dict(time_penalty=self.qwop_time_penalty,
                     success_reward=self.qwop_success_reward,progress_cap=self.qwop_progress_cap,
                     mode=self.qwop_reward_mode,horizon_frames=self.qwop_completion_horizon,
-                    potential_scale=self.qwop_potential_scale)
+                    potential_scale=self.qwop_potential_scale,
+                    run_head_height=self.qwop_run_head_height,
+                    run_target_speed=self.qwop_run_target_speed,
+                    run_control_margin_ratio=self.qwop_run_control_margin_ratio)
+
+    @property
+    def finite_qwop_task(self):
+        return self.completion_time_objective or (self.game == 'qwop' and self.qwop_reward_mode == 'run')
+
+    @property
+    def qwop_run_reward_definition(self):
+        return dict(mode='run', formula='height * upright * control * move',
+            head_height_m=self.qwop_run_head_height, head_height_basis='head body COM above floor collision surface',
+            height_margin='H/4', height_value_at_margin=.1, upright='-sin(torso angle)', upright_threshold=.9,
+            target_speed_mps=self.qwop_run_target_speed, speed_basis='12-body mass-weighted COM, native vx * .04 * 30 / 10',
+            target_speed_source=self.qwop_run_target_speed_source,
+            target_speed_verified_on=self.qwop_run_target_speed_verified_on,
+            target_speed_reference=self.qwop_run_target_speed_basis,
+            control='actual m_motorForce / cached native maxMotorTorque; two shoulders, hips, knees',
+            control_margin_ratio=self.qwop_run_control_margin_ratio, control_range=[.8,1.],
+            move='(1 + 5*clip(v/V,0,1))/6', frame_reward_range=[0.,1.],
+            horizon_frames=self.qwop_completion_horizon, timeout_bootstrap=False,
+            terminal_settlement=False, progress_reward=False, time_cost_per_frame=0.,
+            clean_landing_terminal_bonus=0., failure_terminal_cost=0.,
+            best_criterion='max_mean_episode_return',
+            reference_implementation='https://github.com/carlosferrazza/humanoid-bench/blob/main/humanoid_bench/envs/basic_locomotion_envs.py')
 
     @property
     def completion_time_objective(self):
-        return self.game == 'qwop' and self.qwop_reward_mode in ('completion_time','curriculum','completion_distance','bounded_progress','completion_priority','landing_dense')
+        return self.game == 'qwop' and self.qwop_reward_mode in ('completion_time','completion_distance','bounded_progress','completion_priority','landing_dense')
 
     def learning_terminated(self, terminated, truncated):
         # Keep native reporting flags; the finite learning task ends at its deadline.
-        return terminated | truncated if self.completion_time_objective else terminated
+        return terminated | truncated if self.finite_qwop_task else terminated
 
     def validate_training_objective(self, config):
         if self.game=='qwop':
             from envs.qwop.state import observation_dim, is_native_layout
-            if config.algorithm in ('sac','flashsac_discrete','fasttd3_keys') and observation_dim(self.curriculum_objective)!=config.observation_dim:
+            if config.algorithm in ('sac','flashsac_discrete','fasttd3_keys') and observation_dim(self.qwop_observation_features)!=config.observation_dim:
                 raise ValueError('Replay preset dimensions differ from state.py; provide a compatible model/config or use PPO/PQN')
-            if not is_native_layout() and (getattr(config,'qwop_completion_q_bounds',False) or getattr(config,'qwop_curriculum_q_bounds',False)):
+            if not is_native_layout(self.qwop_observation_features) and getattr(config,'qwop_completion_q_bounds',False):
                 raise ValueError('Legacy bounded Q output requires the native state layout; use ordinary Q output for edited state.py')
         if self.game=='qwop' and self.qwop_reward_mode in ('completion_distance','bounded_progress','completion_priority','landing_dense') and (
-                getattr(config,'qwop_completion_q_bounds',False)
-                or getattr(config,'qwop_curriculum_q_bounds',False)):
+                getattr(config,'qwop_completion_q_bounds',False)):
             raise ValueError('Normalized completion/distance objective requires ordinary linear output')
-        if self.curriculum_objective and (getattr(config,'algorithm',None)!='pqn'
-                or config.gamma!=1.):
-            raise ValueError('Curriculum requires PQN gamma1')
-        if self.curriculum_objective and (getattr(config,'qwop_curriculum_q_bounds',False)
-                or getattr(config,'qwop_completion_q_bounds',False)):
-            raise ValueError('New curriculum training requires ordinary linear Q output and default initialization')
-        if getattr(config,'qwop_curriculum_q_bounds',False) and not self.curriculum_objective:
-            raise ValueError('Curriculum Q bounds require curriculum environment')
         if getattr(config,'qwop_completion_q_bounds',False) and (
                 not self.completion_time_objective or self.qwop_potential_scale != 1.
                 or self.max_episode_steps != self.qwop_completion_horizon
@@ -248,7 +264,7 @@ class EnvConfig:
                 and self.qwop_potential_scale > 0 and config.gamma != 1.):
             raise ValueError('QWOP completion-time potential shaping requires gamma=1; set potential_scale=0 for discounted training')
         if getattr(config,'complete_episode_rollout',False) and (
-                not self.completion_time_objective or self.qwop_action_repeat != 1
+                not self.finite_qwop_task or self.qwop_action_repeat != 1
                 or config.num_steps != self.qwop_completion_horizon
                 or self.max_episode_steps != self.qwop_completion_horizon):
             raise ValueError('Complete episodes require finite QWOP completion task, repeat1, and rollout capacity equal to the episode horizon')
@@ -260,11 +276,21 @@ class EnvConfig:
         return {"divide_100": 100., "divide_2000": 2000.}[self.observation_mode]
 
     def validate(self):
+        for name in ('qwop_run_head_height','qwop_run_target_speed','qwop_run_control_margin_ratio'):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f'{name} must be finite and positive')
+        if self.qwop_observation_features is not None and (
+                not isinstance(self.qwop_observation_features, (tuple, list))
+                or not self.qwop_observation_features
+                or any(not isinstance(name, str) for name in self.qwop_observation_features)
+                or len(set(self.qwop_observation_features)) != len(self.qwop_observation_features)):
+            raise ValueError('QWOP observation features must be a nonempty unique sequence of names')
         if not math.isfinite(self.qwop_bounded_learning_scale) or self.qwop_bounded_learning_scale <= 0:
             raise ValueError('Bounded-progress learning scale must be finite and positive')
         if self.qwop_bounded_learning_scale != 1. and self.qwop_reward_mode != 'bounded_progress':
             raise ValueError('Learning reward scale is only supported for bounded_progress')
-        if self.qwop_reward_mode not in ('progress','completion_time','curriculum','completion_distance','bounded_progress','completion_priority','landing_dense'):
+        if self.qwop_reward_mode not in ('run','progress','completion_time','completion_distance','bounded_progress','completion_priority','landing_dense'):
             raise ValueError('Invalid QWOP reward mode')
         if self.qwop_reward_mode in ('completion_distance','bounded_progress','completion_priority','landing_dense') and (self.game!='qwop'
                 or self.qwop_backend!='chrome' or self.qwop_action_repeat!=1
@@ -279,21 +305,16 @@ class EnvConfig:
                 self.qwop_time_penalty!=.02 or self.qwop_success_reward!=100.
                 or self.death_reward!=-50. or self.qwop_progress_cap!=100.):
             raise ValueError('Completion priority requires time .02, clean100, failure50, cap100')
-        if self.curriculum_objective and (self.qwop_action_repeat!=1 or self.qwop_backend!='chrome'
-                or self.max_episode_steps!=7500 or self.eval_max_steps!=7500
-                or self.qwop_completion_horizon!=7500 or self.qwop_potential_scale!=1.
-                or not 0<=self.qwop_curriculum_eval_mix<=1):
-            raise ValueError('Curriculum requires Chrome repeat1, horizon7500, scale1, eval mix in [0,1]')
         if type(self.qwop_completion_horizon) is not int or self.qwop_completion_horizon < 1:
             raise ValueError('QWOP completion horizon must be a positive integer')
         if not math.isfinite(self.qwop_potential_scale) or self.qwop_potential_scale < 0:
             raise ValueError('QWOP potential scale must be finite and nonnegative')
-        if self.completion_time_objective:
+        if self.finite_qwop_task:
             if self.max_episode_steps is None or not 1 <= self.max_episode_steps <= self.qwop_completion_horizon:
                 raise ValueError('Completion-time task requires an episode limit within its horizon')
             if self.eval_max_steps is None or not 1 <= self.eval_max_steps <= self.qwop_completion_horizon:
                 raise ValueError('Completion-time task requires an evaluation limit within its horizon')
-            if self.qwop_repeat_discount != 1.:
+            if self.completion_time_objective and self.qwop_repeat_discount != 1.:
                 raise ValueError('Completion-time rewards require undiscounted action repeats')
         if not math.isfinite(self.qwop_time_penalty) or self.qwop_time_penalty < 0:
             raise ValueError('QWOP time penalty must be finite and nonnegative')
@@ -331,4 +352,13 @@ class EnvConfig:
             raise ValueError("invalid evaluation budget")
 
     def to_dict(self):
-        return asdict(self)
+        result = asdict(self)
+        if self.game != 'qwop' or self.qwop_reward_mode != 'run':
+            for name in tuple(result):
+                if name.startswith('qwop_run_'): result.pop(name)
+        if self.game == 'qwop':
+            from envs.qwop.state import feature_names
+            result['qwop_observation_features'] = list(feature_names(features=self.qwop_observation_features))
+        else:
+            result.pop('qwop_observation_features')
+        return result

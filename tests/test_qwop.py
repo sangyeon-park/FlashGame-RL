@@ -27,7 +27,7 @@ class QWOPTests(unittest.TestCase):
         env = VectorQWOPEnv(2, replace(self.config,max_episode_steps=2), 'cpu')
         self.addCleanup(env.close)
         initial = env.reset()
-        self.assertEqual(initial.shape, (2,288))
+        self.assertEqual(initial.shape, (2,253))
         env.step(torch.tensor([1,2]))
         result = env.step(torch.tensor([1,2]))
         self.assertTrue(result.truncated.all())
@@ -45,7 +45,9 @@ class QWOPTests(unittest.TestCase):
         self.assertEqual(first['episodes'],second['episodes'])
         self.assertEqual(first['action_counts'],second['action_counts'])
         self.assertEqual(sum(first['action_counts']),20)
-        self.assertTrue(first['truncated'])
+        self.assertFalse(first['truncated'])
+        self.assertTrue(first['terminated'])
+        self.assertEqual(first['episodes'][0]['termination_reason'],'task_timeout')
         self.assertEqual(first['clear_rate'],0)
 
     def test_mixed_terminal_and_truncation_batches(self):

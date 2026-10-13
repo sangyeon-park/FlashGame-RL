@@ -18,7 +18,7 @@
   "hidden_size": 512,
   "actor_output_gain": 0.01,
   "layer_norm": false,
-  "observation_dim": 288,
+  "observation_dim": 253,
   "action_dim": 16,
   "num_envs": 128,
   "eval_interval_frames": 100000

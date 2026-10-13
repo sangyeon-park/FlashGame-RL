@@ -22,7 +22,6 @@
     "qwop_reward_mode": "progress",
     "qwop_completion_horizon": 7500,
     "qwop_potential_scale": 0.1,
-    "qwop_curriculum_eval_mix": 1.0,
     "qwop_bounded_learning_scale": 1.0
   },
   "observation_schema": [

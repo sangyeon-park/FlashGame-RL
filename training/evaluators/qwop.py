@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 from dataclasses import replace
-from envs.qwop.env import VectorQWOPEnv, BEST_CRITERION
+from envs.qwop.env import VectorQWOPEnv, BEST_CRITERION, RUN_BEST_CRITERION
 @torch.no_grad()
 def evaluate_qwop(model, config, random_policy=False, seed=10001):
     from dataclasses import replace
@@ -41,6 +41,11 @@ def evaluate_qwop(model, config, random_policy=False, seed=10001):
                         time_100m_seconds=None if frames_100m[i] is None else frames_100m[i]/30.,
                         finish_time_seconds=(int(result.episode_frames[i])/30.
                             if bool(result.episode_success[i]) and bool(result.terminated[i]) else None))
+                    if config.qwop_reward_mode == 'run':
+                        timeout = episodes[i]['truncated']
+                        episodes[i].update(terminated=True, truncated=False,
+                            termination_reason='task_timeout' if timeout else
+                                'clean_landing' if episodes[i]['success'] else 'fall')
     finally:
         env.close()
     probs = counts[counts > 0] / counts.sum()
@@ -48,11 +53,13 @@ def evaluate_qwop(model, config, random_policy=False, seed=10001):
     reached_times = [e['time_100m_seconds'] for e in episodes if e['time_100m_seconds'] is not None]
     finish_times = [e['finish_time_seconds'] for e in episodes if e['finish_time_seconds'] is not None]
     return dict(frames=mean("frames"), safe_frames=mean("frames"), q=mean("distance_m"),
+        reward_mode=config.qwop_reward_mode,
+        mean_step_reward=sum(e['ep_return'] for e in episodes)/sum(e['frames'] for e in episodes),
         distance_m=mean("distance_m"), score=mean("score"), ep_return=mean("ep_return"),
         clear_rate=mean("success"), evaluation_episodes=len(episodes), evaluation_seed=seed,
         finish_time_seconds=float(np.mean(finish_times)) if finish_times else None,
         finish_time_basis="Clean landing game-ended frame / 30Hz; nominal game time",
-        best_criterion=BEST_CRITERION,
+        best_criterion=RUN_BEST_CRITERION if config.qwop_reward_mode=='run' else BEST_CRITERION,
         time_100m_seconds=float(np.mean(reached_times)) if reached_times else None,
         reach_100m_rate=len(reached_times)/len(episodes),
         time_100m_basis="First torso-distance >=100m frame / 30Hz; nominal game time, not evaluation wall time or Box2D dt",

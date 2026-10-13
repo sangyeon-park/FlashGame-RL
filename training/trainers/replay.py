@@ -16,9 +16,11 @@ def train(config,env_config,output,device='cpu',*,model_name=None):
     resolved=dict(config=config.to_dict(),env_config=env_config.to_dict(),model_name=model_name,
                   game=env_config.game,task=env_config.qwop_reward_mode,initialization='from_scratch_only',
                   source_sha256=source_hashes(),device=str(device))
+    if env_config.qwop_reward_mode=='run': resolved['reward_definition']=env_config.qwop_run_reward_definition
     write(output/'config.json',resolved);write(support/'resolved_config.json',resolved)
     print('Run directory:',output.resolve(),flush=True)
     print('Resolved hyperparameters:',config.to_dict(),flush=True)
+    print('Resolved environment:',env_config.to_dict(),flush=True)
     gate=MemoryGate(support/'memory_gate.json')
     manifest=dict(group=str(group),jobs=[dict(output=str(output),device=str(device),env_config=env_config.to_dict())])
     try:

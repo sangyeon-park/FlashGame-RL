@@ -6,7 +6,7 @@ A Gymnasium-compatible benchmark for learning state-based game policies, with na
 |---|---|---:|---:|
 | `walk-the-stork` | Flash SWF-derived physics | 3 | 3 |
 | `struggling` | Flash SWF-derived normal mode | 167 | 2 |
-| `qwop` | Original HTML5 JavaScript / Box2D in Chrome | 288 (curriculum: 289) | 16 |
+| `qwop` | Original HTML5 JavaScript / Box2D in Chrome | 253 | 16 |
 
 Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
 
@@ -87,15 +87,17 @@ python -m tensorboard.main --logdir runs --port 6006
 | `flashsac_discrete` | no | no | yes | original Flash layers, discrete adaptation |
 | `fasttd3_keys` | no | no | yes | pinned TD3 network, latent signs -> native keys |
 
-FlashSAC-discrete and FastTD3-keys retain their existing QWOP adaptations; these are not reproductions of the papers' continuous-control benchmarks. Replay algorithms use repeat1 and 288-dimensional QWOP observations, without curriculum. Their existing bounded replay/model limits remain enforced.
+FlashSAC-discrete and FastTD3-keys retain their existing QWOP adaptations; these are not reproductions of the papers' continuous-control benchmarks. Replay algorithms use repeat1 and the selected QWOP observations (253 by default). Their existing bounded replay/model limits remain enforced. Legacy checkpoints retain their saved 288-dimensional inputs during evaluation/resume.
 
-PQN retains LayerNorm by default. PPO enables it only with `--layer-norm`. Existing rollout defaults, optimizer learning rates, initialization and reward presets are preserved. Kron never silently changes the selected learning rate. QWOP's current default task is `completion_distance`; alternative task presets include `completion_time`, `bounded_progress`, `completion_priority`, `landing_dense`, `curriculum` and `progress`, subject to their existing valid combinations. Completion-time potential shaping requires gamma=1.
+PQN retains LayerNorm by default. PPO enables it only with `--layer-norm`. Existing rollout defaults, optimizer learning rates, initialization and legacy reward presets are preserved. Kron never silently changes the selected learning rate. QWOP's current default task is `run` (HumanoidBench-style height × upright × control × forward speed, H=1.3m and V=100/45.530m/s); alternative task presets include `completion_distance`, `completion_time`, `bounded_progress`, `completion_priority`, `landing_dense` and `progress`, subject to their existing valid combinations. Completion-time potential shaping requires gamma=1.
 
 Models and resolved settings are printed before learning. TensorBoard records training/evaluation metrics and on-policy weight norm, effective rank, dormant neurons and activation entropy. Plasticity samples up to 256 observations from the latest rollout, using independent RNG and restoring hooks/modes.
 
 ## Results and resume
 
 Default outputs are `runs/<game>/<algorithm>_<timestamp>/`. Each run includes config, resolved settings, source/asset provenance, startup report, TensorBoard, checkpoints and evaluations. `--output` accepts a custom path.
+
+QWOP `run` selects `best.pt` by the highest finite mean evaluation episode return, keeping the incumbent on ties. Distance, clean completion rate/time and mean reward per physical frame are reported separately. Legacy tasks retain their clean-landing/time criterion. See the [reward definition and examples](docs/mdp/qwop.md) and [run reward validation](docs/validation/qwop_run.md).
 
 ```powershell
 flashgame-rl train --resume runs/walk-the-stork/<run>/interrupted.pt --total-timesteps 24000000

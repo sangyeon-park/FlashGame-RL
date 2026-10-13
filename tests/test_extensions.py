@@ -125,11 +125,11 @@ class ExtensionTests(unittest.TestCase):
 
     def test_documented_schema_dimensions_and_reward_samples(self):
         from tools.benchmark.export_mdp_examples import observation_schema
-        for game,dim in [('walk-the-stork',3),('struggling',167),('qwop',288)]:
+        for game,dim in [('walk-the-stork',3),('struggling',167),('qwop',253)]:
             self.assertEqual(len(observation_schema(game)),dim)
         schema=observation_schema('qwop')
-        self.assertEqual(schema[147],'leftHip.motor_speed/10')
-        self.assertEqual(schema[202],'rightHip.motor_speed/10')
+        self.assertEqual(schema[119],'leftHip.motor_speed/10')
+        self.assertEqual(schema[174],'rightHip.motor_speed/10')
         root=Path(__file__).resolve().parents[1]/'docs/mdp/examples'
         for game in ('walk-the-stork','struggling','qwop'):
             data=json.loads((root/(game+'.json')).read_text(encoding='utf-8'))

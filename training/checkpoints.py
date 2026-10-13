@@ -33,3 +33,25 @@ def save_checkpoint(path, agent, config, env_config, global_step, iteration, met
 
 def load_checkpoint(path,device="cpu"):
     return torch.load(path,map_location=device,weights_only=False)
+
+
+def checkpoint_env_config(checkpoint):
+    """Restore the saved policy input ABI, including pre-projection QWOP runs."""
+    values = dict(checkpoint['env_config'])
+    # Ignore obsolete optional fields in historical built-in checkpoint metadata.
+    if values.get('game', 'walk-the-stork') in ('walk-the-stork', 'struggling', 'qwop'):
+        from dataclasses import fields
+        from configs.schema import EnvConfig
+        allowed = {field.name for field in fields(EnvConfig)}
+        values = {key: value for key, value in values.items() if key in allowed}
+    if values.get('game') == 'qwop' and values.get('qwop_observation_features') is None:
+        from envs.qwop.state import NATIVE_FEATURES, feature_names, observation_dim
+        dimension = checkpoint['config'].get('observation_dim', 288)
+        if dimension == 288:
+            values['qwop_observation_features'] = NATIVE_FEATURES
+        elif dimension == observation_dim():
+            values['qwop_observation_features'] = feature_names()
+        else:
+            raise ValueError('Checkpoint lacks the QWOP observation schema for its input dimension')
+    from envs.registry import resolve_config
+    return resolve_config(values.get('game','walk-the-stork'),values)

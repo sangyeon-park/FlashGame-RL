@@ -6,7 +6,7 @@
 |---|---|---:|---|---|
 | 황새 걷기 | [walk-the-stork](walk-the-stork.md) | 3 | 왼쪽/없음/오른쪽 | 생존 +0.01, 사망 -1 |
 | 고군분투 | [struggling](struggling.md) | 167 | 버튼 뗌/누름 | 생존 +0.01, 사망 -1 |
-| QWOP | [qwop](qwop.md) | 288; curriculum 289 | Q/W/O/P 16조합 | 진행량 + 종료 시 completion_distance 정산 |
+| QWOP | [qwop](qwop.md) | 253 | Q/W/O/P 16조합 | 높이 × 수직성 × 모터 토크 효율 × 전진 COM 속도 (run) |
 
 MDP는 `M=(S,A,P,R,ρ₀,종료 규칙)`으로 읽으면 된다. `S`는 다음 상황을 결정하는 내부 상태, `A`는 가능한 행동, `P`는 다음 상태를 만드는 규칙, `R`은 학습 보상, `ρ₀`는 시작 상태다. 에이전트는 전체 `S` 대신 관측 `o=f(S)`를 받는다. 전체 simulator가 MDP여도 압축 관측이 모든 상태를 담는다는 보장은 별도다. 할인율 `γ`는 게임 물리가 아니라 learner 설정이며 현재 PPO/PQN 기본값은 0.99다.
 

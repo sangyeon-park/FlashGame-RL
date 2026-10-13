@@ -1,0 +1,47 @@
+{
+  "parameters": {
+    "num_envs": 128,
+    "steps": 512,
+    "warmup": 512,
+    "repeats": 7,
+    "workers": 6,
+    "output": "docs\\validation\\qwop_run_performance.json"
+  },
+  "seconds": {
+    "completion_distance": [
+      7.316927999985637,
+      4.259878299984848,
+      4.1555003999965265,
+      4.409814399987226,
+      4.478665000002366,
+      3.856071400019573,
+      4.522515899996506
+    ],
+    "run": [
+      5.187301900004968,
+      3.5002267000090797,
+      5.379620199993951,
+      4.363385299977381,
+      4.266834300011396,
+      3.774138499982655,
+      4.662064600008307
+    ]
+  },
+  "median_seconds": {
+    "completion_distance": 4.409814399987226,
+    "run": 4.363385299977381
+  },
+  "run_time_regression_percent": -1.0528583699572547,
+  "regression_below_10_percent": true,
+  "python": "3.10.21",
+  "platform": "Windows-10-10.0.26220-SP0",
+  "torch": "2.7.1+cu126",
+  "engine": "Chrome 154.0.8037.98",
+  "nominal_physical_frames_per_repeat": 65536,
+  "scope": "Same deterministic actions and original resets; CPU physics, 253 observations, 16 actions; excludes initialization, includes natural resets and Python task overhead; interleaved mode order",
+  "source_sha256": {
+    "envs/qwop/reward.js": "1db9f28bfb99b3980378f27c99d6f4057346cc0d7fbe9367b6953cba9ccd3785",
+    "games/qwop/runtimes/adapter.js": "77d25b01201b961c431a893049a7e7aa02db11e9caec12378962d2374e17c833",
+    "envs/qwop/tasks.py": "a0a671041bd9aa85142939868c17ed4bbcaafdc1884c50949402bb3de89b2fbe"
+  }
+}

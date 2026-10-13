@@ -26,7 +26,7 @@ envs/
 
 공통 세 파일은 게임이 늘어도 늘어나지 않는다. `env.py`, `state.py`, `reward.py`는 수정 목적이 다르므로 분리한다. QWOP의 추가 파일은 원본 JS 실행과 여러 기존 task에 필요한 것으로, 다른 게임에 복제할 템플릿이 아니다. 새 게임의 factory와 배치 환경은 `env.py`에서 `GameDefinition` / `BatchEnvironment`를 구현하고 `register_game()`으로 등록한다. [확장 예제](../docs/EXTENDING.md)를 참고한다.
 
-게임별로 **파일을 분리하는 방식**을 사용한다. `state.py`는 모델에 전달하는 관측(state vector), `reward.py`는 학습 보상 수식이다. 환경 파일은 이 정의를 호출하고 episode/reset/통계만 관리한다. scalar·vector·학습·평가가 같은 정의를 사용한다.
+게임별로 **파일을 분리하는 방식**을 사용한다. `state.py`는 모델에 전달하는 관측(state vector), `reward.py`는 Python task 보상 수식이다. QWOP 기본 run은 원본 엔진 값으로 계산하므로 `reward.js`의 RUN TASK 구역에 있다. 환경 파일은 이 정의를 호출하고 episode/reset/통계만 관리한다. scalar·vector·학습·평가가 같은 정의를 사용한다.
 
 | 게임 | 모델 입력 state | reward function | 실제 물리 상태/전이 |
 |---|---|---|---|
@@ -75,9 +75,9 @@ def derived_features(native):
 # FEATURES에 'torso.speed'도 넣는다.
 ```
 
-QWOP은 **원본 엔진 export 288차원 → 보상 task → 모델 state 인코딩** 순서다. reward는 원본 거리/프레임을 읽으므로 모델 state 순서를 바꿔도 reward 계산이 함께 바뀌지 않는다. Chrome·Node·embedded는 같은 [native_state.js](qwop/native_state.js)로 엔진 값을 export한다. 일반적인 입력 선택/스케일 수정은 Python state.py에서 한다. native_state.js의 288필드 규격을 바꾸는 작업은 통신 ABI 변경이므로 별도 runtime 수정이 필요하다.
+QWOP은 **원본 엔진 export 288차원 → 보상 task → 모델 state 인코딩 253차원** 순서다. reward는 모델 입력과 별도로 원본 엔진 상태를 읽으므로 모델 state 순서를 바꿔도 reward 계산이 함께 바뀌지 않는다. Chrome·Node·embedded는 같은 [native_state.js](qwop/native_state.js)로 엔진 값을 export한다. 기본 모델 입력에서는 키 4개, 몸체 각도의 sin/cos 28개, 평평한 바닥 타일 x 3개를 제외한다. 일반적인 입력 선택/스케일 수정은 Python state.py에서 한다. 신규 checkpoint는 선택한 입력 이름/순서를 저장하며, 기존 288차원 checkpoint의 평가·resume는 원래 배열을 사용한다. native_state.js의 288필드 규격을 바꾸는 작업은 통신 ABI 변경이므로 별도 runtime 수정이 필요하다.
 
-curriculum의 episode mix는 마지막 항목으로 자동 추가된다. 현재 replay preset(SAC/Flash/TD3)과 legacy bounded-Q 출력은 원본 차원/배치에 제약이 있다. 입력 차원을 새로 설계할 때는 우선 PPO/PQN을 사용하거나 호환 model/config를 함께 제공한다. 맞지 않는 preset은 학습 전에 거부한다.
+현재 replay preset(SAC/Flash/TD3)은 선택한 관측 차원(기본 253)을 사용하며 배치·모델 크기 제한은 유지한다. legacy bounded-Q 출력은 원본 288차원 배열을 요구한다. 입력 차원을 새로 설계할 때는 우선 PPO/PQN을 사용하거나 호환 model/config를 함께 제공한다. 맞지 않는 preset은 학습 전에 거부한다.
 
 ## 2. Reward 수정
 
@@ -85,22 +85,22 @@ curriculum의 episode mix는 마지막 항목으로 자동 추가된다. 현재 
 
 - 황새: `terminated`, config, 다음 물리 state `(b,v,q)`, 현재 actions를 받는다. vector에서는 float32 reward, 기존 단일 평가에서는 float64 누적을 사용한다.
 - 고군분투: `dead`, `success`, config, 전이 후 simulator state와 actions를 받는다. y/dy/mode/rope/level/coin_score 등을 사용할 수 있다.
-- QWOP: Python reward.py에 task별 상수·frame 보상·episode 목표/보고 수식을 모았다. 각 `# === task ===` 구역이 수정 위치다. wrapper 파일에는 episode 변수와 reset 관리만 남았다.
+- QWOP: 기본 run은 reward.js에서 원본 몸체와 모터 값을 읽는다. H·V·margin은 기본 설정 JSON에서 바꾼다. 기존 Python task는 reward.py에 상수·frame 보상·episode 목표/보고 수식을 모았다. 각 `# === task ===` 구역이 수정 위치다. wrapper 파일은 episode 변수와 reset을 관리한다.
 
 | QWOP task | 수정할 함수/구역 |
 |---|---|
-| completion_distance (기본) | completion_distance_episode_target, completion_distance_frame_reward |
+| run (기본) | reward.js의 qwopRunReward / RUN TASK 구역; H·V·margin은 configs/games/qwop_env.json |
+| completion_distance | completion_distance_episode_target, completion_distance_frame_reward |
 | bounded_progress | BOUNDED_* 상수, bounded_frame_reward, bounded_episode_return |
 | landing_dense | LANDING_* 상수, landing_finish_potential, landing_frame_reward, landing_episode_return |
 | completion_priority | PRIORITY_* 상수, priority_frame_reward, priority_episode_return |
-| curriculum | curriculum_frame_reward |
 | progress / completion_time | reward.js의 qwopFrameReward |
 
 QWOP의 learning reward와 episode 보고 점수의 단위가 다른 task는 frame_reward와 episode_return을 함께 확인한다. timeout의 terminal 여부는 reward가 아니라 task 종료 계약이며 환경/config에 남아 있다. 자세한 공식과 예시는 [QWOP MDP](../docs/mdp/qwop.md)에 있다.
 
 ## 3. 변경 후 확인
 
-state.py를 바꾸고 Python 프로세스를 새로 실행하면 public observation_space와 PPO/PQN의 입력 차원이 정의에서 자동으로 해결된다. state 파일을 여러 곳에서 같은 숫자로 맞출 필요가 없다. 기존 checkpoint는 이전 입력 차원·순서·스케일을 전제로 하므로 새 state에는 새 run을 만든다. 이번 작업에서는 기본 state/보상을 변경하지 않았다.
+state.py를 바꾸고 Python 프로세스를 새로 실행하면 public observation_space와 PPO/PQN의 입력 차원이 정의에서 자동으로 해결된다. state 파일을 여러 곳에서 같은 숫자로 맞출 필요가 없다. 기존 checkpoint는 이전 입력 차원·순서·스케일을 전제로 하므로 새 state에는 새 run을 만든다. 현재 QWOP 기본 관측은 253차원이고 기본 보상은 run이다. 기존 checkpoint는 저장된 관측·task를 유지한다.
 
 ```powershell
 python -m unittest tests.test_task_editing -v

@@ -12,8 +12,11 @@ from torch.distributions import Categorical
 from models.interfaces import FeatureModel
 
 class SACActor(FeatureModel):
-    def __init__(self,hidden_size=512,observation_dim=288,action_dim=16,output_gain=1.):
+    def __init__(self,hidden_size=512,observation_dim=None,action_dim=16,output_gain=1.):
         super().__init__()
+        if observation_dim is None:
+            from envs.qwop.state import observation_dim as input_dimension
+            observation_dim=input_dimension()
         self.fc1=nn.Linear(observation_dim,hidden_size);self.fc2=nn.Linear(hidden_size,hidden_size)
         self.fc_logits=nn.Linear(hidden_size,action_dim)
         for layer in [self.fc1,self.fc2,self.fc_logits]:

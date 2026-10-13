@@ -33,7 +33,6 @@ class BuiltinGame(GameDefinition):
             presets = {
                 'landing_dense': dict(qwop_time_penalty=.01, qwop_success_reward=20., death_reward=-5., qwop_progress_cap=150.),
                 'completion_priority': dict(qwop_time_penalty=.02, qwop_success_reward=100., death_reward=-50., qwop_progress_cap=100.),
-                'curriculum': dict(qwop_progress_cap=100.),
             }
             overrides = {**presets.get(task, {}), **overrides}
         config = replace(config, game=game, **overrides)
@@ -43,7 +42,7 @@ class BuiltinGame(GameDefinition):
     def dimensions(self, config):
         from importlib import import_module
         state = import_module('envs.'+self.spec.id.replace('-', '_')+'.state')
-        dim = state.observation_dim(config.curriculum_objective) if self.spec.id=='qwop' else state.observation_dim()
+        dim = state.observation_dim(config.qwop_observation_features) if self.spec.id=='qwop' else state.observation_dim()
         return dim, self.spec.action_dim
 
     def create_batch(self, config, num_envs, device, *, seed=None, autoreset=True):
@@ -95,16 +94,18 @@ class BuiltinBatch(BatchEnvironment):
         result = self.raw.step(actions) if active_mask is None else self.raw.step(actions, active_mask=active_mask)
         if active_mask is not None:
             active = torch.as_tensor(active_mask, dtype=torch.bool, device=self.device)
+            duration = result.transition_frames if result.transition_frames is not None else torch.ones_like(active,dtype=torch.long)
+            duration = torch.where(active,duration,0)
             if is_dataclass(result):
                 result = replace(result, rewards=torch.where(active, result.rewards, 0.), terminated=result.terminated & active,
-                                 truncated=result.truncated & active, transition_frames=active.long())
+                                 truncated=result.truncated & active, transition_frames=duration)
             else:
                 result = copy(result)
                 result.rewards = torch.where(active, result.rewards, 0.)
                 result.terminated = result.terminated & active
                 result.truncated = result.truncated & active
-                result.transition_frames = active.long()
-        if self.config.completion_time_objective:
+                result.transition_frames = duration
+        if self.config.finite_qwop_task:
             timeout = result.truncated
             if is_dataclass(result):
                 result = replace(result, terminated=result.terminated | timeout, truncated=torch.zeros_like(timeout))

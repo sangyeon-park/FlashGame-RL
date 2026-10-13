@@ -46,7 +46,8 @@ def evaluation_tags(game):
     if game == "qwop":
         tags.pop("q")
         tags.update(finish_time_seconds="eval/finish_time_seconds",
-                    time_100m_seconds="eval/time_100m_seconds")
+                    time_100m_seconds="eval/time_100m_seconds", distance_m="eval/distance_m",
+                    mean_step_reward="eval/mean_step_reward")
     return tags
 
 

@@ -113,7 +113,7 @@ class RewardTests(unittest.TestCase):
                 self.assertAlmostEqual(float(outcome.episode_returns[0]),-1-.1*initial_distance/100,delta=1e-7)
                 self.assertAlmostEqual(float(env._metrics[0,6]),-1-.1*initial_distance/100,places=12)
                 agent=PPOAgent(PPOConfig(num_envs=2,num_steps=1,num_minibatches=1,
-                    hidden_size=8,observation_dim=288,action_dim=16,gamma=1.),'cpu')
+                    hidden_size=8,observation_dim=env.observation_dim,action_dim=16,gamma=1.),'cpu')
                 agent.model.get_value=lambda obs:torch.full((2,1),100.)
                 agent.record_outcomes(0,outcome.rewards,cfg.learning_terminated(outcome.terminated,outcome.truncated),
                                       outcome.truncated,outcome.final_obs)

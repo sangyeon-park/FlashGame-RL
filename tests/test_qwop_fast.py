@@ -10,6 +10,7 @@ import torch
 from configs.schema import EnvConfig
 from envs.qwop.backends import VectorQWOPReferenceEnv
 from envs.qwop.env import VectorQWOPEnv
+from envs.qwop.state import ObservationEnv
 
 CONFIG = EnvConfig(**json.loads((resource_path('RL/qwop_completion_time_env.json')).read_text()))
 
@@ -17,7 +18,7 @@ CONFIG = EnvConfig(**json.loads((resource_path('RL/qwop_completion_time_env.json
 class FastQWOPTests(unittest.TestCase):
     def test_all_masks_and_persistent_limits_match_reference(self):
         fast=VectorQWOPEnv(16,CONFIG,'cpu')
-        ref=VectorQWOPReferenceEnv(16,CONFIG,'cpu')
+        ref=ObservationEnv(VectorQWOPReferenceEnv(16,CONFIG,'cpu'),CONFIG)
         self.addCleanup(fast.close);self.addCleanup(ref.close)
         self.assertTrue(torch.equal(fast.reset(),ref.reset()))
         for frame in range(180):
@@ -34,7 +35,7 @@ class FastQWOPTests(unittest.TestCase):
 
     def test_random_sequences_truncations_and_storage_ownership(self):
         cfg=replace(CONFIG,max_episode_steps=37)
-        fast=VectorQWOPEnv(4,cfg,'cpu');ref=VectorQWOPReferenceEnv(4,cfg,'cpu')
+        fast=VectorQWOPEnv(4,cfg,'cpu');ref=ObservationEnv(VectorQWOPReferenceEnv(4,cfg,'cpu'),cfg)
         self.addCleanup(fast.close);self.addCleanup(ref.close)
         rng=np.random.default_rng(14)
         first=fast.reset();saved=first.clone();ref.reset()

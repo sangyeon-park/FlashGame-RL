@@ -94,8 +94,6 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
     if model_initialization is not None:
         if resume is not None or config.algorithm!='ppo' or not env_config.completion_time_objective:
             raise ValueError('Completed-policy transfer requires a new completion-time PPO run without resume')
-    if env_config.curriculum_objective and (resume is not None or model_initialization is not None):
-        raise ValueError('Curriculum training is from scratch only')
     if timestep_unit not in ('decisions','frames'):
         raise ValueError('timestep_unit must be decisions or frames')
     frame_budget = timestep_unit == 'frames'
@@ -111,6 +109,10 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
             raise ValueError('Frame intervals require a positive physical frame budget')
     if baseline_episodes < 1:
         raise ValueError("baseline_episodes must be positive")
+    if resume is not None and env_config.game == 'qwop' and env_config.qwop_observation_features is None:
+        from training.checkpoints import checkpoint_env_config
+        saved_inputs = checkpoint_env_config(torch.load(resume, map_location='cpu', weights_only=False))
+        env_config = replace(env_config, qwop_observation_features=saved_inputs.qwop_observation_features)
     from envs.registry import game_definition
     observation_dim, action_dim = game_definition(env_config.game).dimensions(env_config)
     config = replace(config, observation_dim=observation_dim, action_dim=action_dim)
@@ -136,8 +138,9 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 and 'qwop_backend' not in checkpoint['env_config']):
             raise ValueError('Legacy QWOP checkpoints used incorrect atlas frame order; '
                              'evaluate them on the corrected engine, but start a new training run')
-        saved_env = EnvConfig(**checkpoint['env_config']).to_dict()
-        saved_config=dict(checkpoint['config'])
+        from training.checkpoints import checkpoint_env_config
+        saved_env = checkpoint_env_config(checkpoint).to_dict()
+        saved_config={key: value for key, value in checkpoint['config'].items() if key in config.to_dict()}
         saved_config.setdefault('model','mlp')
         if config.algorithm=='ppo':
             saved_config.setdefault('complete_episode_rollout',False)
@@ -191,9 +194,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
         python_version=platform.python_version(), torch_initial_seed=torch.initial_seed(),
         gpu=torch.cuda.get_device_name(0) if device == "cuda" else None,
         architecture=str(agent.model),
-        architecture_initialization=("PyTorch trunk; curriculum Q output weight gain .01 and bias -.405465"
-            if getattr(config,'qwop_curriculum_q_bounds',False) else
-            "PyTorch defaults; finite Q bounds with final bias -4"
+        architecture_initialization=("PyTorch defaults; finite Q bounds with final bias -4"
             if getattr(config,'qwop_completion_q_bounds',False) else
             "PyTorch Linear defaults and LayerNorm defaults, matching PQN"),
         parameter_count=sum(p.numel() for p in agent.model.parameters()),
@@ -239,17 +240,11 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
     from importlib import import_module
     state_definition=import_module('envs.'+env_config.game.replace('-','_')+'.state')
     metadata['observation_order']=(list(state_definition.FEATURES) if env_config.game=='walk-the-stork' else
-        list(state_definition.feature_names(env_config.curriculum_objective)) if env_config.game=='qwop' else list(state_definition.feature_names()))
+        list(state_definition.feature_names(env_config.qwop_observation_features)) if env_config.game=='qwop' else list(state_definition.feature_names()))
     metadata['task_editing_files']={'state':f'envs/{env_config.game.replace("-","_")}/state.py',
                                     'reward':f'envs/{env_config.game.replace("-","_")}/reward.py'}
     metadata["game"] = env_config.game
     metadata['model_initialization']=transfer_provenance or dict(kind='fresh' if checkpoint is None else 'resume')
-    if env_config.curriculum_objective:
-        metadata['curriculum_reward']=dict(dense='100*delta clip(distance/100,0,1) -.01; clean+20; failure/timeout-5',
-            final='100*finite_completion_reward_with_scale1_Phi',episode_fixed_mix=True,
-            observation='289 = native288 plus episode mix',gate='last100 training >=40 clean; two successive stage greedy clean',
-            ramp_physical_frames=5000000,hold_when_gate_fails=True,final_eval_mix=1.,
-            qualifier='Progress stage favors partial progress; only fully final stage aligns undiscounted completion time')
     if env_config.qwop_reward_mode=='completion_distance':
         metadata['normalized_episode_objective']=dict(
             clean='clip((7500-finish_frame)/6000,0,1)',
@@ -265,7 +260,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
     metadata['initial_model_sha256']=initial_hash.hexdigest()
     if env_config.game == "qwop":
         from envs.qwop.env import source_metadata
-        metadata.update(observation_order=["288-dimensional engine-state features; see RL/QWOP_MDP.md"],
+        metadata.update(observation_definition='envs/qwop/state.py; docs/mdp/qwop.md',
             action_mapping={str(a): ''.join(k for b,k in enumerate('QWOP') if a & (1 << b)) or 'none' for a in range(16)},
             physics_source="downloaded QWOP Main.update and embedded Box2D; world.step(0.04,5,5)",
             engine_source_sha256=source_metadata(),
@@ -297,6 +292,9 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 progress_cap_m=env_config.qwop_progress_cap,time_penalty_per_frame=env_config.qwop_time_penalty,
                 clean_landing_bonus=env_config.qwop_success_reward,failure_reward=env_config.death_reward)),
             observation_qualification="compact physical state plus joint caches; not a proven complete encoding of Box2D solver state")
+    if env_config.qwop_reward_mode=='run':
+        metadata['reward_definition']=env_config.qwop_run_reward_definition
+        metadata['task_editing_files']['reward']='envs/qwop/reward.js'
     if env_config.qwop_reward_mode=='completion_distance':
         metadata['reward_definition']=dict(mode='completion_distance',learning_gamma=config.gamma,
             episode_return_range=[-1.,1.],success='clip((250-finish_seconds)/200,0,1)',
@@ -368,7 +366,6 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
             clear_definition="goFinish entry; terminal alive reward, no separate clear bonus",
             progress_metric="blocks created; TensorBoard evaluation reports clear_rate and q=level+1",
             randomness="independent MapData pattern draws; evaluation uses fixed independent seed 10001")
-    metadata['observation_order']=(list(state_definition.FEATURES) if env_config.game=='walk-the-stork' else list(state_definition.feature_names(env_config.curriculum_objective)) if env_config.game=='qwop' else list(state_definition.feature_names()))
     if checkpoint is not None:
         new_source_hashes = metadata["source_sha256"]
         metadata = json.loads((output/"config.json").read_text(encoding="utf-8"))
@@ -400,12 +397,6 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
         baseline = evaluate_random_baseline(env_config, baseline_episodes)
     metadata["random_baseline"] = baseline
     write_json(output/"config.json", metadata)
-    curriculum=None
-    if env_config.curriculum_objective:
-        from envs.qwop.tasks import CurriculumController
-        curriculum=CurriculumController()
-        (output/'run_support').mkdir(parents=True,exist_ok=True)
-        env.set_mix(0.)
     next_obs = env.reset()
     episodes = 0
     observed_clean_episodes = 0 if previous_status is None else previous_status.get('observed_clean_episodes')
@@ -563,9 +554,6 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                     if observed_clean_episodes is not None:
                         observed_clean_episodes += int(clears.astype(bool).sum())
                     recent_clears = (recent_clears + clears.astype(bool).tolist())[-50:]
-                    if curriculum is not None:
-                        curriculum.observe(clears)
-                        env.set_mix(curriculum.advance(rollout_physical_frames))
                 else:
                     episodes += int(episode_batch[..., 0].sum())
                 training_seconds += time.perf_counter()-iteration_start
@@ -575,19 +563,6 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                     progress.set_description(f"{label} eval", refresh=True)
                     evaluation_start = time.perf_counter()
                     metrics = evaluate(agent.model, env_config)
-                    if curriculum is not None:
-                        stage=evaluate(agent.model,replace(env_config,qwop_curriculum_eval_mix=curriculum.mix))
-                        curriculum.evaluate(stage['clear_rate']==1.)
-                        for key in ('score','clear_rate','finish_time_seconds','time_100m_seconds'):
-                            if stage.get(key) is not None:
-                                writer.add_scalar('curriculum/stage_'+key,stage[key],global_step)
-                        with (output/'run_support/curriculum_events.jsonl').open('a',encoding='utf8') as f:
-                            f.write(json.dumps(dict(global_step=global_step,stage_eval=stage,
-                                final_objective_eval=metrics,**curriculum.snapshot()))+'\n')
-                        if stage['clear_rate']==1.:
-                            save_checkpoint(output/'stage_latest_clean.pt',agent,config,
-                                replace(env_config,qwop_curriculum_eval_mix=curriculum.mix),
-                                global_step,iteration+1,stage,recovery_state())
                     is_best = metrics["safe_frames"] > best_frames
                     if env_config.game == "struggling" and best_eval is not None:
                         is_best = (metrics["clear_rate"], metrics["mean_blocks"]) > (
@@ -622,12 +597,6 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                     timesteps_per_second=global_step/max(elapsed, 1e-9))
                 row.update(plasticity_metrics)
                 row.update(agent.last_learning_metrics)
-                if curriculum is not None:
-                    row['curriculum']=curriculum.snapshot()
-                    row['curriculum_episode_mix_min']=float(env.mix.min())
-                    row['curriculum_episode_mix_max']=float(env.mix.max())
-                    writer.add_scalar('curriculum/mix',curriculum.mix,global_step)
-                    writer.add_scalar('curriculum/recent_100_clean_count',sum(curriculum.clears),global_step)
                 row["recent_clear_rate"] = float(np.mean(recent_clears)) if recent_clears else None
                 log_scalars(writer, prepare_training_row(row, config.algorithm), train_tags, global_step)
                 postfix = dict(loss=f"{loss:.2g}",

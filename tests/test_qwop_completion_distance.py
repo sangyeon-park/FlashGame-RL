@@ -13,7 +13,7 @@ from envs.qwop.reward import completion_distance_episode_target as episode_targe
 class CompletionDistanceTests(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1)
-        self.env=EnvConfig(**json.loads((resource_path('RL/qwop_env.json')).read_text()))
+        self.env=replace(EnvConfig(**json.loads((resource_path('RL/qwop_env.json')).read_text())),qwop_reward_mode='completion_distance')
 
     def test_target_reference_times_and_failure_distance(self):
         frames=torch.tensor([900.,1500.,4500.,7500.])
@@ -92,7 +92,6 @@ class CompletionDistanceTests(unittest.TestCase):
             self.assertEqual(metadata['reward_definition']['episode_return_range'],[-1.,1.])
             c=torch.load(out/'final.pt',map_location='cpu',weights_only=False)
             self.assertFalse(c['config']['qwop_completion_q_bounds'])
-            self.assertFalse(c['config']['qwop_curriculum_q_bounds'])
             self.assertTrue(-1<=result['final_eval']['ep_return']<=1)
 
 

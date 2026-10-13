@@ -1,5 +1,6 @@
 """Editing the task files must affect real environments, learners and evaluation."""
 import contextlib
+from dataclasses import replace
 import io
 import tempfile
 from pathlib import Path
@@ -66,7 +67,7 @@ class TaskEditingTests(unittest.TestCase):
         from envs.qwop import state
         config=resolve_config('qwop',task='completion_time',qwop_completion_horizon=3,max_episode_steps=3,
                               eval_max_steps=3,qwop_workers=1,qwop_worker_mode='thread')
-        baseline=flashgame_rl.make_tensor_env('qwop',1,config=config,autoreset=False)
+        baseline=flashgame_rl.make_tensor_env('qwop',1,config=replace(config,qwop_observation_features=state.NATIVE_FEATURES),autoreset=False)
         rows=[]
         try:
             baseline.reset(seed=27)

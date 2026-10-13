@@ -27,6 +27,5 @@
   "seed": null,
   "observation_dim": 3,
   "action_dim": 3,
-  "qwop_completion_q_bounds": false,
-  "qwop_curriculum_q_bounds": false
+  "qwop_completion_q_bounds": false
 }

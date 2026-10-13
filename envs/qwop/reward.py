@@ -1,12 +1,12 @@
 """EDIT HERE: all QWOP Python task reward formulas, grouped by task name.
 
 Wrappers only manage episode state/reset. Changing a formula here changes
-training AND evaluation. Native progress/completion_time formulas are in
+training AND evaluation. Native run/progress/completion_time formulas are in
 reward.js in this same directory, because those run in the JS engine.
 """
 import torch
 
-# === completion_distance (DEFAULT): terminal target and frame settlement ===
+# === Legacy completion_distance: terminal target and frame settlement ===
 COMPLETION_DISTANCE_HORIZON = 7500
 COMPLETION_DISTANCE_FAST_FINISH = 1500
 def completion_distance_episode_target(frame, final_phi, clean):
@@ -100,23 +100,6 @@ def priority_episode_return(progress,frames,clean):
     return (achieved-PRIORITY_TIME_COST*frames.to(progress.dtype)+bonus)/PRIORITY_NORMALIZER
 
 
-# === curriculum: episode-fixed mix of dense and finite rewards ===
-CURRICULUM_HORIZON=7500
-CURRICULUM_PROGRESS_SCALE=100
-CURRICULUM_FINITE_SCALE=100
-CURRICULUM_TIME_COST=.01
-CURRICULUM_CLEAN_BONUS=20.
-CURRICULUM_FAILURE_COST=5.
-def curriculum_frame_reward(previous_phi,next_phi,frame,done,clean,mix):
-    dense=CURRICULUM_PROGRESS_SCALE*(next_phi-previous_phi)-CURRICULUM_TIME_COST+torch.where(done,
-        torch.where(clean,CURRICULUM_CLEAN_BONUS,-CURRICULUM_FAILURE_COST),0.)
-    finite=-1/CURRICULUM_HORIZON+torch.where(done,torch.where(clean,1.,-(CURRICULUM_HORIZON-frame)/CURRICULUM_HORIZON),0.)
-    finite+=torch.where(done,0.,next_phi)-previous_phi
-    return (1-mix)*dense+mix*CURRICULUM_FINITE_SCALE*finite
-
-
-
-
 # === Legacy checkpoint value bounds ===
 from dataclasses import dataclass
 from torch import nn
@@ -125,21 +108,12 @@ from torch import nn
 
 @dataclass(frozen=True)
 class CompletionValueBounds:
-    curriculum: bool=False
-
     def initialize(self,head):
-        if self.curriculum:
-            nn.init.constant_(head.bias,-.4054651081)
-            with torch.no_grad():head.weight.mul_(.01)
-        else:nn.init.constant_(head.bias,-4.)
+        nn.init.constant_(head.bias,-4.)
 
     def __call__(self,observations,raw):
         phi=observations[:,0:1].clamp(0.,1.)
         remaining=1.-observations[:,287:288].clamp(0.,1.)
         lower=-remaining-phi;upper=1.-phi
-        if self.curriculum:
-            mix=observations[:,288:289].clamp(0.,1.)
-            lower=(1-mix)*(-100*phi-75*remaining-5)+mix*100*lower
-            upper=(1-mix)*(100*(1-phi)+20)+mix*100*upper
         value=lower+(upper-lower)*raw.sigmoid()
         return torch.minimum(upper,torch.maximum(lower,value))

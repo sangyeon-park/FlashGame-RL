@@ -1,0 +1,15 @@
+{
+  "checkpoint": "runs/qwop/pqn_20261012_193433_landing_dense_gamma999_epsilon10_mp6/best.pt",
+  "sha256": "70e0344c37e5c9afc235fbf14972da87dc7a6aac69d750f43c85f92fd93011b0",
+  "task": "landing_dense",
+  "observation_dim": 288,
+  "equal_to_original_saved_evaluation": {
+    "ep_return": 0.6177090406417847,
+    "frames": 3297.0,
+    "finish_time_seconds": 109.9,
+    "distance_m": 110.5858383178711,
+    "clear_rate": 1.0,
+    "best_criterion": "all_clean_landings_min_mean_finish_time"
+  },
+  "scope": "Read-only model-only greedy evaluation using the saved task, original-start engine and stored observation layout; historical files unchanged"
+}

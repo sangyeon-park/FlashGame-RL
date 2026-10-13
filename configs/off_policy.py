@@ -1,6 +1,7 @@
 """Existing SAC/Flash/TD3 defaults and validated bounds."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 import math
+from envs.qwop.state import observation_dim
 
 @dataclass(frozen=True)
 class SACConfig:
@@ -25,7 +26,7 @@ class SACConfig:
     hidden_size: int = 512
     actor_output_gain: float = .01
     layer_norm: bool = False
-    observation_dim: int = 288
+    observation_dim: int = field(default_factory=observation_dim)
     action_dim: int = 16
     num_envs: int = 128
     eval_interval_frames: int = 100_000
@@ -59,7 +60,7 @@ class FastConfig:
     total_timesteps: int = 5_000_000
     num_envs: int = 128
     seed: int = 1
-    observation_dim: int = 288
+    observation_dim: int = field(default_factory=observation_dim)
     action_dim: int = 16
     buffer_size: int = 1_000_000
     batch_size: int = 2048
@@ -112,7 +113,7 @@ class FastConfig:
             actor_hidden=512,critic_hidden=1024,num_blocks=2,num_atoms=101).items():
             v=getattr(self,name)
             if type(v) is not int or not 1<=v<=bound: raise ValueError(name)
-        if self.action_dim!=16 or self.observation_dim!=288: raise ValueError('Native QWOP dimensions required')
+        if self.action_dim!=16: raise ValueError('QWOP requires 16 key-mask actions')
         if self.collect_frames%self.num_envs or self.updates_per_collect<1: raise ValueError('Collection schedule')
         if self.batch_size>self.buffer_size or self.learning_starts<1: raise ValueError('Replay/warmup')
         if not 0<=self.gamma<=1 or not 0<self.tau<=1 or self.v_min>=self.v_max: raise ValueError('Bellman parameters')

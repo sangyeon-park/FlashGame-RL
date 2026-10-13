@@ -13,6 +13,7 @@ import torch
 from configs.schema import EnvConfig
 from envs.qwop.env import VectorQWOPEnv
 from envs.qwop.backends import VectorChromeQWOPEnv
+from envs.qwop.state import ObservationEnv
 
 CONFIG = EnvConfig(**json.loads((resource_path('RL/qwop_completion_time_env.json')).read_text()))
 
@@ -21,7 +22,7 @@ class ProcessQWOPTests(unittest.TestCase):
     def pair(self, limit):
         config = replace(CONFIG, max_episode_steps=limit,
             qwop_reward_mode='progress' if limit is None else CONFIG.qwop_reward_mode)
-        serial = VectorChromeQWOPEnv(17, replace(config,qwop_workers=1), 'cpu')
+        serial = ObservationEnv(VectorChromeQWOPEnv(17, replace(config,qwop_workers=1), 'cpu'),config)
         self.addCleanup(serial.close)
         pool = VectorQWOPEnv(17, replace(config,qwop_workers=2,qwop_worker_mode='process'), 'cpu')
         self.addCleanup(pool.close)
@@ -74,7 +75,7 @@ class ProcessQWOPTests(unittest.TestCase):
 
     def test_completion_reward_native_flags_and_timeout_match_serial(self):
         cfg=replace(CONFIG,qwop_reward_mode='completion_time',max_episode_steps=37)
-        serial=VectorChromeQWOPEnv(17,replace(cfg,qwop_workers=1),'cpu');self.addCleanup(serial.close)
+        serial=ObservationEnv(VectorChromeQWOPEnv(17,replace(cfg,qwop_workers=1),'cpu'),cfg);self.addCleanup(serial.close)
         pool=VectorQWOPEnv(17,replace(cfg,qwop_workers=2,qwop_worker_mode='process'),'cpu');self.addCleanup(pool.close)
         self.assertTrue(torch.equal(serial.reset(),pool.reset()))
         for frame in range(80):self.check(serial,pool,(torch.arange(17)+frame)%16)

@@ -23,9 +23,9 @@ from models.interfaces import BaseModel
 
 class TD3Actor(BaseModel):
     def __init__(self,c):
-        super().__init__();self.continuous=_td3_module().Actor(288,4,c.num_envs,.01,c.actor_hidden,
+        super().__init__();self.continuous=_td3_module().Actor(c.observation_dim,4,c.num_envs,.01,c.actor_hidden,
             std_min=.001,std_max=.4)
-        self.register_buffer('obs_mean',torch.zeros(288));self.register_buffer('obs_var',torch.ones(288))
+        self.register_buffer('obs_mean',torch.zeros(c.observation_dim));self.register_buffer('obs_var',torch.ones(c.observation_dim))
         self.register_buffer('obs_count',torch.tensor(1e-4))
     @torch.no_grad()
     def observe(self,x):

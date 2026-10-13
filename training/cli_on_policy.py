@@ -31,7 +31,9 @@ def main(*, train_callable=None):
             selected.algorithm=saved['config'].get('algorithm','pqn')
             selection.set_defaults(algorithm=selected.algorithm)
     config_type=PPOConfig if selected.algorithm=='ppo' else PQNConfig
-    defaults=config_type(**saved['config']) if saved is not None else config_type()
+    from dataclasses import fields
+    allowed = {field.name for field in fields(config_type)}
+    defaults=config_type(**{key: value for key, value in saved['config'].items() if key in allowed}) if saved is not None else config_type()
     parser = argparse.ArgumentParser(parents=[selection])
     from models.registry import MODELS
     parser.add_argument('--model',choices=tuple(MODELS),default=defaults.model)
@@ -101,8 +103,6 @@ def main(*, train_callable=None):
                             default=getattr(defaults, name), help="Default: %(default)s")
     parser.add_argument('--qwop-completion-q-bounds',action='store_true',default=getattr(defaults,'qwop_completion_q_bounds',False),
                         help='PQN only: finite gamma1 completion return bounds, scale1')
-    parser.add_argument('--qwop-curriculum-q-bounds',action='store_true',default=getattr(defaults,'qwop_curriculum_q_bounds',False),
-                        help='PQN only: episode-context reward curriculum with bounded Q')
     for name in ("gae_lambda", "clip_coef", "ent_coef", "vf_coef", "target_kl"):
         parser.add_argument("--" + name.replace("_", "-"), type=float,
                             default=getattr(defaults, name, None), help="PPO only; default: %(default)s")
@@ -123,7 +123,7 @@ def main(*, train_callable=None):
                  "eval_interval", "gamma", "max_grad_norm", "anneal_lr", "layer_norm"):
         common[name] = getattr(args, name)
     if selected.algorithm == "ppo":
-        if args.qwop_completion_q_bounds or args.qwop_curriculum_q_bounds:
+        if args.qwop_completion_q_bounds:
             parser.error('Finite Q bounds are PQN only')
         if any(getattr(args, name) is not None for name in ("start_epsilon", "final_epsilon", "exploration_fraction")):
             parser.error("PPO samples actions from its policy and does not use epsilon options")
@@ -134,19 +134,19 @@ def main(*, train_callable=None):
             parser.error("PPO-specific options require --algorithm ppo")
         common.update(start_epsilon=args.start_epsilon, final_epsilon=args.final_epsilon,
                       exploration_fraction=args.exploration_fraction,
-                      qwop_completion_q_bounds=args.qwop_completion_q_bounds,
-                      qwop_curriculum_q_bounds=args.qwop_curriculum_q_bounds)
+                      qwop_completion_q_bounds=args.qwop_completion_q_bounds)
     config = replace(defaults, **common)
-    if args.qwop_completion_q_bounds or args.qwop_curriculum_q_bounds:
+    if args.qwop_completion_q_bounds:
         if args.game!='qwop':parser.error('QWOP Q bounds require --game qwop')
-        config=replace(config,observation_dim=289 if args.qwop_curriculum_q_bounds else 288,action_dim=16)
+        config=replace(config,observation_dim=288,action_dim=16)
     try:
         config.validate()
     except ValueError as error:
         parser.error(str(error))
     if args.game == "qwop" and args.env_config == resource_path('RL/approved_env.json'):
         args.env_config = resource_path('RL/qwop_env.json')
-    env_config = EnvConfig(**saved['env_config']) if saved and args.env_config is None else EnvConfig(**json.loads(args.env_config.read_text(encoding="utf-8")))
+    from training.checkpoints import checkpoint_env_config
+    env_config = checkpoint_env_config(saved) if saved and args.env_config is None else EnvConfig(**json.loads(args.env_config.read_text(encoding="utf-8")))
     env_config = replace(env_config, game=args.game)
     if args.task is not None:
         from envs.registry import resolve_config
@@ -186,6 +186,7 @@ def main(*, train_callable=None):
                    args.run_kind, device, **kwargs)
     best = result['best_eval']
     best_label = ("no qualifying evaluation" if best is None else
+                  f"mean return {best['ep_return']:.6f}" if env_config.game == "qwop" and env_config.qwop_reward_mode == 'run' else
                   f"{best['finish_time_seconds']:.3f}s clean finish" if env_config.game == "qwop" else
                   f"{best['safe_frames']:,} safe frames")
     print(f"Completed | steps={result['global_step']:,} | "

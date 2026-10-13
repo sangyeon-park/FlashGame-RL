@@ -35,7 +35,8 @@ def builtin_main():
     model = build_model(config)
     model.load_state_dict(checkpoint["model_state_dict"])
     from envs.registry import resolve_config, game_definition
-    env_config = resolve_config(checkpoint["env_config"].get("game","walk-the-stork"),checkpoint["env_config"])
+    from training.checkpoints import checkpoint_env_config
+    env_config = resolve_config(checkpoint["env_config"].get("game","walk-the-stork"),checkpoint_env_config(checkpoint))
     if args.qwop_backend is not None:
         if env_config.game != 'qwop':
             parser.error('--qwop-backend is only valid for QWOP')

@@ -6,12 +6,19 @@ import hashlib
 import math
 
 ROOT = PROJECT_ROOT
-OBSERVATION_DIM = 288
+from envs.qwop.state import observation_dim
+OBSERVATION_DIM = observation_dim()
 BEST_CRITERION = "all_clean_landings_min_mean_finish_time"
+RUN_BEST_CRITERION = "max_mean_episode_return"
 
 
 def is_better_qwop_evaluation(metrics, previous):
-    """Only fully successful evaluations qualify; shorter landing time wins."""
+    """Run maximizes mean return; legacy tasks keep clean-landing selection."""
+    if metrics.get('best_criterion') == RUN_BEST_CRITERION:
+        def valid(value):
+            return (value is not None and value.get('best_criterion') == RUN_BEST_CRITERION
+                    and isinstance(value.get('ep_return'), (int, float)) and math.isfinite(value['ep_return']))
+        return valid(metrics) and (not valid(previous) or metrics['ep_return'] > previous['ep_return'])
     def eligible(value):
         seconds = value.get("finish_time_seconds")
         return (value.get("best_criterion") == BEST_CRITERION
@@ -68,11 +75,6 @@ def _make_native(num_envs, config, device, *, backend=None):
         from envs.qwop.tasks import CompletionDistanceEnv
         base=_make_native(num_envs,replace(config,qwop_reward_mode='completion_time'),device,backend=backend)
         return CompletionDistanceEnv(base,config)
-    if config.curriculum_objective:
-        from dataclasses import replace
-        from envs.qwop.tasks import CurriculumEnv
-        base=_make_native(num_envs,replace(config,qwop_reward_mode='completion_time'),device,backend=backend)
-        return CurriculumEnv(base,config)
     if backend is not None and backend != 'chrome':
         from dataclasses import replace
         config = replace(config, qwop_backend=backend, qwop_workers=1, qwop_worker_mode='thread')

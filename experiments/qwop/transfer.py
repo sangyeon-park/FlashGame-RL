@@ -16,7 +16,7 @@ import torch
 
 from configs.schema import EnvConfig
 from models.mlp import build_model
-from envs.qwop.env import VectorQWOPEnv, is_better_qwop_evaluation
+from envs.qwop.env import VectorQWOPEnv, is_better_qwop_evaluation, BEST_CRITERION
 
 
 def actor_digest(state):
@@ -48,7 +48,7 @@ def completed_source(path):
     checkpoint=torch.load(path,map_location='cpu',weights_only=False)
     if checkpoint.get('algorithm')!='ppo' or checkpoint['env_config'].get('game')!='qwop':
         raise ValueError('Transfer source must be a completed QWOP PPO policy')
-    if not is_better_qwop_evaluation(checkpoint['eval'],None):
+    if checkpoint['eval'].get('best_criterion') != BEST_CRITERION or not is_better_qwop_evaluation(checkpoint['eval'],None):
         raise ValueError('Transfer source must have a verified clean landing evaluation')
     return checkpoint
 

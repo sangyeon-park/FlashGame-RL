@@ -124,7 +124,7 @@ function info(g) {
 const qwopFrameReward = require('../../../envs/qwop/reward.js');
 let games = [], frames = [], returns = [], limit = null, deathReward = -1, rewardOptions = {};
 let autoreset = true;
-function resetAt(i) {games[i]=createGame(); frames[i]=0; returns[i]=0;}
+function resetAt(i) {games[i]=createGame(); if(rewardOptions.mode==='run')qwopFrameReward.prepareRun(games[i]); frames[i]=0; returns[i]=0;}
 function handle(cmd) {
   if (cmd.op === 'autoreset') { autoreset = cmd.enabled; return {}; }
   if (cmd.op === 'init') {
@@ -151,7 +151,7 @@ function handle(cmd) {
       result.frame=frames[i];
       result.truncated=!result.terminated && limit !== null && frames[i]>=limit;
       // Progress in meters, a small simulation-time cost, death penalty, clear bonus.
-      result.reward=qwopFrameReward(previous,result.distance,result.terminated,result.success,deathReward,rewardOptions,frames[i],result.truncated);
+      result.reward=qwopFrameReward(previous,result.distance,result.terminated,result.success,deathReward,rewardOptions,frames[i],result.truncated,games[i]);
       returns[i]+=result.reward; result.ep_return=returns[i];
       result.final_obs=observation(g,frames[i],limit);
       if (autoreset && (result.terminated || result.truncated)) resetAt(i);

@@ -25,7 +25,10 @@ def raw_state(game, env):
                  'nextway','button','click','block_types','block_x','queue','queue_length')
         return {key:np.asarray(getattr(env.raw,key))[0].tolist() for key in names}
     # Selected exported engine features, not a full Box2D serialization.
-    return {'torso_distance_m':float(env.raw._metrics[0,4]), 'torso_velocity_m_per_engine_second':float(env.raw._metrics[0,5])}
+    state = {'torso_distance_m':float(env.raw._metrics[0,4]), 'torso_velocity_m_per_engine_second':float(env.raw._metrics[0,5])}
+    if env.config.qwop_reward_mode == 'run':
+        state['run_reward'] = json.loads(env.raw.ctx.eval('JSON.stringify(qwopRunReward(qwopDebug.games()[0],'+json.dumps(env.config.qwop_reward_options)+',true))'))
+    return state
 
 def main():
     torch.set_num_threads(1)
@@ -38,7 +41,8 @@ def main():
         env = flashgame_rl.make_tensor_env(game,config=config,autoreset=False,seed=27)
         try:
             initial = env.reset(seed=27)
-            initial_state = raw_state(game,env) if game != 'qwop' else dict(torso_distance_m_from_float32_obs=float(initial[0,0])*100, torso_velocity_m_per_engine_second_from_float32_obs=float(initial[0,5])*2)
+            initial_state = raw_state(game,env) if game != 'qwop' else dict(torso_distance_m_from_float32_obs=float(initial[0,0])*100, torso_velocity_m_per_engine_second_from_float32_obs=float(initial[0,observation_schema(game).index('torso.vx/20')])*2)
+            if game == 'qwop': initial_state.update(run_reward=raw_state(game,env)['run_reward'])
             rows = [dict(frame=0, action=None, obs=initial[0].tolist(), state=initial_state)]
             for action in actions:
                 result = env.step(torch.tensor([action]))
@@ -57,6 +61,7 @@ def main():
             report = dict(game=game,seed=27,scope='actual local simulator trace from original reset; no real-screen playback',
                           config=config.to_dict(),observation_schema=schema,transitions=rows,
                           source_sha256={path:hashlib.sha256((PROJECT_ROOT/path).read_bytes()).hexdigest() for path in paths})
+            if game == 'qwop': report['reward_definition'] = config.qwop_run_reward_definition
             (destination/(game+'.json')).write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
             print(game,[(r['frame'],r.get('reward'),r['state']) for r in rows[:4]],flush=True)
         finally: env.close()

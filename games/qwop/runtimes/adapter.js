@@ -129,7 +129,7 @@ function observe(g,target,offset,frame,limit) {
 }
 let games,frames,returns,limit,deathReward,rewardOptions,actions,obs,finalObs,metrics;
 globalThis.qwopAutoReset = true;
-function resetAt(i){games[i]=createGame();frames[i]=0;returns[i]=0;}
+function resetAt(i){games[i]=createGame();if(rewardOptions.mode==='run')qwopPrepareRun(games[i]);frames[i]=0;returns[i]=0;}
 globalThis.qwopInit=function(n,cap,penalty,options={}) {
   if(!Number.isInteger(n)||n<1)throw Error('Invalid environment count');
   limit=cap;deathReward=penalty;rewardOptions=options;games=Array(n);frames=Array(n);returns=Array(n);
@@ -153,7 +153,7 @@ globalThis.qwopStep=function(activeMask=null) {
     const distance=g.fastBodies[0].getPosition().x/10,ended=!!g.gameEnded;
     const truncated=!ended&&limit!==null&&frames[i]>=limit;
     const success=ended&&!!g.jumpLanded&&!g.fallen;
-    const reward=qwopFrameReward(start,distance,ended,success,deathReward,rewardOptions,frames[i],truncated);
+    const reward=qwopFrameReward(start,distance,ended,success,deathReward,rewardOptions,frames[i],truncated,g);
     returns[i]+=reward;
     const k=i*9;
     metrics[k]=reward;metrics[k+1]=+ended;metrics[k+2]=+truncated;metrics[k+3]=frames[i];

@@ -16,7 +16,7 @@
 |---|---:|---|---|
 | walk-the-stork | 3 | Discrete(3): 왼쪽/무입력/오른쪽 | 생존 +0.01, 낙하 -1 |
 | struggling | 167 | Discrete(2): 버튼 뗌/누름 | 생존 +0.01, 사망 -1, 일반 모드 종료 |
-| qwop | 288; curriculum 289 | Discrete(16): Q/W/O/P의 4-bit mask | completion_distance |
+| qwop | 253 | Discrete(16): Q/W/O/P의 4-bit mask | run |
 
 신경망 관측은 float32이고 물리는 기본 float64다. 기존 관측을 clip하지 않으므로 Box는 무한 경계를 허용한다. 세 환경은 상태 관측이며 렌더링 모드는 현재 None만 지원한다. QWOP는 이 벤치마크에 포함된 HTML5 비교 게임이며 Chrome에서 원본 JavaScript/Box2D를 실행한다. 고군분투 RNG는 원본 분포를 모델링하는 독립 RNG다.
 

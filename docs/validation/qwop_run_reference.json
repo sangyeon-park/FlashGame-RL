@@ -1,0 +1,9 @@
+{
+  "checked_on": "2026-10-13",
+  "cases": 600,
+  "max_absolute_error": 1.1102230246251565e-16,
+  "reference_url": "https://raw.githubusercontent.com/google-deepmind/dm_control/main/dm_control/utils/rewards.py",
+  "reference_sha256": "009f02389fd2af84b2955324707638e79a0e18b6a540dd7c254abf5096e157f3",
+  "method": "Execute official dm_control tolerance from a temporary in-memory source; compare native QWOP engine fields on a height/upright/torque/speed grid. No network access during training.",
+  "humanoidbench_url": "https://github.com/carlosferrazza/humanoid-bench/blob/main/humanoid_bench/envs/basic_locomotion_envs.py"
+}

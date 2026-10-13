@@ -35,6 +35,8 @@ class PQNTests(unittest.TestCase):
         env=EnvConfig(game='qwop',qwop_reward_mode='completion_time',qwop_potential_scale=1.,
                       max_episode_steps=7500,eval_max_steps=7500,alive_reward=0.,death_reward=-5.,
                       observation_mode='divide_100',physics_dtype='float64',eval_episodes=1)
+        from envs.qwop.state import NATIVE_FEATURES
+        env=replace(env,qwop_observation_features=NATIVE_FEATURES)
         env.validate_training_objective(config)
         model=build_model(config.to_dict())
         obs=torch.zeros(4,288)

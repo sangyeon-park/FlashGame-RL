@@ -34,7 +34,7 @@ def actor_hash(actor):
 
 
 def save_checkpoint(path,agent,env_config,frames,metrics,full=False):
-    if path.name=='best.pt' and not is_better_qwop_evaluation(metrics,None):raise ValueError('Best requires native clean landing')
+    if path.name=='best.pt' and not is_better_qwop_evaluation(metrics,None):raise ValueError('Evaluation does not qualify under the saved best criterion')
     value=dict(algorithm='sac',config=agent.config.to_dict(),env_config=env_config.to_dict(),global_step=frames,
         eval=metrics,model_state_dict={k:v.detach().cpu() for k,v in agent.actor.state_dict().items()},
         initialization='from_scratch_only',scope='Native Chrome CPU single-model greedy evaluation; frame/30Hz nominal time')
@@ -114,7 +114,7 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
                     gate.wait();last_eval=evaluate_qwop(agent.actor,env_config)
                     if is_better_qwop_evaluation(last_eval,best):
                         best=dict(global_step=frames,**last_eval);save_checkpoint(output/'best.pt',agent,env_config,frames,best)
-                    for key in ['score','ep_return','clear_rate','time_100m_seconds','finish_time_seconds']:
+                    for key in ['score','ep_return','clear_rate','time_100m_seconds','finish_time_seconds','distance_m','mean_step_reward']:
                         if last_eval.get(key) is not None:writer.add_scalar('eval/'+key,last_eval[key],frames)
                     with (support/'evaluations.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(dict(step=frames,**last_eval))+'\n')
                     next_eval+=config.eval_interval_frames
@@ -208,8 +208,9 @@ def pipeline(manifest):
     pipeline_started=time.perf_counter()
     if any(k in manifest for k in ['source_best','value_calibration','resume','search_config']):raise ValueError('From scratch only; pretrained initialization forbidden')
     config=SACConfig(**manifest['sac_config']);config.validate();env_config=EnvConfig(**manifest['jobs'][0]['env_config']);env_config.validate()
-    if not env_config.completion_time_objective or env_config.qwop_action_repeat!=1 or config.observation_dim!=288 or config.action_dim!=16:
-        raise ValueError('SAC baseline requires native completion-time QWOP288/16/repeat1')
+    from envs.registry import game_definition
+    if not env_config.completion_time_objective or env_config.qwop_action_repeat!=1 or (config.observation_dim,config.action_dim)!=game_definition('qwop').dimensions(env_config):
+        raise ValueError('SAC baseline requires matching completion-time QWOP inputs, 16 actions and repeat1')
     device=torch.device(manifest['jobs'][0]['device']);torch.set_num_threads(1)
     if device.type=='cuda':
         if not torch.cuda.is_available():raise RuntimeError('Requested CUDA unavailable; do not silently change device')
@@ -224,7 +225,7 @@ def pipeline(manifest):
     ChromeRuntime.eval=guarded_eval;VectorProcessQWOPEnv._dispatch=guarded_dispatch
     try:
         resolved=dict(config=asdict(config),env_config=env_config.to_dict(),initialization='from_scratch_only',
-            architecture='Three independent288->512ReLU->512ReLU->16MLPs: actor,Q1,Q2; two frozen-gradient Q targets; Kaiming initialization, noLayerNorm',
+            architecture=f'Three independent {config.observation_dim}->{config.hidden_size}ReLU->{config.hidden_size}ReLU->16 MLPs: actor,Q1,Q2; two frozen-gradient Q targets; Kaiming initialization, noLayerNorm',
             reference=manifest['cleanrl_reference'],cuda_allocator_fraction=.6,
             differences=manifest['differences_from_cleanrl'],gamma_entropy_qualification='CleanRL gamma.99/autotuned entropy retained; this soft discounted objective is not exactly pure finite completion-time return')
         write(support/'resolved_config.json',resolved);write(output/'config.json',resolved);print(json.dumps(resolved),flush=True)

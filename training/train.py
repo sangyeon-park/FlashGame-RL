@@ -47,11 +47,14 @@ def replay_main():
     kwargs={name:getattr(args,name) for name in ('qwop_workers','qwop_worker_mode') if getattr(args,name) is not None}
     env=resolve_config(args.game,args.env_config,task=args.task,**kwargs)
     config=replace(defaults,**{f.name:getattr(args,f.name) for f in fields(defaults) if hasattr(args,f.name)})
+    from envs.registry import game_definition
+    dim, actions = game_definition(args.game).dimensions(env)
+    config=replace(config,observation_dim=dim,action_dim=actions)
     config.validate();env.validate_training_objective(config)
-    if env.qwop_action_repeat!=1 or env.curriculum_objective:
-        parser.error('Replay algorithms currently support QWOP288/16 with repeat1, without curriculum')
-    if args.algorithm=='sac' and not env.completion_time_objective:
-        parser.error('The preserved SAC baseline requires a finite completion task')
+    if env.qwop_action_repeat!=1:
+        parser.error('Replay algorithms currently support QWOP with 16 actions, repeat1')
+    if args.algorithm=='sac' and not env.finite_qwop_task:
+        parser.error('The SAC baseline requires a finite QWOP task')
     if getattr(config,'completion_aligned',False) and not env.completion_time_objective:
         parser.error('Completion-aligned FlashSAC requires a finite completion task')
     device=('cuda' if torch.cuda.is_available() else 'cpu') if args.device=='auto' else args.device

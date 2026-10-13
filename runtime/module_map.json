@@ -30,7 +30,6 @@
   "train": "training.train",
   "evaluate_checkpoint": "training.evaluate",
   "qwop_repeat": "envs.qwop.tasks",
-  "qwop_curriculum": "envs.qwop.tasks",
   "qwop_completion_distance": "envs.qwop.tasks",
   "qwop_completion_priority": "envs.qwop.tasks",
   "qwop_bounded_progress": "envs.qwop.tasks",

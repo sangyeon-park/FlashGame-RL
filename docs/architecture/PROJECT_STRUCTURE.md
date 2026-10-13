@@ -223,7 +223,7 @@ flowchart TD
 | 병렬 실행 | `qwop_multiprocess.py`, `qwop_process_runner.py`, `qwop_worker.js`, `qwop_worker_pool.js` | physics subprocess/shared memory 또는 browser worker |
 | 이전·비교 backend | `qwop_fast.py`, `qwop_fast.js`, `qwop_engine.cjs` | embedded V8/Node 경로. `qwop_fast.js`는 Chrome 경로에서도 사용하는 어댑터이므로 파일명만 보고 제외할 수 없음 |
 | 공통 프레임 보상 | `qwop_reward.js` | completion-time 또는 progress 보상 계산 |
-| 보상/task wrapper | `qwop_completion_distance.py`, `qwop_bounded_progress.py`, `qwop_completion_priority.py`, `qwop_landing_dense.py`, `qwop_curriculum.py`, `qwop_repeat.py` | 목표별 episode 보상·curriculum·입력 반복. 서로 다른 실험 조건 |
+| 보상/task wrapper | `qwop_completion_distance.py`, `qwop_bounded_progress.py`, `qwop_completion_priority.py`, `qwop_landing_dense.py`, `qwop_repeat.py` | 목표별 episode 보상·입력 반복. 서로 다른 실험 조건 |
 | 학습 runner | `qwop_pqn_study.py`, `qwop_ablation.py`, `qwop_sac.py`, `qwop_fast_offpolicy.py` | PQN/PPO/SAC/변형 알고리즘의 보호된 실험 |
 | 정책 탐색·전이 | `qwop_search_core.py`, `qwop_parameter_search.py`, `qwop_population_eval.py`, `qwop_transfer.py` | ES·후보 정책 평가·완료 모델 전이/값 calibration |
 | 분석 | `qwop_campaign_report.py`, `qwop_policy_divergence.py`, `qwop_td3_diagnostic.py`, `audit_qwop_best_browser.py` | 실험 비교, 정책 차이, 실제 브라우저 정책 추적 |
@@ -232,7 +232,7 @@ flowchart TD
 
 `qwop_ablation.py` 안의 `MemoryGate`, JSON read/write 등은 여러 실험 runner가 재사용한다. 현재 ablation 파일이 실험 구현과 공통 운영 유틸리티를 함께 가진다. 이 기능을 공통 runtime으로 분리하면 실험끼리의 의존성을 줄일 수 있다.
 
-`qwop_env.json`, `qwop_completion_time_env.json`, `qwop_curriculum_env.json`, `approved_env.json`은 서로 다른 설정이다. 특히 조사 시점 `qwop_env.json`은 `completion_distance`를 선택한다. QWOP 최초 README 설명을 현재 모든 실행의 보상이라고 일반화하면 안 된다.
+`qwop_env.json`, `qwop_completion_time_env.json`, `approved_env.json`은 서로 다른 설정이다. 특히 조사 시점 `qwop_env.json`은 `completion_distance`를 선택한다. QWOP 최초 README 설명을 현재 모든 실행의 보상이라고 일반화하면 안 된다.
 
 ## 4. 데이터와 보존 자료의 구분
 

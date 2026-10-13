@@ -18,11 +18,13 @@ from models.mlp import build_model
 
 
 class SACFixtures:
-    def __init__(self,count,*args):self.num_envs=count
-    def reset(self):self.frames=torch.zeros(self.num_envs,dtype=torch.long);return torch.zeros(self.num_envs,288)
+    def __init__(self,count,*args):
+        from envs.qwop.state import observation_dim
+        self.num_envs=count;self.observation_dim=observation_dim()
+    def reset(self):self.frames=torch.zeros(self.num_envs,dtype=torch.long);return torch.zeros(self.num_envs,self.observation_dim)
     def step(self,actions):
         self.frames+=1;done=self.frames>=2;frames=self.frames.clone();self.frames[done]=0
-        return SimpleNamespace(obs=torch.zeros(self.num_envs,288),final_obs=torch.ones(self.num_envs,288)*7,
+        return SimpleNamespace(obs=torch.zeros(self.num_envs,self.observation_dim),final_obs=torch.ones(self.num_envs,self.observation_dim)*7,
             rewards=-torch.ones(self.num_envs)*.01,terminated=done,truncated=torch.zeros_like(done),
             episode_success=done,episode_frames=frames,episode_score=torch.ones(self.num_envs),
             episode_distance=torch.ones(self.num_envs),episode_returns=-torch.ones(self.num_envs),transition_frames=torch.ones(self.num_envs,dtype=torch.long))
@@ -118,7 +120,7 @@ class SACTests(unittest.TestCase):
             self.assertEqual(pre['initial_actor_sha256'],result['initial_actor_sha256']);self.assertEqual(result['global_step'],16)
             self.assertEqual(result['updates'],11);self.assertEqual(result['target_updates'],1)
             checkpoint=torch.load(out/'best.pt',weights_only=False);model=build_model(checkpoint['config']);model.load_state_dict(checkpoint['model_state_dict'])
-            self.assertEqual(checkpoint['initialization'],'from_scratch_only');self.assertEqual(model(torch.zeros(2,288)).shape,(2,16))
+            self.assertEqual(checkpoint['initialization'],'from_scratch_only');self.assertEqual(model(torch.zeros(2,config.observation_dim)).shape,(2,16))
     def test_pretrained_manifest_is_rejected(self):
         for key in ['source_best','resume','value_calibration','search_config']:
             with self.assertRaisesRegex(ValueError,'From scratch'):pipeline({key:None})

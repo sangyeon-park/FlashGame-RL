@@ -55,10 +55,8 @@ def model_diagram(model, env_config):
         actions = ("16 QWOP key masks" if env_config.game == "qwop" else
                    "released/pressed" if env_config.game == "struggling" else "left/none/right")
         lines.append(f"[{_layer(model.final)}] -> Q(s, {actions})")
-        if getattr(model,'output_transform',None) is not None and not getattr(model.output_transform,'curriculum',False):
+        if getattr(model,'output_transform',None) is not None:
             lines.append('[Sigmoid mapped to finite remaining-return bounds: -remaining-Phi .. 1-Phi]')
-        if getattr(getattr(model,'output_transform',None),'curriculum',False):
-            lines.append('[Episode mix is observation 289; sigmoid mapped to mixed remaining-return bounds]')
     return "\n".join(lines)
 
 
@@ -85,9 +83,7 @@ def format_training_summary(agent, env_config, metadata):
         f"Parameters: {sum(p.numel() for p in parameters):,} total / "
         f"{sum(p.numel() for p in parameters if p.requires_grad):,} trainable",
         f"Network dtype: {str(parameters[0].dtype).removeprefix('torch.')}",
-        ("Initialization: PyTorch trunk; output weight gain .01, bias -.405 for curriculum Q bounds"
-         if getattr(model,'qwop_curriculum_q_bounds',False) else
-         "Initialization: PyTorch defaults; final bias -4 for finite QWOP bounds"
+        ("Initialization: PyTorch defaults; final bias -4 for finite QWOP bounds"
          if getattr(model,'qwop_completion_q_bounds',False) else
          "Initialization: PyTorch defaults (Linear / optional LayerNorm)"),
         "Training actions: " + ("Categorical policy sampling" if config.algorithm == "ppo"
@@ -151,8 +147,14 @@ def format_training_summary(agent, env_config, metadata):
     if env_config.game == "qwop":
         for unused in ("alive_reward", "observation_mode"):
             env_settings.pop(unused)
+        if env_config.qwop_reward_mode == 'run':
+            for unused in ('death_reward','qwop_time_penalty','qwop_success_reward','qwop_progress_cap',
+                           'qwop_potential_scale','qwop_bounded_learning_scale'):
+                env_settings.pop(unused)
         env_settings.update(physics_dt=0.04, main_update_dt=1/30,
-            reward=("learning: delta [u+20*clip((u-80)/30,0,1)] -.01/frame +20 clean -5 failure/timeout, u=clip(distance-original_start,0,150); reports /190"
+            reward=("height * upright * control * move in [0,1]; no terminal settlement; best=max finite mean episode return"
+                    if env_config.qwop_reward_mode=='run' else
+                    "learning: delta [u+20*clip((u-80)/30,0,1)] -.01/frame +20 clean -5 failure/timeout, u=clip(distance-original_start,0,150); reports /190"
                     if env_config.qwop_reward_mode=='landing_dense' else
                     "learning: delta progress_cap100 -.02/frame +100 native clean -50 failure/timeout; native clean achieves progress100; episode reports /200"
                     if env_config.qwop_reward_mode=='completion_priority' else

@@ -42,6 +42,7 @@ class CrossingTimeTests(unittest.TestCase):
         env = FakeEnv()
         settings = json.loads((resource_path('RL/qwop_env.json')).read_text())
         settings['eval_episodes'] = 2
+        settings['qwop_reward_mode'] = 'completion_distance'
         with patch('training.evaluators.qwop.VectorQWOPEnv', return_value=env):
             result = evaluate_qwop(None, EnvConfig(**settings), random_policy=True)
         self.assertEqual(result['episodes'][0]['frames_100m'], 2)

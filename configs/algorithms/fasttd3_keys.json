@@ -3,7 +3,7 @@
   "total_timesteps": 5000000,
   "num_envs": 128,
   "seed": 1,
-  "observation_dim": 288,
+  "observation_dim": 253,
   "action_dim": 16,
   "buffer_size": 1000000,
   "batch_size": 32768,

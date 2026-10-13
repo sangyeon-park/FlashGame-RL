@@ -13,7 +13,7 @@ class FastReplay:
     def __init__(self,c,capacity=None):
         self.capacity=capacity or c.buffer_size;self.position=self.size=0;self.rng=np.random.default_rng(c.seed)
         if not 1<=self.capacity<=1_000_000:raise ValueError('Replay cap')
-        self.obs=np.zeros((self.capacity,288),np.float32);self.next=np.zeros_like(self.obs)
+        self.obs=np.zeros((self.capacity,c.observation_dim),np.float32);self.next=np.zeros_like(self.obs)
         self.actions=np.zeros((self.capacity,4),np.float32) if c.algorithm=='fasttd3_keys' else np.zeros(self.capacity,np.int64)
         self.rewards=np.zeros(self.capacity,np.float32);self.dones=np.zeros(self.capacity,np.bool_)
         for array in (self.obs,self.next,self.actions,self.rewards,self.dones):array.fill(0)

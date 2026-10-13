@@ -24,9 +24,9 @@ def _build_builtin_model(config):
         return model(config["hidden_size"], config["layer_norm"],
                      config.get("observation_dim", 3), config.get("action_dim", 3))
     transform=None
-    if config.get('qwop_completion_q_bounds') or config.get('qwop_curriculum_q_bounds'):
+    if config.get('qwop_completion_q_bounds'):
         from envs.qwop.reward import CompletionValueBounds
-        transform=CompletionValueBounds(curriculum=config.get('qwop_curriculum_q_bounds',False))
+        transform=CompletionValueBounds()
     return MLP(config["hidden_size"], config["layer_norm"],
                config.get("observation_dim", 3), config.get("action_dim", 3),
                output_transform=transform,output_initialization=None if transform is None else transform.initialize)
@@ -45,7 +45,7 @@ def _build_builtin_training_networks(config,device):
         return dict(actor=FlashActor(c).to(device),q=FlashCritic(c).to(device))
     from models.fasttd3 import _td3_module
     actor=TD3Actor(c).to(device)
-    q=_td3_module().Critic(n_obs=288,n_act=4,num_atoms=c.num_atoms,v_min=c.v_min,v_max=c.v_max,
+    q=_td3_module().Critic(n_obs=c.observation_dim,n_act=4,num_atoms=c.num_atoms,v_min=c.v_min,v_max=c.v_max,
         hidden_dim=c.critic_hidden,sim_type='',sim_dimension=64,seq_len=8).to(device)
     return dict(actor=actor,q=q)
 

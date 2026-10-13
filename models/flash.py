@@ -19,7 +19,7 @@ from models.interfaces import FeatureModel
 
 class FlashActor(FeatureModel):
     def __init__(self,c):
-        super().__init__();self.embedder=FlashSACEmbedder(288,c.actor_hidden)
+        super().__init__();self.embedder=FlashSACEmbedder(c.observation_dim,c.actor_hidden)
         self.encoder=nn.ModuleList([FlashSACBlock(c.actor_hidden) for _ in range(c.num_blocks)])
         self.post_norm=UnitRMSNorm(c.actor_hidden);self.head=UnitLinear(c.actor_hidden,16)
         self.bias=nn.Parameter(torch.zeros(16));normalize_weights(self)
@@ -34,7 +34,7 @@ class FlashActor(FeatureModel):
 class FlashCritic(nn.Module):
     def __init__(self,c):
         super().__init__();self.atoms=c.num_atoms
-        self.embedder=EnsembleFlashSACEmbedder(2,288,c.critic_hidden)
+        self.embedder=EnsembleFlashSACEmbedder(2,c.observation_dim,c.critic_hidden)
         self.encoder=nn.ModuleList([EnsembleFlashSACBlock(2,c.critic_hidden) for _ in range(c.num_blocks)])
         self.post_norm=EnsembleUnitRMSNorm(2,c.critic_hidden)
         self.head=EnsembleUnitLinear(2,c.critic_hidden,16*c.num_atoms)
