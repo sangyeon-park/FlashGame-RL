@@ -1,0 +1,8 @@
+{
+  "state": "passed",
+  "file": "docs\\extensions_validation\\wheel\\FlashGame_RL-0.1.0-py3-none-any.whl",
+  "size": 446914,
+  "sha256": "5c7744fd972b301f53fca3804f1a5df646321dccd2ea1ce2e3917f4e8f8dbe00",
+  "isolated_import": true,
+  "new_interfaces_included": true
+}

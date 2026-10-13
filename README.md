@@ -1,0 +1,141 @@
+# FlashGame-RL
+
+A Gymnasium-compatible benchmark for learning state-based game policies, with native batched simulators and a common training/evaluation interface.
+
+| Game ID | Game source | Observation | Actions |
+|---|---|---:|---:|
+| `walk-the-stork` | Flash SWF-derived physics | 3 | 3 |
+| `struggling` | Flash SWF-derived normal mode | 167 | 2 |
+| `qwop` | Original HTML5 JavaScript / Box2D in Chrome | 288 (curriculum: 289) | 16 |
+
+Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
+
+## Install
+
+Python 3.10+ is required. From this checkout:
+
+```powershell
+python -m pip install -e .
+python -m pip install -e ".[qwop]"
+flashgame-rl fetch-qwop
+```
+
+QWOP uses an installed Chrome by default. The QWOP extra provides Playwright, websocket-client and the optional embedded backend. Original downloaded QWOP assets are verified by SHA-256 and are not redistributed in the wheel. Local SWF assets are retained under games. Optional extras are `kron`, `engine` and `plots`.
+
+The existing local Conda environment remains `walk-the-stork`; the project and distribution name is FlashGame-RL. Activating that environment exposes `flashgame-rl`. `python -m flashgame_rl` provides the same commands.
+
+## Use Gymnasium
+
+```python
+import gymnasium as gym
+import flashgame_rl
+
+env = gym.make("FlashGameRL/WalkTheStork-v0")
+try:
+    observation, info = env.reset(seed=1)
+    observation, reward, terminated, truncated, info = env.step(1)
+finally:
+    env.close()
+```
+
+`flashgame_rl.make("struggling")` and `flashgame_rl.make("qwop")` create the other scalar environments. Scalar environments require reset after an episode ends.
+
+## Use native batching
+
+```python
+import numpy as np
+import torch
+import flashgame_rl
+
+vec = flashgame_rl.make_vector("struggling", num_envs=128)
+try:
+    observations, infos = vec.reset(seed=1)
+    observations, rewards, terminated, truncated, infos = vec.step(
+        np.zeros(128, dtype=np.int64)
+    )
+finally:
+    vec.close()
+
+batch = flashgame_rl.make_tensor_env("walk-the-stork", num_envs=128, device="cpu")
+try:
+    observations = batch.reset(seed=1)
+    outcome = batch.step(torch.ones(128, dtype=torch.long))
+finally:
+    batch.close()
+```
+
+The NumPy vector API follows Gymnasium and uses the native batch simulator rather than 128 scalar Python environments. The Torch API returns `StepBatch` directly and retains device tensors. Both batch APIs use same-step autoreset. Terminal observations are preserved separately; see [API and episode-boundary contracts](docs/API.md).
+
+## Train and evaluate
+
+```powershell
+flashgame-rl list
+flashgame-rl train --game walk-the-stork --algorithm pqn --model mlp --total-timesteps 24000000 --seed 1
+flashgame-rl train --game struggling --algorithm ppo --total-timesteps 24000000 --seed 1
+flashgame-rl train --game qwop --algorithm pqn --total-timesteps 24000000 --seed 1
+flashgame-rl evaluate runs/walk-the-stork/<run>/final.pt --output evaluation.json
+python -m tensorboard.main --logdir runs --port 6006
+```
+
+`python -m training.train` and `python -m training.evaluate` are also supported. Algorithm-specific options are available with `flashgame-rl train --algorithm <name> --game <game> --help`.
+
+| Algorithm | walk-the-stork | struggling | qwop | Model |
+|---|---|---|---|---|
+| `pqn` | yes | yes | yes | MLP Q network |
+| `ppo` | yes | yes | yes | MLP actor/value heads |
+| `sac` | no | no | finite tasks | categorical MLP actor/Q networks |
+| `flashsac_discrete` | no | no | yes | original Flash layers, discrete adaptation |
+| `fasttd3_keys` | no | no | yes | pinned TD3 network, latent signs -> native keys |
+
+FlashSAC-discrete and FastTD3-keys retain their existing QWOP adaptations; these are not reproductions of the papers' continuous-control benchmarks. Replay algorithms use repeat1 and 288-dimensional QWOP observations, without curriculum. Their existing bounded replay/model limits remain enforced.
+
+PQN retains LayerNorm by default. PPO enables it only with `--layer-norm`. Existing rollout defaults, optimizer learning rates, initialization and reward presets are preserved. Kron never silently changes the selected learning rate. QWOP's current default task is `completion_distance`; alternative task presets include `completion_time`, `bounded_progress`, `completion_priority`, `landing_dense`, `curriculum` and `progress`, subject to their existing valid combinations. Completion-time potential shaping requires gamma=1.
+
+Models and resolved settings are printed before learning. TensorBoard records training/evaluation metrics and on-policy weight norm, effective rank, dormant neurons and activation entropy. Plasticity samples up to 256 observations from the latest rollout, using independent RNG and restoring hooks/modes.
+
+## Results and resume
+
+Default outputs are `runs/<game>/<algorithm>_<timestamp>/`. Each run includes config, resolved settings, source/asset provenance, startup report, TensorBoard, checkpoints and evaluations. `--output` accepts a custom path.
+
+```powershell
+flashgame-rl train --resume runs/walk-the-stork/<run>/interrupted.pt --total-timesteps 24000000
+```
+
+PQN/PPO resume uses saved settings and keeps the same run directory. Incompatible explicit settings are rejected. Checkpoints without saved environment/RNG state restart the current episodes. Older separate PPO models retain evaluation-only compatibility. Replay-algorithm resume is not supported.
+
+## Project layout
+
+- `games/`: original assets, provenance, simulator physics and lightweight game runtimes.
+- `envs/`: observation/action/reward/task definitions and Gymnasium/tensor adapters.
+- `models/`: neural networks and feature/policy/value/Q heads.
+- `algorithms/`: rollout/replay, return targets, losses and update equations.
+- `training/`: CLI, trainers, evaluation, metrics, optimizer, logging and checkpoint persistence.
+- `runtime/`, `experiments/`, `tools/`: process ownership, protected studies, source snapshots and diagnostics.
+- `configs/`, `runs/`, `tests/`, `docs/`: presets, per-game runs, validation and user documentation.
+- `third_party/`: unchanged pinned reference sources and their licenses.
+- `archive/`: preserved screen DDPG/PD, MPC and exact-survival research.
+
+Existing research data remains in measurements. Legacy run paths are maintained through a directory junction. Old RL commands are retired. Read the [migration and checkpoint notes](docs/MIGRATION.md), [archive overview](archive/README.md), and [API/extension guide](docs/API.md).
+
+Git tracks source, documentation, tests, small validation summaries and asset provenance. Runs, checkpoints, TensorBoard events, measurements, generated verification packages/backups and archived local emulator binaries are excluded. Download QWOP assets with `flashgame-rl fetch-qwop` after cloning.
+
+## Validation
+
+```powershell
+python tools/run_flashgame_tests.py
+python tools/smoke_flashgame_rl.py
+```
+
+The migration captures fixed original-start action traces, compares simulator outputs and five initial model states, and checks scalar/vector ownership, seed and episode semantics. Public CLI smoke tests train, save and evaluate all nine supported game/algorithm pairs. These are finite checks, not a proof of global runtime equivalence or infinite survival.
+
+`python tools/verify_migration_baseline.py` additionally compares against the local migration fixtures in `docs/migration/baseline/`. Those recorded arrays/checkpoints are excluded from Git; the comparison summaries remain in the documentation.
+
+## MDPs and extensions
+
+Detailed Korean MDP guides explain the actual states, observation indices, actions, rewards, frame order and executable sample data for [Walk the Stork](docs/mdp/walk-the-stork.md), [Struggling](docs/mdp/struggling.md) and [QWOP](docs/mdp/qwop.md).
+
+Use the abstract [game, model and algorithm extension contracts](docs/EXTENDING.md) and register factories instead of editing central switches. The [runnable tutorial](examples/extending.py) registers a fourth toy game, a residual Q model and a small algorithm. Load it with `--plugin examples.extending` from this checkout. Existing benchmark games keep their physics, rewards and specialized training runners.
+
+## Edit state or reward
+
+Start with [envs/README.md](envs/README.md). Each game keeps `env.py`, `state.py` and `reward.py` together under `envs/<game>/`. Observation spaces and PPO/PQN input dimensions follow the state definition. QWOP's native JS reward and export helpers live in its game folder; policy input projection happens after reward calculation.

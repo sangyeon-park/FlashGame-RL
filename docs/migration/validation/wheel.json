@@ -1,0 +1,7 @@
+{
+  "wheel": "FlashGame_RL-0.1.0-py3-none-any.whl",
+  "files": 224,
+  "isolated_api": "passed",
+  "large_payloads_excluded": true,
+  "algorithm_presets_included": true
+}

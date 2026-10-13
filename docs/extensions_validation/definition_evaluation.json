@@ -1,0 +1,17 @@
+[
+  {
+    "game": "walk-the-stork",
+    "state": "passed",
+    "ep_return": 0.04
+  },
+  {
+    "game": "struggling",
+    "state": "passed",
+    "ep_return": 0.03999999910593033
+  },
+  {
+    "game": "qwop",
+    "state": "passed",
+    "ep_return": -1.0025111436843872
+  }
+]

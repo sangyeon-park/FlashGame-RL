@@ -1,0 +1,32 @@
+[
+  {
+    "game": "walk-the-stork",
+    "checkpoint": "RL\\results\\walk-the-stork\\calibration_20261002\\final.pt",
+    "algorithm": "pqn",
+    "shape": [
+      1,
+      3
+    ],
+    "state": "strict checkpoint load and policy forward passed"
+  },
+  {
+    "game": "struggling",
+    "checkpoint": "RL\\results\\struggling\\ppo_20261004_110715\\final.pt",
+    "algorithm": "ppo",
+    "shape": [
+      1,
+      2
+    ],
+    "state": "strict checkpoint load and policy forward passed"
+  },
+  {
+    "game": "qwop",
+    "checkpoint": "RL\\results\\qwop\\es_20261010_044536_greedy_pilot\\final.pt",
+    "algorithm": "ppo",
+    "shape": [
+      1,
+      16
+    ],
+    "state": "strict checkpoint load and policy forward passed"
+  }
+]

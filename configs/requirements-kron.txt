@@ -1,0 +1,5 @@
+# Optional Kron dependency. On Windows install with --no-deps; the eager
+# Kron implementation needs existing torch/numpy and optimized einsum paths,
+# not Triton kernels.
+kron-torch==0.3.3
+opt-einsum==3.4.0

@@ -1,0 +1,7 @@
+{
+  "state": "passed",
+  "algorithm": "ppo",
+  "before": 16,
+  "after": 24,
+  "saved_configuration_inferred": true
+}

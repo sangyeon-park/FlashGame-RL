@@ -1,0 +1,7 @@
+{
+  "state": "passed",
+  "bytes": 454493,
+  "sha256": "9562870fde849a1e25c31fb39a09bab41e76f35674f571e9f45fa4758d60f737",
+  "task_files_packaged": true,
+  "isolated_lazy_import_and_check_env": true
+}

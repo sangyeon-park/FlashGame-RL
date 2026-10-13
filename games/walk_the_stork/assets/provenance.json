@@ -1,0 +1,12 @@
+{
+  "format": "swf",
+  "origin": "Existing local emulator/bird.swf",
+  "sha256": "88467bd6c94a7875df36b4f1fb73bd1017cbb319d30df9e6f773662013d13bd8",
+  "bytes": 252953,
+  "original_backup": {
+    "file": "original_bird.swf",
+    "sha256": "8a31f8f977be401a2106d5809f23f64093f91910abb16448a765475a66c1b868",
+    "origin": "emulator\\(old)bird.swf"
+  },
+  "variant": "Current local SWF and its original backup; display-only modifications are preserved separately"
+}

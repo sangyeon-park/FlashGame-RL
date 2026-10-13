@@ -1,0 +1,11 @@
+{
+  "RL/qwop_fast.js": "games/qwop/runtimes/adapter.js",
+  "RL/qwop_reward.js": "envs/qwop/reward.js",
+  "RL/qwop_engine.cjs": "games/qwop/runtimes/engine.cjs",
+  "RL/qwop_worker.js": "games/qwop/runtimes/worker.js",
+  "RL/qwop_worker_pool.js": "games/qwop/runtimes/worker_pool.js",
+  "RL/qwop_scheduled_entry.ps1": "runtime/qwop_scheduled_entry.ps1",
+  "RL/pqn_bridge.as": "games/walk_the_stork/assets/pqn_bridge.as",
+  "RL/requirements-kron.txt": "configs/requirements-kron.txt",
+  "RL/test_qwop_engine.cjs": "tests/test_qwop_engine.cjs"
+}

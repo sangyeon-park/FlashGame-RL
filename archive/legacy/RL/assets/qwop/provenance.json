@@ -1,0 +1,12 @@
+{
+  "QWOP.min.js": {
+    "url": "https://www.foddy.net/QWOP.min.js",
+    "sha256": "da9b65116d3a2ce36e8a6617ae2c9d16da8519b9ed38ae3d4ff31d7cef5b1e21",
+    "bytes": 565606
+  },
+  "assetbundle.parcel": {
+    "url": "https://raw.githubusercontent.com/smanolloff/qwop-gym/01bcd0465da89796b15b5d007ad7df5bd835ff17/qwop_gym/envs/v1/game/assets/assetbundle.parcel",
+    "sha256": "3bee77a8d76ddc08225910d343578af3f2974e407e1faacbf3528733a7db0a83",
+    "bytes": 197834
+  }
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "algorithm": "pqn",
+    "state": "passed",
+    "old_step": 16,
+    "new_step": 24,
+    "model": "mlp",
+    "scope": "copy of pre-interface smoke checkpoint; original untouched"
+  },
+  {
+    "algorithm": "ppo",
+    "state": "passed",
+    "old_step": 16,
+    "new_step": 24,
+    "model": "mlp",
+    "scope": "copy of pre-interface smoke checkpoint; original untouched"
+  }
+]

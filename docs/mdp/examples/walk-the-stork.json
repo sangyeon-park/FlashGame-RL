@@ -1,0 +1,169 @@
+{
+  "game": "walk-the-stork",
+  "seed": 27,
+  "scope": "actual local simulator trace from original reset; no real-screen playback",
+  "config": {
+    "alive_reward": 0.01,
+    "death_reward": -1.0,
+    "observation_mode": "divide_100",
+    "physics_dtype": "float64",
+    "max_episode_steps": null,
+    "eval_max_steps": null,
+    "eval_episodes": 1,
+    "game": "walk-the-stork",
+    "qwop_backend": "embedded",
+    "qwop_workers": 1,
+    "qwop_worker_mode": "thread",
+    "qwop_action_repeat": 1,
+    "qwop_repeat_discount": 1.0,
+    "qwop_time_penalty": 0.01,
+    "qwop_success_reward": 20.0,
+    "qwop_progress_cap": null,
+    "qwop_reward_mode": "progress",
+    "qwop_completion_horizon": 7500,
+    "qwop_potential_scale": 0.1,
+    "qwop_curriculum_eval_mix": 1.0,
+    "qwop_bounded_learning_scale": 1.0
+  },
+  "observation_schema": [
+    "(b+180)/360",
+    "v/divisor",
+    "q/divisor"
+  ],
+  "transitions": [
+    {
+      "frame": 0,
+      "action": null,
+      "obs": [
+        0.5,
+        0.009999999776482582,
+        0.009999999776482582
+      ],
+      "state": {
+        "b": 0.0,
+        "v": 1.0,
+        "q": 1.0
+      }
+    },
+    {
+      "frame": 1,
+      "action": 1,
+      "obs": [
+        0.5027777552604675,
+        0.009999999776482582,
+        0.01001999992877245
+      ],
+      "state": {
+        "b": 1.0,
+        "v": 1.0,
+        "q": 1.002
+      },
+      "reward": 0.009999999776482582,
+      "terminated": false,
+      "truncated": false,
+      "episode_return": 0.009999999776482582,
+      "score": 0.0
+    },
+    {
+      "frame": 2,
+      "action": 0,
+      "obs": [
+        0.5027759671211243,
+        -6.5333333623129874e-06,
+        0.010040000081062317
+      ],
+      "state": {
+        "b": 0.9993466666666667,
+        "v": -0.0006533333333333369,
+        "q": 1.004
+      },
+      "reward": 0.009999999776482582,
+      "terminated": false,
+      "truncated": false,
+      "episode_return": 0.019999999552965164,
+      "score": 0.0
+    },
+    {
+      "frame": 3,
+      "action": 2,
+      "obs": [
+        0.5055779218673706,
+        0.01008697785437107,
+        0.010060000233352184
+      ],
+      "state": {
+        "b": 2.008044475822222,
+        "v": 1.0086978091555554,
+        "q": 1.006
+      },
+      "reward": 0.009999999776482582,
+      "terminated": false,
+      "truncated": false,
+      "episode_return": 0.029999999329447746,
+      "score": 0.0
+    },
+    {
+      "frame": 4,
+      "action": 2,
+      "obs": [
+        0.5111985802650452,
+        0.020234448835253716,
+        0.010080000385642052
+      ],
+      "state": {
+        "b": 4.0314893144165405,
+        "v": 2.0234448385943185,
+        "q": 1.008
+      },
+      "reward": 0.009999999776482582,
+      "terminated": false,
+      "truncated": false,
+      "episode_return": 0.03999999910593033,
+      "score": 0.0
+    },
+    {
+      "frame": 5,
+      "action": 1,
+      "obs": [
+        0.5168569684028625,
+        0.020370176061987877,
+        0.010099999606609344
+      ],
+      "state": {
+        "b": 6.0685068337027275,
+        "v": 2.0370175192861875,
+        "q": 1.01
+      },
+      "reward": 0.009999999776482582,
+      "terminated": false,
+      "truncated": false,
+      "episode_return": 0.04999999888241291,
+      "score": 0.0
+    },
+    {
+      "frame": 6,
+      "action": 0,
+      "obs": [
+        0.5197610855102539,
+        0.010454886592924595,
+        0.010119999758899212
+      ],
+      "state": {
+        "b": 7.113995449374605,
+        "v": 1.045488615671878,
+        "q": 1.012
+      },
+      "reward": 0.009999999776482582,
+      "terminated": false,
+      "truncated": false,
+      "episode_return": 0.05999999865889549,
+      "score": 0.0
+    }
+  ],
+  "source_sha256": {
+    "games/walk_the_stork/simulator/physics.py": "28878f3d83135b6c2c62931f9aa769134b72e696188964d429042a211e88024c",
+    "envs/walk_the_stork/env.py": "554278a54f45f6030e9117c59bfab460eaa1d162465bb5775e9f9356cb152423",
+    "envs/walk_the_stork/state.py": "a14e14c2dc13d966e545d2acda194e52ae1a0ccdf709425b6be4a2d68e668ce4",
+    "envs/walk_the_stork/reward.py": "40b06ad812959c0295ecee6d866c24d4719451bc75a8d8b6ff3785e9c69c7a81"
+  }
+}

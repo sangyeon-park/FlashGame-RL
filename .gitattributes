@@ -1,0 +1,7 @@
+# Keep active source consistent across Windows and other platforms.
+* text=auto eol=lf
+
+# Historical sources retain their original bytes and recorded hashes.
+archive/** -text
+
+*.swf binary

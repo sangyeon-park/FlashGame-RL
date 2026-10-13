@@ -1,0 +1,7 @@
+{
+  "state": "passed",
+  "box_action_scalar_vector_tensor": true,
+  "custom_render_fps": true,
+  "stochastic_diagnostic_rng_restoration": true,
+  "existing_gradients_preserved": true
+}

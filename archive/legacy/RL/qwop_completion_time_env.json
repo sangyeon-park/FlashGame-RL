@@ -1,0 +1,16 @@
+{
+  "game": "qwop",
+  "qwop_backend": "chrome",
+  "qwop_workers": 6,
+  "qwop_worker_mode": "process",
+  "qwop_reward_mode": "completion_time",
+  "qwop_completion_horizon": 7500,
+  "qwop_potential_scale": 1.0,
+  "alive_reward": 0.01,
+  "death_reward": -20.0,
+  "observation_mode": "divide_100",
+  "physics_dtype": "float64",
+  "max_episode_steps": 7500,
+  "eval_max_steps": 7500,
+  "eval_episodes": 1
+}

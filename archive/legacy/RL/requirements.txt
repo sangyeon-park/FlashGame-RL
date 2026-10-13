@@ -1,0 +1,8 @@
+torch
+numpy
+tensorboard
+tqdm
+mini-racer==0.14.1
+playwright==1.55.0
+websocket-client==1.8.0
+psutil

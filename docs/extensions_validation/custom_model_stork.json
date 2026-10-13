@@ -1,0 +1,44 @@
+{
+  "state": "passed",
+  "commands": [
+    [
+      "-m",
+      "training.train",
+      "--plugin",
+      "examples.extending",
+      "--game",
+      "walk-the-stork",
+      "--algorithm",
+      "pqn",
+      "--model",
+      "residual_q",
+      "--env-config",
+      "docs\\extensions_validation\\stork_env.json",
+      "--total-timesteps",
+      "16",
+      "--num-envs",
+      "2",
+      "--num-steps",
+      "4",
+      "--num-minibatches",
+      "2",
+      "--hidden-size",
+      "8",
+      "--baseline-episodes",
+      "1",
+      "--output",
+      "docs\\extensions_validation\\custom_model_stork",
+      "--device",
+      "cpu"
+    ],
+    [
+      "-m",
+      "training.evaluate",
+      "docs\\extensions_validation\\custom_model_stork\\final.pt",
+      "--plugin",
+      "examples.extending",
+      "--output",
+      "docs\\extensions_validation\\custom_model_stork\\evaluation.json"
+    ]
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "tests_run": 1,
+  "successful": false,
+  "skipped": 0,
+  "failures": [
+    {
+      "test": "test_native_train_eval_and_curriculum_log (tests.test_qwop_curriculum.CurriculumTests)",
+      "detail": "Traceback (most recent call last):\n  File \"D:\\RL-walk-the-stork\\tests\\test_qwop_curriculum.py\", line 24, in test_native_train_eval_and_curriculum_log\n    result=train(cfg,env,16,out,'training','cpu',baseline_episodes=1)\n  File \"D:\\RL-walk-the-stork\\training\\trainers\\on_policy.py\", line 78, in train\n    return _train(config,env_config,total_timesteps,output,run_kind,device,\n  File \"D:\\RL-walk-the-stork\\training\\trainers\\on_policy.py\", line 400, in _train\n    baseline = evaluate_random_baseline(env_config, baseline_episodes)\n  File \"C:\\Users\\tkddu\\miniconda3\\envs\\walk-the-stork\\lib\\site-packages\\torch\\utils\\_contextlib.py\", line 116, in decorate_context\n    return func(*args, **kwargs)\n  File \"D:\\RL-walk-the-stork\\training\\evaluation.py\", line 74, in evaluate_random_baseline\n    metrics = evaluate_qwop(None, replace(env_config, eval_episodes=episodes), True, seed)\n  File \"C:\\Users\\tkddu\\miniconda3\\envs\\walk-the-stork\\lib\\site-packages\\torch\\utils\\_contextlib.py\", line 116, in decorate_context\n    return func(*args, **kwargs)\n  File \"D:\\RL-walk-the-stork\\training\\evaluators\\qwop.py\", line 26, in evaluate_qwop\n    result = env.step(actions)\n  File \"D:\\RL-walk-the-stork\\envs\\qwop\\state.py\", line 85, in step\n    outcome = self.base.step(actions, **kwargs)\n  File \"D:\\RL-walk-the-stork\\envs\\qwop\\tasks.py\", line 174, in step\n    reward=reward.curriculum_frame_reward(previous,next_phi,outcome.episode_frames.to(torch.float64),\nUnboundLocalError: local variable 'reward' referenced before assignment\n"
+    }
+  ]
+}

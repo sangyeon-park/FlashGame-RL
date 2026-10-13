@@ -1,0 +1,230 @@
+[
+  {
+    "old_path": "envs/base.py",
+    "new_path": "envs/interfaces.py",
+    "bytes": 1726,
+    "sha256": "34456d2dbe1ebf567f56f2341fc72ba261579c02ff02ecc6634ef34f4cf03abb"
+  },
+  {
+    "old_path": "envs/builtins.py",
+    "new_path": "envs/registry.py",
+    "bytes": 6517,
+    "sha256": "eb8561a2920a1af007ed23fb9769a653a48ca3d64759b0e865043cccf6c1907c"
+  },
+  {
+    "old_path": "envs/gymnasium.py",
+    "new_path": "envs/adapters.py",
+    "bytes": 4570,
+    "sha256": "695756ddf6fdfa3b936d11d209c8cedcc0e071e70a93f79b89d0a9d73912f755"
+  },
+  {
+    "old_path": "envs/interfaces.py",
+    "new_path": "envs/interfaces.py",
+    "bytes": 2754,
+    "sha256": "816808808cfbeb7827681028da8bf7b15c1c7a761dbe251b42f3366e1c0f1411"
+  },
+  {
+    "old_path": "envs/qwop.py",
+    "new_path": "envs/qwop/env.py",
+    "bytes": 10622,
+    "sha256": "37de582ac858ed0ca2a0873d80620eae42aa30977a2493fa5602ef9a28eecf15"
+  },
+  {
+    "old_path": "envs/registry.py",
+    "new_path": "envs/registry.py",
+    "bytes": 3404,
+    "sha256": "47fee273e9fd185085166cc25801754522dbe8be82dae0d32b302a4d8257ef23"
+  },
+  {
+    "old_path": "envs/struggling.py",
+    "new_path": "envs/struggling/env.py",
+    "bytes": 2677,
+    "sha256": "df308cfa8f934cee9af2dca88ebad5c60cee36649bcc9c00f2f24ef81408546d"
+  },
+  {
+    "old_path": "envs/tensor.py",
+    "new_path": "envs/adapters.py",
+    "bytes": 2899,
+    "sha256": "b86bc564cb74a50bc2dbefd07c00da1c6bd7e902ec1ccb0471ef5a5668b50408"
+  },
+  {
+    "old_path": "envs/walk_the_stork.py",
+    "new_path": "envs/walk_the_stork/env.py",
+    "bytes": 4138,
+    "sha256": "1ded1d27fd5fdbbd7a1161560cc4373e9121b4e7dfdb1bcd332030074253d57b"
+  },
+  {
+    "old_path": "envs/__init__.py",
+    "new_path": "envs/__init__.py",
+    "bytes": 29,
+    "sha256": "71443ee69b4a4d760b4002c63e2a418cb81a7d210125c37fcc3c072808d1fa89"
+  },
+  {
+    "old_path": "envs/qwop_backends/chrome.py",
+    "new_path": "envs/qwop/backends.py",
+    "bytes": 7189,
+    "sha256": "d4f7a88890d518fda6ef8e4e33cb4cf604ce5a967f0427a465346b273c65a478"
+  },
+  {
+    "old_path": "envs/qwop_backends/embedded.py",
+    "new_path": "envs/qwop/backends.py",
+    "bytes": 4925,
+    "sha256": "95209fb6a3dce57e710a10cf7404f9ef281fad82bc8701aa8a2b3d35f73a005d"
+  },
+  {
+    "old_path": "envs/qwop_backends/multiprocess.py",
+    "new_path": "envs/qwop/backends.py",
+    "bytes": 8784,
+    "sha256": "9be04412e07f491bed6c218270d02cd52206166f863508eec855356619958769"
+  },
+  {
+    "old_path": "envs/qwop_backends/__init__.py",
+    "new_path": "envs/qwop/__init__.py",
+    "bytes": 29,
+    "sha256": "71443ee69b4a4d760b4002c63e2a418cb81a7d210125c37fcc3c072808d1fa89"
+  },
+  {
+    "old_path": "envs/resources/qwop_adapter.js",
+    "new_path": "games/qwop/runtimes/adapter.js",
+    "bytes": 8879,
+    "sha256": "b027df3a1024a9144014488a065c1e0ef84a45d31ae0ddd00b13e14312f1f81b"
+  },
+  {
+    "old_path": "envs/resources/qwop_engine.cjs",
+    "new_path": "games/qwop/runtimes/engine.cjs",
+    "bytes": 8765,
+    "sha256": "6343b4fc5e98949068a6085a6863dcfa6a447288360dd7f396a324f975ad0d2e"
+  },
+  {
+    "old_path": "envs/resources/qwop_reward.js",
+    "new_path": "envs/qwop/reward.js",
+    "bytes": 146,
+    "sha256": "af96c3e982cc19825d27e0b784c937ae054f007cdbcef0bec3b833ac33e08d84"
+  },
+  {
+    "old_path": "envs/tasks/qwop_bounded_progress.py",
+    "new_path": "envs/qwop/tasks.py",
+    "bytes": 2735,
+    "sha256": "728b1b1637fcf3a77196ee6213cffc3829045aa2f7f7f18004b310171f217753"
+  },
+  {
+    "old_path": "envs/tasks/qwop_completion_distance.py",
+    "new_path": "envs/qwop/tasks.py",
+    "bytes": 2060,
+    "sha256": "af481ce145c248d16179f63f254ef24c033072b60d79dbfd40475d7a57401fa8"
+  },
+  {
+    "old_path": "envs/tasks/qwop_completion_priority.py",
+    "new_path": "envs/qwop/tasks.py",
+    "bytes": 2114,
+    "sha256": "80107ffd5f90e8fbb9b7f45e2c453c9569c3f50013dda1d651095c5f90f37a03"
+  },
+  {
+    "old_path": "envs/tasks/qwop_curriculum.py",
+    "new_path": "envs/qwop/tasks.py",
+    "bytes": 3646,
+    "sha256": "6ef6b8ba3cb86bb0f860b1561803e272127707d72f28c243938c650f4fd079ca"
+  },
+  {
+    "old_path": "envs/tasks/qwop_landing_dense.py",
+    "new_path": "envs/qwop/tasks.py",
+    "bytes": 2146,
+    "sha256": "952628f1f132befd83efedd46b22c6c14d0b9a3a6c01f67bc9567f5e4b369107"
+  },
+  {
+    "old_path": "envs/tasks/qwop_repeat.py",
+    "new_path": "envs/qwop/tasks.py",
+    "bytes": 1345,
+    "sha256": "64d791e83c28b0316083094db21cb130a603dc7dc6fc9ded63db06300d754444"
+  },
+  {
+    "old_path": "envs/tasks/README.md",
+    "new_path": "envs/README.md",
+    "bytes": 6329,
+    "sha256": "6f1bd5ac260b1b39e2bfbf410a154c956198a64b3d26ba6b3f641ff43b6f7c43"
+  },
+  {
+    "old_path": "envs/tasks/value_bounds.py",
+    "new_path": "envs/qwop/reward.py",
+    "bytes": 976,
+    "sha256": "b74a281ec65808db03809a9e1ccc081f02bdea78f731967912e80abd7ef2e621"
+  },
+  {
+    "old_path": "envs/tasks/__init__.py",
+    "new_path": "envs/__init__.py",
+    "bytes": 29,
+    "sha256": "71443ee69b4a4d760b4002c63e2a418cb81a7d210125c37fcc3c072808d1fa89"
+  },
+  {
+    "old_path": "envs/tasks/qwop/native_state.js",
+    "new_path": "envs/qwop/native_state.js",
+    "bytes": 2212,
+    "sha256": "ddedc39b31c77cdbe0a2c6ab610c130887fe399792f28ab31af60825576180aa"
+  },
+  {
+    "old_path": "envs/tasks/qwop/reward.js",
+    "new_path": "envs/qwop/reward.js",
+    "bytes": 1246,
+    "sha256": "8963c7b87e45a6a007572ab7a336fd032fcd4a14e80647dd93415281d37229cc"
+  },
+  {
+    "old_path": "envs/tasks/qwop/reward.py",
+    "new_path": "envs/qwop/reward.py",
+    "bytes": 5235,
+    "sha256": "7706e626531d015d5721c1713c758347cb4987a936e3a802ce9954cb9e6f9ea1"
+  },
+  {
+    "old_path": "envs/tasks/qwop/source.py",
+    "new_path": "games/qwop/runtimes/__init__.py",
+    "bytes": 386,
+    "sha256": "7cc1e65d41776857aff1eb57246ba81f73abdb1d38c6952b884ca8605d7fbf81"
+  },
+  {
+    "old_path": "envs/tasks/qwop/state.py",
+    "new_path": "envs/qwop/state.py",
+    "bytes": 4300,
+    "sha256": "4d357cdeeea400b260548af8e0d465e834415a122dd121e55887175e392ca79d"
+  },
+  {
+    "old_path": "envs/tasks/qwop/__init__.py",
+    "new_path": "envs/qwop/__init__.py",
+    "bytes": 76,
+    "sha256": "52e32e56b7c6a44c53045ef652b088f5754620f8ed58356fd39a932b0fe33033"
+  },
+  {
+    "old_path": "envs/tasks/struggling/reward.py",
+    "new_path": "envs/struggling/reward.py",
+    "bytes": 490,
+    "sha256": "ee5bc4a050d2f2c54767997b35d415279d565e7f2ab98a91c6f66ced3ed7829e"
+  },
+  {
+    "old_path": "envs/tasks/struggling/state.py",
+    "new_path": "envs/struggling/state.py",
+    "bytes": 2918,
+    "sha256": "7a34f6947f115586febbff5ee05faed526f54e8a92e76adfab624314b13c8918"
+  },
+  {
+    "old_path": "envs/tasks/struggling/__init__.py",
+    "new_path": "envs/struggling/__init__.py",
+    "bytes": 57,
+    "sha256": "7ef9787e6b88577efedea345c66d4d390d6e871a9009a87f5c97e3abf382b223"
+  },
+  {
+    "old_path": "envs/tasks/walk_the_stork/reward.py",
+    "new_path": "envs/walk_the_stork/reward.py",
+    "bytes": 900,
+    "sha256": "c819612971347ff07f2ad779b87c7a8969926f991364e225a2a9b2b8263a4dff"
+  },
+  {
+    "old_path": "envs/tasks/walk_the_stork/state.py",
+    "new_path": "envs/walk_the_stork/state.py",
+    "bytes": 932,
+    "sha256": "18c783cd05631a51e8153983f5864b7875391f1ae48f6bd8d973d82a641c3efb"
+  },
+  {
+    "old_path": "envs/tasks/walk_the_stork/__init__.py",
+    "new_path": "envs/walk_the_stork/__init__.py",
+    "bytes": 61,
+    "sha256": "1b98f5ddb490f15a1de97eb1a16c2155a9286af55251713d11d697c03b098d84"
+  }
+]

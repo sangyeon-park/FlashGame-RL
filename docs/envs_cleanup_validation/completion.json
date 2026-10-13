@@ -1,0 +1,13 @@
+{
+  "envs_files_before": 38,
+  "envs_files_after": 21,
+  "tests": {
+    "tests_run": 230,
+    "successful": true,
+    "skipped": 0,
+    "failures": []
+  },
+  "trace_comparison": "exact for all three games, 400 frames each",
+  "initial_models": "exact for all five algorithms",
+  "wheel_matches_current_task_source": true
+}
