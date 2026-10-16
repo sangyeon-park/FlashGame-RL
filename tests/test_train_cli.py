@@ -67,6 +67,21 @@ class TrainCLITests(unittest.TestCase):
         self.assertEqual(config.optimizer, "adamw")
         self.assertEqual(config.weight_decay, 0.)
 
+    def test_progress_options_are_console_only(self):
+        argv = ['train_pqn', '--total-timesteps', '4096', '--progress-interval', '5', '--no-progress']
+        summary = dict(global_step=4096, elapsed_seconds=1, best_eval=None, final_eval=dict(safe_frames=1))
+        with mock.patch('sys.argv', argv), mock.patch.object(train_pqn, 'train', return_value=summary) as run, \
+             contextlib.redirect_stdout(io.StringIO()):
+            train_pqn.main()
+        self.assertEqual(run.call_args.kwargs['progress_interval'], 5.)
+        self.assertFalse(run.call_args.kwargs['show_progress'])
+        for interval in ('0', 'nan', '-1'):
+            with mock.patch('sys.argv', ['train_pqn', '--total-timesteps', '4096', '--progress-interval', interval]), \
+                 mock.patch.object(train_pqn, 'train') as run, contextlib.redirect_stderr(io.StringIO()), \
+                 self.assertRaises(SystemExit):
+                train_pqn.main()
+            run.assert_not_called()
+
     def test_ppo_selects_pqn_model_defaults_and_supports_overrides(self):
         config = self.invoke(["--algorithm", "ppo"])
         self.assertEqual(config.algorithm, "ppo")

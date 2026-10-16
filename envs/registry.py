@@ -29,7 +29,7 @@ class BuiltinGame(GameDefinition):
         if not isinstance(config, EnvConfig): raise TypeError('config must be EnvConfig, dict or a JSON path')
         if task is not None:
             if game != 'qwop': raise ValueError('Named reward tasks currently apply to QWOP only')
-            overrides['qwop_reward_mode'] = task
+            overrides['qwop_reward_mode'] = 'run' if task == 'humanoid' else task
             presets = {
                 'landing_dense': dict(qwop_time_penalty=.01, qwop_success_reward=20., death_reward=-5., qwop_progress_cap=150.),
                 'completion_priority': dict(qwop_time_penalty=.02, qwop_success_reward=100., death_reward=-50., qwop_progress_cap=100.),

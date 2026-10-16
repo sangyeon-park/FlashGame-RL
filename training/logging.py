@@ -48,6 +48,7 @@ def evaluation_tags(game):
         tags.update(finish_time_seconds="eval/finish_time_seconds",
                     time_100m_seconds="eval/time_100m_seconds", distance_m="eval/distance_m",
                     mean_step_reward="eval/mean_step_reward")
+        tags.update(humanoid_ep_return='eval/humanoid_ep_return',time_cost_total='eval/time_cost_total')
     return tags
 
 

@@ -35,7 +35,8 @@ a = Q + 2*W + 4*O + 8*P    # 각각 0 또는 1
 | 2 | W | 6 | WO | 10 | WP | 14 | WOP |
 | 3 | QW | 7 | QWO | 11 | QWP | 15 | QWOP |
 
-한 step 동안 네 키의 누름 상태를 고정한다. Q/W를 동시에 누르면 Q가, O/P를 동시에 누르면 O가 우선한다. 중복 효과가 있어도 16행동을 유지한다.
+한 step 동안 네 키의 누름 상태를 고정한다. Q/W를 동시에 누르면 Q가, O/P를 동시에 누르면 O가 우선한다. 기본값은 기존의 16행동을 유지한다.
+
 
 | 입력 | 오른 hip motor | 왼 hip motor | 오른 knee motor | 왼 knee motor |
 |---|---:|---:|---:|---:|
@@ -247,3 +248,8 @@ env.close()
 ```
 
 이 문서의 수치는 모델 환경의 transition 기록이며 원본 화면에서 정책을 실행한 성공 기록은 아니다. 자산 식별자는 [provenance](../../games/qwop/assets/provenance.json), 이전 backend/원본 대조 범위는 [이관 검증](../migration/IMPLEMENTATION.md)을 참조한다.
+
+
+## humanoid와 humanoid+time
+
+기존 run 보상의 공개 이름은 `humanoid`이며 `run`도 계속 같은 의미로 사용할 수 있다. `humanoid+time`은 기존 높이×수직성×제어×속도에서 매 실제 물리 frame에 기본0.06을 뺀다. 종료 frame 포함, reset 비용 없음, 별도 clipping 없음, reward범위[-.06,.94]. H/V/상태/물리/종료는 동일하다. 설정은 `--humanoid-time-cost` 또는 `qwop_humanoid_time_cost`다. [수식·한계·실험 명령](../comparisons/humanoid_time.md)을 참고한다. 작은 비용만으로 최단완주 목적이 보장되는 것은 아니다.

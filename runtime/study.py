@@ -22,6 +22,9 @@ from runtime.git_guard import GitQueryGuard
 
 def pipeline(path):
     manifest=read(path)
+    if manifest.get('speed_study'):
+        from experiments.qwop.speed_campaign import pipeline as speed_pipeline
+        return speed_pipeline(manifest)
     if manifest.get('pqn_config'):
         from experiments.qwop.pqn import pipeline as pqn_pipeline
         return pqn_pipeline(manifest)

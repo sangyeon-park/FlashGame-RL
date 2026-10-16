@@ -93,9 +93,24 @@ PQN retains LayerNorm by default. PPO enables it only with `--layer-norm`. Exist
 
 Models and resolved settings are printed before learning. TensorBoard records training/evaluation metrics and on-policy weight norm, effective rank, dormant neurons and activation entropy. Plasticity samples up to 256 observations from the latest rollout, using independent RNG and restoring hooks/modes.
 
+All five trainers print progress percentage, steps, elapsed time, estimated time
+remaining, latest evaluation and best model to the console every 10 seconds
+(at a training/report boundary). Evaluation results and new best checkpoints print
+immediately. Interactive terminals refresh one status panel in place; redirected
+stdout keeps chronological status records without terminal escape sequences.
+Use `--progress-interval 5` to change the interval or `--no-progress` to disable
+these reports. QWOP reports return, distance, reward per frame, clean completion
+and termination reason separately. `status.json` retains both `latest_eval` and
+`best_eval`; console verbosity does not change model/optimizer settings.
+See [direct training commands and discount-factor references](docs/TRAINING.md).
+
 ## Results and resume
 
 Default outputs are `runs/<game>/<algorithm>_<timestamp>/`. Each run includes config, resolved settings, source/asset provenance, startup report, TensorBoard, checkpoints and evaluations. `--output` accepts a custom path.
+
+PPO/PQN finish and close the random-policy baseline environments before creating
+the persistent training batch. Periodic evaluations create temporary environments
+and close them after evaluation; the training episodes remain intact.
 
 QWOP `run` selects `best.pt` by the highest finite mean evaluation episode return, keeping the incumbent on ties. Distance, clean completion rate/time and mean reward per physical frame are reported separately. Legacy tasks retain their clean-landing/time criterion. See the [reward definition and examples](docs/mdp/qwop.md) and [run reward validation](docs/validation/qwop_run.md).
 

@@ -39,6 +39,9 @@ def main(*, train_callable=None):
     parser.add_argument('--model',choices=tuple(MODELS),default=defaults.model)
     parser.add_argument("--total-timesteps", type=int, required=True)
     parser.add_argument("--game", choices=("walk-the-stork", "struggling", "qwop"), default=saved['env_config'].get('game','walk-the-stork') if saved else "walk-the-stork")
+    parser.add_argument('--humanoid-time-cost',dest='qwop_humanoid_time_cost',type=float,default=None,help=f'humanoid+time cost per physical frame (default {EnvConfig.qwop_humanoid_time_cost:g})')
+    parser.add_argument('--qwop-run-speed-baseline',type=float,default=None,
+                        help='humanoid+speed baseline a in a+(1-a)*clip(v/V)^2 (default .02)')
     parser.add_argument('--task',help='Named QWOP reward task; defaults to the saved/default environment config')
     parser.add_argument("--qwop-backend", choices=("chrome", "embedded", "node"), default=None,
                         help="Chrome V8/binary batches (default); legacy MiniRacer or Node reference")
@@ -56,6 +59,8 @@ def main(*, train_callable=None):
     parser.add_argument("--output", type=Path,
         help="Run directory; default RL/results/{game}/{algorithm}_{timestamp}. Legacy paths directly under RL/results are grouped by game.")
     parser.add_argument("--baseline-episodes", type=int, default=100, help="Random-policy episodes averaged before training (default: 100)")
+    parser.add_argument('--progress-interval', type=float, default=10., help='Seconds between console status reports (default: 10); evaluation results print immediately')
+    parser.add_argument('--progress', action=argparse.BooleanOptionalAction, default=True, help='Print progress, ETA, latest evaluation and best model (also in redirected logs)')
     parser.add_argument("--run-kind", choices=("calibration", "training"), default="training")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--seed", type=int, default=defaults.seed)
@@ -110,6 +115,9 @@ def main(*, train_callable=None):
         parser.add_argument("--" + name.replace("_", "-"), action=argparse.BooleanOptionalAction,
                             default=getattr(defaults, name, None), help="PPO only; default: %(default)s")
     args = parser.parse_args()
+    import math
+    if not math.isfinite(args.progress_interval) or args.progress_interval <= 0:
+        parser.error('--progress-interval must be finite and positive')
     torch.set_num_threads(1)
     device = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
     common = dict(model=args.model, seed=args.seed,
@@ -152,6 +160,10 @@ def main(*, train_callable=None):
         from envs.registry import resolve_config
         env_config=resolve_config(args.game,env_config,task=args.task)
     if args.game == 'qwop':
+        if args.qwop_humanoid_time_cost is not None:
+            env_config=replace(env_config,qwop_humanoid_time_cost=args.qwop_humanoid_time_cost)
+        if args.qwop_run_speed_baseline is not None:
+            env_config=replace(env_config,qwop_run_speed_baseline=args.qwop_run_speed_baseline)
         env_config = replace(env_config, qwop_backend=args.qwop_backend or env_config.qwop_backend)
         if args.qwop_workers is not None:
             env_config = replace(env_config, qwop_workers=args.qwop_workers)
@@ -163,7 +175,7 @@ def main(*, train_callable=None):
             env_config = replace(env_config, qwop_worker_mode='thread')
         if args.qwop_action_repeat is not None:
             env_config=replace(env_config,qwop_action_repeat=args.qwop_action_repeat)
-    elif any(v is not None for v in (args.qwop_backend,args.qwop_workers,args.qwop_worker_mode,args.qwop_action_repeat)):
+    elif any(v is not None for v in (args.qwop_backend,args.qwop_workers,args.qwop_worker_mode,args.qwop_action_repeat,args.qwop_humanoid_time_cost,args.qwop_run_speed_baseline)):
         parser.error('QWOP runtime options are only valid for QWOP')
     try:
         env_config.validate()
@@ -172,7 +184,7 @@ def main(*, train_callable=None):
         parser.error(str(error))
     if args.game == "struggling" and args.env_config == resource_path('RL/approved_env.json'):
         env_config = replace(env_config, eval_episodes=16)
-    kwargs = dict(baseline_episodes=args.baseline_episodes)
+    kwargs = dict(baseline_episodes=args.baseline_episodes, progress_interval=args.progress_interval, show_progress=args.progress)
     if args.timestep_unit!='decisions':
         kwargs['timestep_unit']=args.timestep_unit
     for name in ('evaluation_frame_interval','plasticity_frame_interval'):
@@ -186,7 +198,7 @@ def main(*, train_callable=None):
                    args.run_kind, device, **kwargs)
     best = result['best_eval']
     best_label = ("no qualifying evaluation" if best is None else
-                  f"mean return {best['ep_return']:.6f}" if env_config.game == "qwop" and env_config.qwop_reward_mode == 'run' else
+                  f"mean return {best['ep_return']:.6f}" if env_config.game == "qwop" and env_config.humanoid_reward else
                   f"{best['finish_time_seconds']:.3f}s clean finish" if env_config.game == "qwop" else
                   f"{best['safe_frames']:,} safe frames")
     print(f"Completed | steps={result['global_step']:,} | "

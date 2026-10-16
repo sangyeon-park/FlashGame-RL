@@ -24,11 +24,20 @@ function qwopRunHeight(height,H) {
 }
 function qwopRunUpright(u) {return Math.max(0,Math.min((u+1)/1.9,1));}
 function qwopRunControl(quality) {return .8+.2*quality;}
-function qwopRunMove(speed,V) {return (1+5*Math.max(0,Math.min(speed/V,1)))/6;}
+function qwopRunMove(speed,V,options={}) {
+  const ratio=Math.max(0,Math.min(speed/V,1));
+  // Experimental speed objective: weak standing signal, convex speed incentive.
+  // Keep the historical operation order exact for all existing tasks/checkpoints.
+  if(options.mode==='humanoid+speed') {
+    const baseline=options.run_speed_baseline??.02;
+    return baseline+(1-baseline)*ratio*ratio;
+  }
+  return (1+5*ratio)/6;
+}
 globalThis.qwopRunFactors = function(height,upright,controlQuality,speed,options={}) {
   const H=options.run_head_height??1.3,V=options.run_target_speed??(100/45.530);
   return {height:qwopRunHeight(height,H),upright:qwopRunUpright(upright),
-    control:qwopRunControl(controlQuality),move:qwopRunMove(speed,V)};
+    control:qwopRunControl(controlQuality),move:qwopRunMove(speed,V,options)};
 };
 globalThis.qwopRunReward = function(g,options={},diagnostics=false) {
   const c=g.runRewardCache||qwopPrepareRun(g);
@@ -45,14 +54,17 @@ globalThis.qwopRunReward = function(g,options={},diagnostics=false) {
     quality+=Math.max(0,1-e*e);
   }
   const H=options.run_head_height??1.3,V=options.run_target_speed??(100/45.530);
-  const reward=qwopRunHeight(height,H)*qwopRunUpright(upright)*qwopRunControl(quality/6)*qwopRunMove(speed,V);
+  const reward=qwopRunHeight(height,H)*qwopRunUpright(upright)*qwopRunControl(quality/6)*qwopRunMove(speed,V,options);
   return diagnostics ? {reward,height_m:height,upright_alignment:upright,speed_mps:speed,
     factors:qwopRunFactors(height,upright,quality/6,speed,options)} : reward;
 };
 
 // === LEGACY TASKS: preserved for saved checkpoints. ===
 globalThis.qwopFrameReward = function(previous,current,ended,success,deathReward,options={},frame=0,truncated=false,game=null) {
-  if(options.mode==='run')return qwopRunReward(game,options);
+  if(['run','humanoid','humanoid+time','humanoid+speed'].includes(options.mode)) {
+    const cost=options.mode==='humanoid+time' ? (options.humanoid_time_cost??.06) : 0;
+    return qwopRunReward(game,options)-cost;
+  }
   if(options.mode==='completion_time') {
     const horizon=options.horizon_frames;
     if(!Number.isInteger(horizon)||horizon<1||frame<1||frame>horizon)

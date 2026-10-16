@@ -4,6 +4,7 @@ from runtime.paths import PROJECT_ROOT, resource_path
 from dataclasses import asdict
 from datetime import datetime
 from collections import deque
+from training.fast_checkpoint import save_fast_checkpoint
 import gc
 import hashlib
 import json
@@ -61,6 +62,9 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
     budget=manifest.get('preflight_frames',24_576) if preflight else config.total_timesteps
     target=math.ceil(budget/config.num_envs)*config.num_envs
     env=None;started=time.perf_counter();frames=0;best=None;last_eval=None
+    from training.progress import TrainingProgress
+    reporter=TrainingProgress(output,manifest.get('progress_interval',10.),
+                              enabled=not preflight and manifest.get('show_progress',True))
     recent=deque(maxlen=100);episode_count=clean_count=timeout_count=0;last_metrics={}
     next_log=10_000;next_eval=config.eval_interval_frames;rollout_seconds=update_seconds=0.
     label='preflight' if preflight else 'running';phase_path=group/'preflight_progress.json' if preflight else output/'status.json'
@@ -68,8 +72,8 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
         env=VectorQWOPEnv(config.num_envs,env_config,'cpu');obs=env.reset();rng=np.random.default_rng(config.seed)
         with SummaryWriter(str(support/'preflight_tensorboard' if preflight else output/'tensorboard'),max_queue=100,flush_secs=10) as writer:
             if not preflight:
-                last_eval=evaluate_qwop(agent.actor,env_config);write(output/'initial_evaluation.json',last_eval)
-            def report():
+                last_eval=dict(global_step=0,**evaluate_qwop(agent.actor,env_config));write(output/'initial_evaluation.json',last_eval)
+            def report(*,force=False,new_best=False):
                 elapsed=time.perf_counter()-started
                 state=dict(state=label,algorithm='sac',worker_pid=os.getpid(),global_step=frames,physical_frames=frames,decision_steps=frames,
                     total_timesteps=target,requested_total_timesteps=budget,initialization='from_scratch_only',initial_actor_sha256=initial_hash,
@@ -85,6 +89,7 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
                     losses={k:float(v) for k,v in last_metrics.items()})
                 write(phase_path,state)
                 if not preflight:write(group/'study_status.json',dict(state,jobs=[dict(manifest['jobs'][0],state='running',pid=os.getpid())]))
+                reporter.publish(state,force=force,new_best=new_best)
                 return state
             report()
             while frames<target:
@@ -110,14 +115,19 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
                     gate.wait();last_metrics=agent.update(replay.sample(config.batch_size,device))
                     if index%config.target_network_frequency==0:agent.update_targets()
                 update_seconds+=time.perf_counter()-t
+                if reporter.due():
+                    report()
                 if not preflight and frames>=next_eval:
-                    gate.wait();last_eval=evaluate_qwop(agent.actor,env_config)
-                    if is_better_qwop_evaluation(last_eval,best):
-                        best=dict(global_step=frames,**last_eval);save_checkpoint(output/'best.pt',agent,env_config,frames,best)
+                    gate.wait();last_eval=dict(global_step=frames,**evaluate_qwop(agent.actor,env_config))
+                    save_fast_checkpoint(output,last_eval,frames,lambda path: save_checkpoint(path,agent,env_config,frames,last_eval))
+                    new_best=is_better_qwop_evaluation(last_eval,best)
+                    if new_best:
+                        best=dict(last_eval,global_step=frames);save_checkpoint(output/'best.pt',agent,env_config,frames,best)
                     for key in ['score','ep_return','clear_rate','time_100m_seconds','finish_time_seconds','distance_m','mean_step_reward']:
                         if last_eval.get(key) is not None:writer.add_scalar('eval/'+key,last_eval[key],frames)
                     with (support/'evaluations.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(dict(step=frames,**last_eval))+'\n')
                     next_eval+=config.eval_interval_frames
+                    report(force=True,new_best=new_best)
                 if frames>=next_log or frames==target:
                     state=report()
                     for key,value in last_metrics.items():writer.add_scalar('losses/'+key,float(value),frames)
@@ -125,7 +135,6 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
                         if state[key] is not None:writer.add_scalar('charts/'+key,state[key],frames)
                     writer.add_scalar('charts/SPS',frames/max(state['elapsed_seconds'],1e-9),frames)
                     with (support/('preflight_metrics.jsonl' if preflight else 'training_metrics.jsonl')).open('a',encoding='utf8') as f:f.write(json.dumps(state)+'\n')
-                    print(json.dumps({k:state[k] for k in ['state','global_step','updates','recent_clean_rate','cuda_allocated_mib','best_eval']}),flush=True)
                     next_log+=10_000
             if preflight:
                 if agent.updates<1 or agent.target_updates<1:raise RuntimeError('Native preflight did not exercise learning and target replacement')
@@ -134,12 +143,14 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
                 if not all(torch.isfinite(p).all() for network in [agent.actor,agent.q1,agent.q2,agent.t1,agent.t2] for p in network.parameters()):
                     raise RuntimeError('Nonfinite network after native preflight')
                 state=report();state['state']='passed';return state
-            last_eval=evaluate_qwop(agent.actor,env_config)
+            last_eval=dict(global_step=frames,**evaluate_qwop(agent.actor,env_config))
+            save_fast_checkpoint(output,last_eval,frames,lambda path: save_checkpoint(path,agent,env_config,frames,last_eval))
             if is_better_qwop_evaluation(last_eval,best):
-                best=dict(global_step=frames,**last_eval);save_checkpoint(output/'best.pt',agent,env_config,frames,best)
+                best=dict(last_eval,global_step=frames);save_checkpoint(output/'best.pt',agent,env_config,frames,best)
             save_checkpoint(output/'final.pt',agent,env_config,frames,last_eval,full=True)
             state=report();state.update(state='completed',best_eval=best,final_eval=last_eval,completed_at=datetime.now().astimezone().isoformat())
             write(output/'status.json',state);write(output/'results.json',dict(config=config.to_dict(),env_config=env_config.to_dict(),**state))
+            reporter.publish(state,force=True)
             return state
     finally:
         if env is not None:env.close()

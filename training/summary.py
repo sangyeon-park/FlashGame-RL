@@ -52,7 +52,7 @@ def model_diagram(model, env_config):
                       "    |",
                       f"    +-- [Critic: {_layer(model.value_head)}] -> V(s)"))
     else:
-        actions = ("16 QWOP key masks" if env_config.game == "qwop" else
+        actions = (f"{model.final.out_features} QWOP key commands" if env_config.game == "qwop" else
                    "released/pressed" if env_config.game == "struggling" else "left/none/right")
         lines.append(f"[{_layer(model.final)}] -> Q(s, {actions})")
         if getattr(model,'output_transform',None) is not None:
@@ -147,13 +147,17 @@ def format_training_summary(agent, env_config, metadata):
     if env_config.game == "qwop":
         for unused in ("alive_reward", "observation_mode"):
             env_settings.pop(unused)
-        if env_config.qwop_reward_mode == 'run':
+        if env_config.humanoid_reward:
             for unused in ('death_reward','qwop_time_penalty','qwop_success_reward','qwop_progress_cap',
                            'qwop_potential_scale','qwop_bounded_learning_scale'):
                 env_settings.pop(unused)
         env_settings.update(physics_dt=0.04, main_update_dt=1/30,
-            reward=("height * upright * control * move in [0,1]; no terminal settlement; best=max finite mean episode return"
-                    if env_config.qwop_reward_mode=='run' else
+            reward=(f"{env_config.humanoid_reward_name}: height * upright * control * move - "
+                    f"{env_config.qwop_run_reward_definition['time_cost_per_frame']:g}/physical frame; "
+                    f"move={env_config.qwop_run_reward_definition['move']}; "
+                    f"range={env_config.qwop_run_reward_definition['frame_reward_range']}; "
+                    "no terminal settlement; best=max finite mean episode return"
+                    if env_config.humanoid_reward else
                     "learning: delta [u+20*clip((u-80)/30,0,1)] -.01/frame +20 clean -5 failure/timeout, u=clip(distance-original_start,0,150); reports /190"
                     if env_config.qwop_reward_mode=='landing_dense' else
                     "learning: delta progress_cap100 -.02/frame +100 native clean -50 failure/timeout; native clean achieves progress100; episode reports /200"

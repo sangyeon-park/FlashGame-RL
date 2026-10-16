@@ -26,10 +26,13 @@ def replay_main():
     parser.add_argument('--env-config',type=Path)
     parser.add_argument('--output',type=Path)
     parser.add_argument('--device',choices=('auto','cpu','cuda'),default='auto')
+    parser.add_argument('--progress-interval',type=float,default=10.)
+    parser.add_argument('--progress',action=argparse.BooleanOptionalAction,default=True)
     parser.add_argument('--resume',type=Path)
     from models.registry import MODELS
     parser.add_argument('--model',default=None,choices=tuple(MODELS))
     parser.add_argument('--task',default=None)
+    parser.add_argument('--humanoid-time-cost',dest='qwop_humanoid_time_cost',type=float,default=None)
     parser.add_argument('--qwop-workers',type=int)
     parser.add_argument('--qwop-worker-mode',choices=('thread','process'))
     for field in fields(defaults):
@@ -38,13 +41,16 @@ def replay_main():
         if isinstance(value,bool):parser.add_argument(flag,action=argparse.BooleanOptionalAction,default=value)
         else:parser.add_argument(flag,type=type(value),default=value)
     args=parser.parse_args()
+    import math
+    if not math.isfinite(args.progress_interval) or args.progress_interval <= 0:
+        parser.error('--progress-interval must be finite and positive')
     if args.resume is not None:parser.error('Resume is currently supported by PPO/PQN only')
     expected={'sac':'mlp','flashsac_discrete':'flash_mlp','fasttd3_keys':'fasttd3_mlp'}[args.algorithm]
     from models.registry import model_definition
     expected=args.model or expected
     try:model_definition(expected,args.algorithm)
     except ValueError as error:parser.error(str(error))
-    kwargs={name:getattr(args,name) for name in ('qwop_workers','qwop_worker_mode') if getattr(args,name) is not None}
+    kwargs={name:getattr(args,name) for name in ('qwop_workers','qwop_worker_mode','qwop_humanoid_time_cost') if getattr(args,name) is not None}
     env=resolve_config(args.game,args.env_config,task=args.task,**kwargs)
     config=replace(defaults,**{f.name:getattr(args,f.name) for f in fields(defaults) if hasattr(args,f.name)})
     from envs.registry import game_definition
@@ -61,7 +67,8 @@ def replay_main():
     if device=='cuda' and not torch.cuda.is_available():parser.error('CUDA requested but unavailable')
     output=args.output or RUNS_ROOT/args.game/f'{args.algorithm}_{datetime.now():%Y%m%d_%H%M%S_%f}'
     from training.trainers.replay import train
-    return train(config,env,output,device,model_name=expected)
+    return train(config,env,output,device,model_name=expected,
+                 progress_interval=args.progress_interval,show_progress=args.progress)
 
 
 def main():

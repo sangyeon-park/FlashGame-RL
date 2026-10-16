@@ -5,6 +5,7 @@ Launch prepared plans with the existing bounded qwop_study_launch module.
 """
 
 from runtime.paths import PROJECT_ROOT, resource_path
+from training.fast_checkpoint import save_fast_checkpoint
 import argparse
 from dataclasses import replace
 from datetime import datetime
@@ -125,15 +126,22 @@ def run_phase(manifest,c,envc,device,gate,preflight=False,expected_hash=None):
     total=math.ceil(budget/c.num_envs)*c.num_envs;frames=0;best=None;latest=None;env=None;metrics={}
     episodes=clears=timeouts=0;rollout=update=0.;started=time.perf_counter();next_log=10000;next_eval=c.eval_interval_frames
     path=group/'preflight_progress.json' if preflight else output/'status.json'
-    def report(state):
+    from training.progress import TrainingProgress
+    reporter=TrainingProgress(output,manifest.get('progress_interval',10.),
+                              enabled=not preflight and manifest.get('show_progress',True))
+    def report(state,*,force=False,new_best=False):
         result=dict(state=state,algorithm=c.algorithm,worker_pid=os.getpid(),global_step=frames,
             physical_frames=frames,decision_steps=frames,total_timesteps=total,updates=agent.updates,
             initial_actor_sha256=initial_hash,initialization='from_scratch_only',replay_bytes=replay.nbytes,
             replay_size=replay.size,episode_count=episodes,observed_clean_episodes=clears,timeout_count=timeouts,
             best_eval=best,latest_eval=latest,elapsed_seconds=time.perf_counter()-started,
             rollout_seconds=rollout,update_seconds=update,losses={k:float(v) for k,v in metrics.items()})
+        speed=frames/max(result['elapsed_seconds'],1e-9)
+        result.update(timesteps_per_second=speed,
+                      remaining_seconds_estimate=max(0,total-frames)/speed if speed else None)
         write(path,result)
         if not preflight:write(group/'study_status.json',result)
+        reporter.publish(result,force=force,new_best=new_best)
         return result
     try:
         env=VectorQWOPEnv(c.num_envs,envc,'cpu');obs=env.reset();done=None
@@ -170,14 +178,19 @@ def run_phase(manifest,c,envc,device,gate,preflight=False,expected_hash=None):
                 for _ in range(collect_events(before,frames,c)):
                     gate.wait();metrics=agent.update(replay.sample(c.batch_size,device))
                 update+=time.perf_counter()-t
+                if reporter.due():
+                    report('running')
                 if not preflight and frames>=next_eval:
-                    latest=independent_eval(agent,envc)
-                    if is_better_qwop_evaluation(latest,best):
-                        best=dict(global_step=frames,**latest);save(output/'best.pt',agent,envc,frames,best)
+                    latest=dict(global_step=frames,**independent_eval(agent,envc))
+                    save_fast_checkpoint(output,latest,frames,lambda path: save(path,agent,envc,frames,latest))
+                    new_best=is_better_qwop_evaluation(latest,best)
+                    if new_best:
+                        best=dict(latest,global_step=frames);save(output/'best.pt',agent,envc,frames,best)
                     with (support/'evaluations.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(dict(step=frames,**latest))+'\n')
                     for k in ['score','ep_return','clear_rate','time_100m_seconds','finish_time_seconds','distance_m','mean_step_reward']:
                         if latest.get(k) is not None:writer.add_scalar('eval/'+k,latest[k],frames)
                     next_eval+=c.eval_interval_frames
+                    report('running',force=True,new_best=new_best)
                 if frames>=next_log or frames==total:
                     status=report('preflight' if preflight else 'running')
                     for k,v in metrics.items():writer.add_scalar('losses/'+k,float(v),frames)
@@ -186,9 +199,10 @@ def run_phase(manifest,c,envc,device,gate,preflight=False,expected_hash=None):
             if agent.updates!=collect_events(0,total,c):raise RuntimeError('Physical-frame update schedule mismatch')
             if agent.updates<2:raise RuntimeError('Preflight did not test delayed actor/temperature gradients')
             if not preflight:
-                latest=independent_eval(agent,envc)
+                latest=dict(global_step=frames,**independent_eval(agent,envc))
+                save_fast_checkpoint(output,latest,frames,lambda path: save(path,agent,envc,frames,latest))
                 if is_better_qwop_evaluation(latest,best):
-                    best=dict(global_step=frames,**latest);save(output/'best.pt',agent,envc,frames,best)
+                    best=dict(latest,global_step=frames);save(output/'best.pt',agent,envc,frames,best)
                 save(output/'final.pt',agent,envc,frames,latest)
                 cpu=build_fast_actor(c);ckpt=torch.load(output/'final.pt',map_location='cpu',weights_only=False)
                 cpu.load_state_dict(ckpt['model_state_dict']);recheck=evaluate_qwop(cpu,envc)
@@ -200,7 +214,7 @@ def run_phase(manifest,c,envc,device,gate,preflight=False,expected_hash=None):
                     if not is_better_qwop_evaluation(best_recheck,None) or best_recheck['frames']!=best['frames']:
                         raise RuntimeError('Independent best replay mismatch')
                     write(group/'best_recheck.json',dict(best_recheck,checkpoint_sha256=hashlib.sha256((output/'best.pt').read_bytes()).hexdigest()))
-            status=report('completed');status['final_eval']=latest
+            status=report('completed',force=True);status['final_eval']=latest
             if not preflight:write(output/'results.json',status)
             return status
     finally:

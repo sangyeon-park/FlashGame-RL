@@ -129,7 +129,7 @@ function observe(g,target,offset,frame,limit) {
 }
 let games,frames,returns,limit,deathReward,rewardOptions,actions,obs,finalObs,metrics;
 globalThis.qwopAutoReset = true;
-function resetAt(i){games[i]=createGame();if(rewardOptions.mode==='run')qwopPrepareRun(games[i]);frames[i]=0;returns[i]=0;}
+function resetAt(i){games[i]=createGame();if(['run','humanoid','humanoid+time','humanoid+speed'].includes(rewardOptions.mode))qwopPrepareRun(games[i]);frames[i]=0;returns[i]=0;}
 globalThis.qwopInit=function(n,cap,penalty,options={}) {
   if(!Number.isInteger(n)||n<1)throw Error('Invalid environment count');
   limit=cap;deathReward=penalty;rewardOptions=options;games=Array(n);frames=Array(n);returns=Array(n);

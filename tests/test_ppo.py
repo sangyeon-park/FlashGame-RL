@@ -179,6 +179,29 @@ class PPOTests(unittest.TestCase):
         torch.testing.assert_close(large_baseline[:2,0],returns[:2,0])
         torch.testing.assert_close(large_baseline[:3,1],returns[:3,1])
 
+    def test_finite_horizon_099_never_bootstraps_reset_or_timeout_state(self):
+        from envs.registry import resolve_config
+        for task in ('run','humanoid+speed'):
+            with self.subTest(task=task):
+                env=resolve_config('qwop',task=task)
+                config=replace(PPOConfig(),num_envs=1,num_steps=2,num_minibatches=1,
+                               gamma=.99,gae_lambda=.95)
+                agent=PPOAgent(config,'cpu')
+                agent.model.get_value=lambda x:x[:,:1]
+                agent.values_buf.fill_(10.)
+                native_timeout=torch.tensor([True])
+                learning_terminal=env.learning_terminated(torch.tensor([False]),native_timeout)
+                agent.record_outcomes(0,torch.tensor([1.]),learning_terminal,native_timeout,
+                                      torch.tensor([[4.,0.,0.]]))
+                agent.rewards_buf[1].fill_(100.)
+                _,returns=agent.compute_returns(torch.tensor([[20.,0.,0.]]))
+                torch.testing.assert_close(returns[0],torch.tensor([1.]))
+                # Neither a huge terminal critic nor rewards after autoreset can leak back.
+                agent.trunc_bootstrap_values_buf[0].fill_(1e6)
+                agent.rewards_buf[1].fill_(1e6)
+                _,changed=agent.compute_returns(torch.tensor([[1e6,0.,0.]]))
+                torch.testing.assert_close(changed[0],torch.tensor([1.]))
+
     def test_rollout_optimizer_updates_match_original_cleanrl_loop(self):
         config = replace(PPOConfig(), num_steps=4, update_epochs=2)
         agent = PPOAgent(config, "cpu")

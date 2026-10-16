@@ -189,6 +189,8 @@ class EnvConfig:
     qwop_run_head_height: float = 1.3
     qwop_run_target_speed: float = 100 / 45.530
     qwop_run_control_margin_ratio: float = 1.0
+    qwop_run_speed_baseline: float = .02  # Only humanoid+speed: a + (1-a)*clip(v/V)^2.
+    qwop_humanoid_time_cost: float = .06  # Subtract per physical frame, only humanoid+time.
     qwop_run_target_speed_source: str = "https://www.speedrun.com/qwop/runs/y9vk0k2m"
     qwop_run_target_speed_verified_on: str = "2026-10-13"
     qwop_run_target_speed_basis: str = "QWOP HTML5 100 Meters certified rank 1: 100m / 45.530s; design reference, not measured instantaneous COM speed"
@@ -208,15 +210,28 @@ class EnvConfig:
                     potential_scale=self.qwop_potential_scale,
                     run_head_height=self.qwop_run_head_height,
                     run_target_speed=self.qwop_run_target_speed,
-                    run_control_margin_ratio=self.qwop_run_control_margin_ratio)
+                    run_control_margin_ratio=self.qwop_run_control_margin_ratio,
+                    run_speed_baseline=self.qwop_run_speed_baseline,
+                    humanoid_time_cost=self.qwop_humanoid_time_cost)
+
+    @property
+    def humanoid_reward(self):
+        return self.game == 'qwop' and self.qwop_reward_mode in ('run','humanoid','humanoid+time','humanoid+speed')
+
+    @property
+    def humanoid_reward_name(self):
+        if self.qwop_reward_mode == 'humanoid+speed': return 'humanoid+speed'
+        return 'humanoid+time' if self.qwop_reward_mode == 'humanoid+time' else 'humanoid'
 
     @property
     def finite_qwop_task(self):
-        return self.completion_time_objective or (self.game == 'qwop' and self.qwop_reward_mode == 'run')
+        return self.completion_time_objective or self.humanoid_reward
 
     @property
     def qwop_run_reward_definition(self):
-        return dict(mode='run', formula='height * upright * control * move',
+        cost = self.qwop_humanoid_time_cost if self.qwop_reward_mode == 'humanoid+time' else 0.
+        return dict(mode=self.qwop_reward_mode, name=self.humanoid_reward_name,
+            formula='height * upright * control * move - time_cost_per_frame',
             head_height_m=self.qwop_run_head_height, head_height_basis='head body COM above floor collision surface',
             height_margin='H/4', height_value_at_margin=.1, upright='-sin(torso angle)', upright_threshold=.9,
             target_speed_mps=self.qwop_run_target_speed, speed_basis='12-body mass-weighted COM, native vx * .04 * 30 / 10',
@@ -225,9 +240,11 @@ class EnvConfig:
             target_speed_reference=self.qwop_run_target_speed_basis,
             control='actual m_motorForce / cached native maxMotorTorque; two shoulders, hips, knees',
             control_margin_ratio=self.qwop_run_control_margin_ratio, control_range=[.8,1.],
-            move='(1 + 5*clip(v/V,0,1))/6', frame_reward_range=[0.,1.],
+            move=(('.02 + .98*clip(v/V,0,1)^2' if self.qwop_run_speed_baseline == .02
+                   else f'{self.qwop_run_speed_baseline:.17g} + {1-self.qwop_run_speed_baseline:.17g}*clip(v/V,0,1)^2') if self.qwop_reward_mode == 'humanoid+speed'
+                  else '(1 + 5*clip(v/V,0,1))/6'), frame_reward_range=[-cost,1.-cost],
             horizon_frames=self.qwop_completion_horizon, timeout_bootstrap=False,
-            terminal_settlement=False, progress_reward=False, time_cost_per_frame=0.,
+            terminal_settlement=False, progress_reward=False, time_cost_per_frame=cost,
             clean_landing_terminal_bonus=0., failure_terminal_cost=0.,
             best_criterion='max_mean_episode_return',
             reference_implementation='https://github.com/carlosferrazza/humanoid-bench/blob/main/humanoid_bench/envs/basic_locomotion_envs.py')
@@ -276,6 +293,12 @@ class EnvConfig:
         return {"divide_100": 100., "divide_2000": 2000.}[self.observation_mode]
 
     def validate(self):
+        if (type(self.qwop_run_speed_baseline) not in (int,float)
+                or not math.isfinite(self.qwop_run_speed_baseline)
+                or not 0 <= self.qwop_run_speed_baseline <= 1):
+            raise ValueError('qwop_run_speed_baseline must be finite and within [0,1]')
+        if self.qwop_run_speed_baseline != .02 and self.qwop_reward_mode != 'humanoid+speed':
+            raise ValueError('Custom speed baseline requires humanoid+speed')
         for name in ('qwop_run_head_height','qwop_run_target_speed','qwop_run_control_margin_ratio'):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
@@ -290,7 +313,9 @@ class EnvConfig:
             raise ValueError('Bounded-progress learning scale must be finite and positive')
         if self.qwop_bounded_learning_scale != 1. and self.qwop_reward_mode != 'bounded_progress':
             raise ValueError('Learning reward scale is only supported for bounded_progress')
-        if self.qwop_reward_mode not in ('run','progress','completion_time','completion_distance','bounded_progress','completion_priority','landing_dense'):
+        if type(self.qwop_humanoid_time_cost) not in (int,float) or not math.isfinite(self.qwop_humanoid_time_cost) or self.qwop_humanoid_time_cost < 0:
+            raise ValueError('qwop_humanoid_time_cost must be finite and nonnegative')
+        if self.qwop_reward_mode not in ('run','humanoid','humanoid+time','humanoid+speed','progress','completion_time','completion_distance','bounded_progress','completion_priority','landing_dense'):
             raise ValueError('Invalid QWOP reward mode')
         if self.qwop_reward_mode in ('completion_distance','bounded_progress','completion_priority','landing_dense') and (self.game!='qwop'
                 or self.qwop_backend!='chrome' or self.qwop_action_repeat!=1
@@ -353,9 +378,13 @@ class EnvConfig:
 
     def to_dict(self):
         result = asdict(self)
-        if self.game != 'qwop' or self.qwop_reward_mode != 'run':
+        if self.qwop_run_speed_baseline == .02:
+            result.pop('qwop_run_speed_baseline')  # Missing means the historical .02.
+        if not self.humanoid_reward:
             for name in tuple(result):
                 if name.startswith('qwop_run_'): result.pop(name)
+        if self.qwop_reward_mode != 'humanoid+time':
+            result.pop('qwop_humanoid_time_cost')
         if self.game == 'qwop':
             from envs.qwop.state import feature_names
             result['qwop_observation_features'] = list(feature_names(features=self.qwop_observation_features))

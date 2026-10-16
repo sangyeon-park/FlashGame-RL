@@ -124,7 +124,7 @@ function info(g) {
 const qwopFrameReward = require('../../../envs/qwop/reward.js');
 let games = [], frames = [], returns = [], limit = null, deathReward = -1, rewardOptions = {};
 let autoreset = true;
-function resetAt(i) {games[i]=createGame(); if(rewardOptions.mode==='run')qwopFrameReward.prepareRun(games[i]); frames[i]=0; returns[i]=0;}
+function resetAt(i) {games[i]=createGame(); if(['run','humanoid','humanoid+time','humanoid+speed'].includes(rewardOptions.mode))qwopFrameReward.prepareRun(games[i]); frames[i]=0; returns[i]=0;}
 function handle(cmd) {
   if (cmd.op === 'autoreset') { autoreset = cmd.enabled; return {}; }
   if (cmd.op === 'init') {

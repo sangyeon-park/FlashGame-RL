@@ -3,6 +3,7 @@
 from runtime.paths import PROJECT_ROOT, resource_path
 from training.evaluation import evaluate, evaluate_random_baseline
 from training.checkpoints import save_checkpoint, write_json
+from training.fast_checkpoint import save_fast_checkpoint
 
 
 import argparse
@@ -23,7 +24,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from tqdm import tqdm
 
 from algorithms.pqn import PQNAgent, linear_schedule
 from configs.schema import EnvConfig, PQNConfig, PPOConfig, REFERENCE_COMMIT, REFERENCE_REPOSITORY, CLEANRL_COMMIT, CLEANRL_REPOSITORY
@@ -35,6 +35,7 @@ from training.optimizers import print_optimizer_notice
 from training.regularization import SIGREG_COMMIT, SIGREG_PAPER, SIGREG_REPOSITORY
 from training.logging import evaluation_tags, training_tags, prepare_training_row, log_scalars
 from training.summary import format_training_summary
+from training.progress import TrainingProgress
 
 ROOT = PROJECT_ROOT
 
@@ -71,7 +72,7 @@ def set_seed(seed):
 
 def train(config, env_config, total_timesteps, output, run_kind, device, resume=None, baseline_episodes=100,
           timestep_unit='decisions', evaluation_frame_interval=None, plasticity_frame_interval=None,
-          prepared_output=False, model_initialization=None):
+          prepared_output=False, model_initialization=None, progress_interval=10., show_progress=True):
     # Startup/baseline errors used to occur outside the rollout loop's finally,
     # retaining the environment and its browsers until interpreter exit.
     with ExitStack() as cleanup:
@@ -80,15 +81,17 @@ def train(config, env_config, total_timesteps, output, run_kind, device, resume=
             evaluation_frame_interval=evaluation_frame_interval,
             plasticity_frame_interval=plasticity_frame_interval,prepared_output=prepared_output,
             model_initialization=model_initialization,
+            progress_interval=progress_interval,show_progress=show_progress,
             _cleanup=cleanup)
 
 
 def _train(config, env_config, total_timesteps, output, run_kind, device, resume=None, baseline_episodes=100,
           timestep_unit='decisions', evaluation_frame_interval=None, plasticity_frame_interval=None,
-          prepared_output=False, _cleanup=None, model_initialization=None):
+          prepared_output=False, _cleanup=None, model_initialization=None, progress_interval=10., show_progress=True):
     from torch.utils.tensorboard import SummaryWriter
 
     config.validate()
+    reporter = TrainingProgress(output, progress_interval, enabled=show_progress)
     env_config.validate()
     env_config.validate_training_objective(config)
     if model_initialization is not None:
@@ -175,6 +178,18 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
         agent.model.load_state_dict(checkpoint["model_state_dict"])
         agent.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
     plasticity_rng = np.random.default_rng(torch.initial_seed() ^ 0x504C4153544943)
+    # Finish and close baseline worlds before constructing the persistent
+    # training batch. QWOP's 100-world baseline otherwise doubles worker pools.
+    stored_baseline = (json.loads((output/"config.json").read_text(encoding="utf-8"))
+                       .get("random_baseline") if checkpoint is not None else None)
+    if stored_baseline and stored_baseline.get("evaluation_episodes") == baseline_episodes:
+        baseline = stored_baseline
+    else:
+        if show_progress:
+            print(f"[Startup] Random baseline: {baseline_episodes} episodes; training environments follow after it closes.", flush=True)
+        baseline = evaluate_random_baseline(env_config, baseline_episodes)
+    if show_progress:
+        print(f"[Startup] Creating {config.num_envs} training environments on {device}.", flush=True)
     from envs.registry import make_tensor_env
     env = make_tensor_env(env_config.game,config.num_envs,device,config=env_config)
     if _cleanup is not None and hasattr(env,'close'):
@@ -292,7 +307,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 progress_cap_m=env_config.qwop_progress_cap,time_penalty_per_frame=env_config.qwop_time_penalty,
                 clean_landing_bonus=env_config.qwop_success_reward,failure_reward=env_config.death_reward)),
             observation_qualification="compact physical state plus joint caches; not a proven complete encoding of Box2D solver state")
-    if env_config.qwop_reward_mode=='run':
+    if env_config.humanoid_reward:
         metadata['reward_definition']=env_config.qwop_run_reward_definition
         metadata['task_editing_files']['reward']='envs/qwop/reward.js'
     if env_config.qwop_reward_mode=='completion_distance':
@@ -390,11 +405,6 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
     (output/summary_name).write_text(startup_summary, encoding="utf-8")
     print(startup_summary, flush=True)
     print_optimizer_notice(config)
-    stored_baseline = metadata.get("random_baseline")
-    if stored_baseline and stored_baseline.get("evaluation_episodes") == baseline_episodes:
-        baseline = stored_baseline
-    else:
-        baseline = evaluate_random_baseline(env_config, baseline_episodes)
     metadata["random_baseline"] = baseline
     write_json(output/"config.json", metadata)
     next_obs = env.reset()
@@ -404,6 +414,10 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
     decision_steps = start_iteration*config.batch_size
     physical_frames = previous_status.get('physical_frames',global_step) if previous_status else 0
     best_eval = None
+    fast_metadata = output / 'best_fast.json'
+    best_fast_eval = (json.loads(fast_metadata.read_text(encoding='utf8'))['eval']
+                      if fast_metadata.exists() else None)
+    latest_eval = None
     best_frames = -1
     max_training_q = 1.
     v_min_so_far = v_max_so_far = 1.
@@ -420,19 +434,20 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
         elapsed_offset = previous_status["elapsed_seconds"]
         recent_clears = previous_status.get("recent_clears", [])[-50:]
         metrics = checkpoint["eval"]
+        latest_eval = previous_status.get('latest_eval')
+        if latest_eval is None and metrics is not None:
+            latest_eval = dict(global_step=checkpoint['global_step'], **metrics)
     started = time.perf_counter()
     last_status_write = started
     status = dict(state="running", algorithm=config.algorithm, run_kind=run_kind, total_timesteps=effective_total,
                   total_iterations=nominal_iterations, global_step=global_step, iteration=start_iteration,
                   timestep_unit=timestep_unit,physical_frames=physical_frames,decision_steps=decision_steps,
-                  output=str(output), best_eval=best_eval)
+                  output=str(output), best_eval=best_eval, latest_eval=latest_eval, best_fast_eval=best_fast_eval)
     write_json(output/"status.json", status)
     train_tags = training_tags(env_config.game, config.algorithm, config.sigreg_lambda > 0)
     eval_tags = evaluation_tags(env_config.game)
-    with tqdm(total=effective_total, initial=global_step, desc=label, unit="step", unit_scale=True,
-              dynamic_ncols=True, ascii=True, mininterval=1.0,
-              disable=not sys.stderr.isatty()) as progress, \
-         SummaryWriter(log_dir=str(output/"tensorboard"), max_queue=100, flush_secs=10) as writer:
+    reporter.publish(status, force=True)
+    with SummaryWriter(log_dir=str(output/"tensorboard"), max_queue=100, flush_secs=10) as writer:
         writer.add_text("run/config", "```json\n" + json.dumps(metadata, indent=2) + "\n```", global_step)
         writer.add_text("run/summary", "```text\n" + startup_summary + "\n```", global_step)
         writer.add_scalar("baseline_random_episode_return", baseline["ep_return"], 0)
@@ -441,7 +456,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
             return dict(status, global_step=global_step, iteration=(completed_iterations if complete_episodes else decision_steps//config.batch_size),
                 physical_frames=physical_frames,decision_steps=decision_steps,
                 episodes=episodes, observed_clean_episodes=observed_clean_episodes,
-                best_eval=best_eval, max_training_q=max_training_q,
+                best_eval=best_eval, latest_eval=latest_eval, best_fast_eval=best_fast_eval, max_training_q=max_training_q,
                 v_min_so_far=v_min_so_far, v_max_so_far=v_max_so_far,
                 training_seconds=training_seconds, evaluation_seconds=evaluation_seconds,
                 elapsed_seconds=elapsed_offset+time.perf_counter()-started,
@@ -451,6 +466,11 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
         try:
             if transfer_provenance is not None:
                 metrics=evaluate(agent.model,env_config)
+                latest_eval=dict(iteration=0,global_step=0,**metrics)
+                if env_config.game == 'qwop':
+                    save_fast_checkpoint(output, metrics, 0,
+                        lambda path: save_checkpoint(path, agent, config, env_config,
+                            0, 0, metrics, recovery_state()))
                 write_json(output/'initial_evaluation.json',metrics)
                 from envs.qwop.env import is_better_qwop_evaluation
                 if is_better_qwop_evaluation(metrics,None):
@@ -559,10 +579,12 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 training_seconds += time.perf_counter()-iteration_start
                 eval_due = (global_step >= next_eval_frame if next_eval_frame else
                             (iteration+1)%config.eval_interval==0)
+                is_best = False
                 if eval_due or finished_run:
-                    progress.set_description(f"{label} eval", refresh=True)
+                    reporter.phase('evaluating', global_step=global_step)
                     evaluation_start = time.perf_counter()
                     metrics = evaluate(agent.model, env_config)
+                    latest_eval = dict(iteration=iteration+1, global_step=global_step, **metrics)
                     is_best = metrics["safe_frames"] > best_frames
                     if env_config.game == "struggling" and best_eval is not None:
                         is_best = (metrics["clear_rate"], metrics["mean_blocks"]) > (
@@ -575,13 +597,19 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                         best_eval = dict(iteration=iteration+1, global_step=global_step, **metrics)
                         save_checkpoint(output/"best.pt", agent, config, env_config,
                                         global_step, iteration+1, metrics, recovery_state())
+                    if env_config.game == "qwop":
+                        save_fast_checkpoint(output, metrics, global_step,
+                            lambda path: save_checkpoint(path, agent, config, env_config,
+                                global_step, iteration+1, metrics, recovery_state()))
+                        if fast_metadata.exists():
+                            fast_record = json.loads(fast_metadata.read_text(encoding='utf8'))
+                            best_fast_eval = dict(fast_record['eval'], global_step=fast_record['global_step'])
                     save_checkpoint(output/"latest.pt", agent, config, env_config,
                                     global_step, iteration+1, metrics, recovery_state())
                     log_scalars(writer, dict(metrics, iteration=iteration+1, global_step=global_step), eval_tags, global_step)
                     evaluation_seconds += time.perf_counter()-evaluation_start
                     if next_eval_frame:
                         next_eval_frame=(global_step//evaluation_frame_interval+1)*evaluation_frame_interval
-                    progress.set_description(label, refresh=False)
                 elapsed = elapsed_offset + time.perf_counter()-started
                 row = dict(iteration=iteration+1, global_step=global_step, episodes=episodes,
                     observed_clean_episodes=observed_clean_episodes,
@@ -599,21 +627,15 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 row.update(agent.last_learning_metrics)
                 row["recent_clear_rate"] = float(np.mean(recent_clears)) if recent_clears else None
                 log_scalars(writer, prepare_training_row(row, config.algorithm), train_tags, global_step)
-                postfix = dict(loss=f"{loss:.2g}",
-                    eval=metrics["safe_frames"] if best_eval is not None else "-",
-                    best=best_frames if best_eval is not None else "-")
-                postfix.update({"ent": f"{row.get('policy_entropy', 0):.2f}"} if is_ppo
-                               else {"eps": f"{epsilon:.2f}"})
-                progress.set_postfix(postfix, refresh=False)
-                progress.update(rollout_physical_frames if frame_budget else config.batch_size)
-                status.update(row, best_eval=best_eval,
+                status.update(row, best_eval=best_eval, latest_eval=latest_eval, best_fast_eval=best_fast_eval,
                     remaining_seconds_estimate=max(0,effective_total-global_step)
                         /max(row["timesteps_per_second"], 1e-9))
                 if frame_budget:
                     status['total_iterations']=math.ceil(effective_total/max(global_step/(iteration+1),1))
                 status["recent_clears"] = recent_clears[-50:]
+                reporter.publish(status, force=eval_due or finished_run, new_best=is_best)
                 # Publish progress for external completion/crash watchers.
-                if time.perf_counter() - last_status_write >= 10:
+                if eval_due or finished_run or time.perf_counter() - last_status_write >= 10:
                     write_json(output/"status.json", status)
                     last_status_write = time.perf_counter()
             save_checkpoint(output/"final.pt", agent, config, env_config,
@@ -623,6 +645,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 elapsed_seconds=elapsed_offset + time.perf_counter()-started,
                 remaining_seconds_estimate=0., completed_at=datetime.now().astimezone().isoformat())
             write_json(output/"status.json", status)
+            reporter.publish(status, force=True)
             write_json(output/"results.json", dict(metadata=metadata, **status,
                                                    random_baseline=baseline))
         except BaseException as error:
@@ -631,6 +654,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
             status.update(state="interrupted" if isinstance(error, KeyboardInterrupt)
                           else "failed", error=repr(error))
             write_json(output/"status.json", status)
+            reporter.publish(status, force=True)
             raise
         finally:
             if hasattr(env, "close"):

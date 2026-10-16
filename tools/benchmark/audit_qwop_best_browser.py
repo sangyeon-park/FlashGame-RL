@@ -22,7 +22,7 @@ ROOT = PROJECT_ROOT
 
 class FrameVideo:
     """Encode one original renderer screenshot per physics frame at 30 fps."""
-    def __init__(self, path, ffmpeg, label='PPO best'):
+    def __init__(self, path, ffmpeg, label='PPO best', codec='libopenh264'):
         self.path = path
         self.label = label
         self.count = 0
@@ -30,7 +30,7 @@ class FrameVideo:
         self.process = subprocess.Popen([
             str(ffmpeg), '-y', '-hide_banner', '-loglevel', 'warning',
             '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '640x432',
-            '-r', '30', '-i', 'pipe:0', '-an', '-c:v', 'libopenh264',
+            '-r', '30', '-i', 'pipe:0', '-an', '-c:v', codec,
             '-b:v', '4000k', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
             str(path)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
             stderr=self.log)
@@ -68,6 +68,7 @@ def main():
     parser.add_argument('--frame-video', type=Path,
                         help='MP4: one screenshot per controlled game frame, encoded at 30fps')
     parser.add_argument('--ffmpeg', type=Path)
+    parser.add_argument('--video-codec', choices=('libopenh264', 'libx264'), default='libopenh264')
     args = parser.parse_args()
     if args.frame_video and (args.realtime or args.native_policy or not args.ffmpeg):
         parser.error('--frame-video requires --ffmpeg and controlled stepping')
@@ -77,6 +78,7 @@ def main():
     from training.checkpoints import checkpoint_env_config
     from envs.qwop import state as qwop_state
     saved_env = checkpoint_env_config(checkpoint)
+    action_key_masks = tuple(range(16))
     observation_indices = [qwop_state.NATIVE_FEATURES.index(name)
                            for name in saved_env.qwop_observation_features]
     algorithm = checkpoint.get('algorithm', checkpoint['config'].get('algorithm', 'ppo'))
@@ -133,11 +135,14 @@ def main():
             page.wait_for_function('globalThis.app?._game?.doneLoading', timeout=30000)
             page.wait_for_timeout(1000)
             page.evaluate('indices => {globalThis.policyObservationIndices=indices;}', observation_indices)
-            page.evaluate(parts+observer+'''
+            native_observer = resource_path('envs/qwop/native_state.js').read_text(encoding='utf-8')
+            page.evaluate(native_observer+'\n'+parts+observer+'''
               globalThis.g=app._game;
               globalThis.bodyNames=PARTS;globalThis.jointNames=JOINTS;
               g.fastBodies=PARTS.map(n=>g[n]._components.get('physicsBody').body);
               g.fastJoints=JOINTS.map(n=>g[n]);
+              // Use the native start click so the intro overlay is removed too.
+              g.onmousedown({pos:{x:320,y:200}});
               g.firstClick=true;g.mute=true;globalThis.frame=0;
               globalThis.contactEvents=[];
               const bc=g.beginContact;
@@ -178,8 +183,9 @@ def main():
             state = initial
             if args.frame_video:
                 args.frame_video.parent.mkdir(parents=True, exist_ok=True)
-                video = FrameVideo(args.frame_video, args.ffmpeg, label=f'{algorithm} best')
+                video = FrameVideo(args.frame_video, args.ffmpeg, label=f'{algorithm} best', codec=args.video_codec)
                 video.write((args.output/'start.png').read_bytes(), 0)
+            page.evaluate('masks=>{globalThis.policyKeyMasks=masks;}', list(action_key_masks))
             rows = []
             milestones = []
             reference = None
@@ -226,6 +232,7 @@ def main():
                     if(action===undefined){
                       const q=predict(snapshot().obs);action=0;
                       for(let j=1;j<q.length;j++)if(q[j]>q[action])action=j;
+                      action=policyKeyMasks[action];
                     }
                     const s=advance({action,dt:1/30});
                     if(i%29===0&&rows.length<256)rows.push({obs:s.obs,q:predict(s.obs)});
@@ -249,6 +256,7 @@ def main():
                     if(!this.firstClick||this.gameEnded)return nativeUpdate.call(this,t);
                     const started=performance.now(),s=snapshot(),q=predict(s.obs);
                     let action=0;for(let i=1;i<q.length;i++)if(q[i]>q[action])action=i;
+                    action=policyKeyMasks[action];
                     inferenceTimes.push(performance.now()-started);
                     for(const [bit,key] of [...'QWOP'].entries())if(action&(1<<bit))g.oninputdown(key);else g.oninputup(key);
                     nativeUpdate.call(g,t);frame++;const row=snapshot();delete row.obs;row.action=action;
@@ -302,7 +310,8 @@ def main():
             with (args.output/'trajectory.jsonl').open('w', encoding='utf-8') as stream, torch.no_grad():
                 for _ in range(args.max_frames):
                     obs = torch.tensor([state['obs']], dtype=torch.float32)
-                    action = int(model(obs).argmax(1)[0])
+                    policy_action = int(model(obs).argmax(1)[0])
+                    action = action_key_masks[policy_action]
                     if args.realtime:
                         state = page.evaluate('''a=>{
                           for(const [bit,key] of [...'QWOP'].entries())if(a&(1<<bit))g.oninputdown(key);else g.oninputup(key);
@@ -313,7 +322,7 @@ def main():
                     if video:
                         video.write(page.screenshot(), state['frame'])
                     if reference is not None:
-                        result = reference.step(torch.tensor([action]))
+                        result = reference.step(torch.tensor([policy_action]))
                         reference_obs = result.final_obs[0].numpy() if (result.terminated[0] or result.truncated[0]) else result.obs[0].numpy()
                         expected = np.array(state['obs'], dtype=np.float32)
                         error = np.abs(expected-reference_obs)
@@ -372,6 +381,7 @@ def main():
                 dt=args.dt,native_callback_dts=dts,nominal_30fps_seconds=state['frame']/30,
                 nominal_60fps_seconds=state['frame']/60,
                 realtime=args.realtime,wall_seconds=rows[-1].get('wallSeconds'),
+                policy_action_key_masks=list(action_key_masks),
                 video=dict(path=str(args.frame_video),fps=30,encoded_frames=video.count,
                            trailing_result_seconds=3,mode='Original renderer, controlled physics frames; silent') if video else None,
                 qualification='Original-start Chrome game, original sprites/Box2D/Main.update/contact/endGame; automatic Main.update paused, policy uses actual browser observations each frame. Controlled frame stepping is not a valid wall-clock speedrun.')
