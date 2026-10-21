@@ -22,6 +22,9 @@ from runtime.git_guard import GitQueryGuard
 
 def pipeline(path):
     manifest=read(path)
+    if manifest.get('generic_rollout'):
+        from runtime.rollout_study import pipeline as rollout_pipeline
+        return rollout_pipeline(manifest)
     if manifest.get('speed_study'):
         from experiments.qwop.speed_campaign import pipeline as speed_pipeline
         return speed_pipeline(manifest)

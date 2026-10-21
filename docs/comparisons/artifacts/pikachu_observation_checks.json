@@ -1,0 +1,69 @@
+{
+  "engine_commit": "6bc096ad9e25137ae27eb536a6eac1d056be7506",
+  "method": "Pinned original JS engine. Paired state injections diagnose dependencies; random trajectories start from normal reset. No training or exhaustive reachability proof.",
+  "player_release_displacement": [
+    6,
+    0
+  ],
+  "ball_vx_not_position_history": {
+    "injected_start": true,
+    "same_post_hit_observation_except_vx": true,
+    "post_hit_vx": [
+      10,
+      20
+    ],
+    "next_ball_x": [
+      185,
+      195
+    ]
+  },
+  "hidden_animation_direction": {
+    "injected": true,
+    "same_before_35": true,
+    "next_frames": [
+      3,
+      1
+    ],
+    "same_next_control20": true
+  },
+  "power_clock_matters": {
+    "injected": true,
+    "next_states": [
+      1,
+      2
+    ]
+  },
+  "hidden_elapsed_frames": {
+    "injected": true,
+    "same_before_35": true,
+    "next_timeouts": [
+      false,
+      true
+    ]
+  },
+  "hidden_builtin_ai_boldness": {
+    "injected": true,
+    "same_before_35": true,
+    "next_player_y": [
+      244,
+      228
+    ]
+  },
+  "mirroring_without_side": {
+    "injected": true,
+    "same_canonical_before_35": true,
+    "next_canonical_ball_x": [
+      45,
+      15
+    ]
+  },
+  "natural_trajectory_checks": {
+    "transitions": 20000,
+    "latchChecks": 40000,
+    "overlapChecks": 771,
+    "powerClockChecks": 22104,
+    "dropped_trail_and_ball_flag_same_retained30_and_event": true,
+    "perturbed_inactive_animation_and_modes_same_control20_and_event": true,
+    "scope": "20,000 sampled one-step paired transitions with both actions supplied externally. Finite validation only; not an exhaustive proof or a frozen-opponent equivalence test."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "game": "pikachu-volleyball",
+  "opponent": "league",
+  "learner_side": "alternate",
+  "serve": "alternate",
+  "max_rally_frames": 1800,
+  "initial_jitter": false,
+  "policy_frame": "canonical_left_v1",
+  "builtin_probability": 0.2,
+  "latest_probability": 0.2,
+  "snapshot_interval": 20,
+  "pool_size": 8,
+  "eval_opponent": "duckll13",
+  "eval_episodes": 2,
+  "eval_winning_score": 15,
+  "eval_max_steps": 1800
+}

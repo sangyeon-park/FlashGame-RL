@@ -4,6 +4,23 @@ Complete upstream checkouts in `third_party/` and historical research in
 `archive/` are local-only, ignored by Git and excluded from distribution.
 The following minimal files remain necessary for supported runtime and tests.
 
+Pikachu Volleyball uses two unmodified JavaScript modules from
+[`gorisanson/pikachu-volleyball`](https://github.com/gorisanson/pikachu-volleyball),
+commit `6bc096ad9e25137ae27eb536a6eac1d056be7506`.
+URLs and SHA-256 values are in `games/pikachu_volleyball/assets/provenance.json`.
+The original modules are local downloads under ignored `assets/upstream/`;
+they are not redistributed in this project's Git tree or wheel. Our Node
+wrapper uses the upstream custom RNG interface and does not edit those modules.
+
+Evaluation also downloads DuckLL's `physics.js`, `rand.js` and UI preset source
+at commit `21e32c13becec2a55fe24082d8720667b894cd76` (engine 8.0), recorded in
+`games/pikachu_volleyball/assets/duckll_provenance.json`. Original files live
+under ignored `assets/duckll_upstream/`. A DOM-free UI shim exposes the exact
+L0-L10 settings plus the requested L10+serve and L8+serve variants. The physics
+and RNG source bytes are not edited. Both the physics and separate AI random
+streams are seeded by the evaluation wrapper; the resulting draws are not
+claimed to match the video's unknown random seeds.
+
 | Source | Retained location | Purpose |
 |---|---|---|
 | FastTD3 `fast_td3.py` | `models/_vendor/fast_td3.py` | Pinned Actor/Critic implementations used by FastTD3-keys |

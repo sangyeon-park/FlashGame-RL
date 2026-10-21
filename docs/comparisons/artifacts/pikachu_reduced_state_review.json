@@ -1,0 +1,146 @@
+{
+  "engine_commit": "6bc096ad9e25137ae27eb536a6eac1d056be7506",
+  "duckll_commit": "21e32c13becec2a55fe24082d8720667b894cd76",
+  "scope": "Canonical compact-state review. Physical states use the original engine. Paired injected states and finite samples are not an exhaustive reachable-state or performance proof.",
+  "side_required": {
+    "same_canonical20": true,
+    "different_canonical21": true,
+    "next_canonical_ball_x": [
+      45,
+      15
+    ]
+  },
+  "clock_required": {
+    "same_canonical21": true,
+    "different_canonical22": true,
+    "timeouts": [
+      false,
+      true
+    ]
+  },
+  "power_clock": {
+    "cases": 1800,
+    "alias_comparisons": 1152,
+    "unique_groups": 648,
+    "scope": "Injected f=0..4,d=0..4; includes combinations outside the usual reachable power animation. Same sum gives same next compact state in these cases."
+  },
+  "canonical21_sampled_physics": {
+    "transitions": 6000,
+    "player_transition_comparisons": 12000,
+    "canonical_actions_mapped_to_physical": true,
+    "retained_state_and_events_equal": true,
+    "scope": "External joint actions, original starts; not a frozen-36-input-opponent or DuckLL equivalence proof."
+  },
+  "duckll_flag_probe": {
+    "comparisons": 9000,
+    "differences": 4,
+    "examples": [
+      {
+        "profile": "L0",
+        "frame": 32,
+        "side": 0,
+        "injected_flip": true,
+        "before_flag": true,
+        "same_before_canonical22": true,
+        "differences": [
+          {
+            "index": 11,
+            "baseline": 1,
+            "flipped": 2
+          },
+          {
+            "index": 14,
+            "baseline": 0,
+            "flipped": 9
+          },
+          {
+            "index": 15,
+            "baseline": 0,
+            "flipped": 1
+          },
+          {
+            "index": 18,
+            "baseline": -8,
+            "flipped": -20
+          },
+          {
+            "index": 19,
+            "baseline": -17,
+            "flipped": 34
+          }
+        ]
+      },
+      {
+        "profile": "L0",
+        "frame": 502,
+        "side": 1,
+        "injected_flip": true,
+        "before_flag": true,
+        "same_before_canonical22": true,
+        "differences": [
+          {
+            "index": 11,
+            "baseline": 1,
+            "flipped": 2
+          },
+          {
+            "index": 14,
+            "baseline": 0,
+            "flipped": 9
+          },
+          {
+            "index": 15,
+            "baseline": 0,
+            "flipped": 1
+          },
+          {
+            "index": 18,
+            "baseline": -2,
+            "flipped": -20
+          },
+          {
+            "index": 19,
+            "baseline": -16,
+            "flipped": 32
+          }
+        ]
+      },
+      {
+        "profile": "L1",
+        "frame": 85,
+        "side": 0,
+        "injected_flip": true,
+        "before_flag": false,
+        "same_before_canonical22": true,
+        "differences": [
+          {
+            "index": 11,
+            "baseline": 2,
+            "flipped": 1
+          },
+          {
+            "index": 14,
+            "baseline": 9,
+            "flipped": 0
+          },
+          {
+            "index": 15,
+            "baseline": 1,
+            "flipped": 0
+          },
+          {
+            "index": 18,
+            "baseline": -20,
+            "flipped": -8
+          },
+          {
+            "index": 19,
+            "baseline": 30,
+            "flipped": -15
+          }
+        ]
+      }
+    ],
+    "scope": "Baseline states from natural games; flipped flag is a counterfactual injected state, not a certified second reachable history."
+  }
+}

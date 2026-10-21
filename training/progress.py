@@ -57,7 +57,10 @@ def evaluation_summary(metrics):
         fields.append(f"distance={number(metrics['distance_m'])}m")
     if "mean_step_reward" in metrics:
         fields.append(f"reward/frame={number(metrics['mean_step_reward'], 4)}")
-    if metrics.get("clear_rate") is not None:
+    if metrics.get('match_win_rate') is not None:
+        fields.append(f"match-win={number(100 * metrics['match_win_rate'], 1)}%")
+        fields.append(f"levels={metrics.get('levels_swept', 0)}/13")
+    elif metrics.get("clear_rate") is not None:
         fields.append(f"clean={number(100 * metrics['clear_rate'], 1)}%")
     if metrics.get("finish_time_seconds") is not None:
         fields.append(f"finish={number(metrics['finish_time_seconds'])}s (30Hz)")

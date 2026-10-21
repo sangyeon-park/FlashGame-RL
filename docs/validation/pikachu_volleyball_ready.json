@@ -1,0 +1,127 @@
+{
+  "ready": true,
+  "production_training_started": false,
+  "policy_frame": "canonical_left_v1",
+  "observation_transform": "self/opponent order; right x -> 432-x; right diving directions and ball vx negated; fixed affine scaling; append actual side (-1 left / +1 right); no clipping",
+  "policy_actions": "canonical left court; reflect horizontal directions back to world for right learner and frozen opponent; same bridge in DuckLL evaluation",
+  "physics": "Original upstream files unchanged; original world coordinates and asymmetry",
+  "model_diagram": "36 -> Linear(128) -> ReLU -> Linear(128) -> ReLU -> {policy logits(18), value(1)}",
+  "parameter_count": 23699,
+  "env_config": {
+    "game": "pikachu-volleyball",
+    "opponent": "league",
+    "learner_side": "alternate",
+    "serve": "alternate",
+    "max_rally_frames": 1800,
+    "initial_jitter": false,
+    "policy_frame": "canonical_left_v1",
+    "builtin_probability": 0.2,
+    "latest_probability": 0.2,
+    "snapshot_interval": 20,
+    "pool_size": 8,
+    "eval_opponent": "duckll13",
+    "eval_episodes": 2,
+    "eval_winning_score": 15,
+    "eval_max_steps": 1800
+  },
+  "policy_coordinates": {
+    "frame": "canonical_left_v1",
+    "physical_side_encoding": {
+      "left": -1,
+      "right": 1
+    },
+    "right_x_indices": [
+      0,
+      13,
+      26,
+      28,
+      30
+    ],
+    "right_negated_indices": [
+      3,
+      16,
+      32
+    ],
+    "mirror_actions": [
+      0,
+      1,
+      2,
+      4,
+      3,
+      5,
+      7,
+      6,
+      9,
+      8,
+      10,
+      12,
+      11,
+      13,
+      15,
+      14,
+      17,
+      16
+    ],
+    "physics": "unchanged upstream world coordinates"
+  },
+  "validation": {
+    "command": "python -m unittest tests.test_pikachu_volleyball tests.test_duckll_evaluation tests.test_extensions -v",
+    "tests_run": 28,
+    "elapsed_seconds": 52.952,
+    "successful": true,
+    "skipped": 0,
+    "failures": [],
+    "scope": "Includes temporary discarded PPO integration updates, physical parity, actual 15-point matches, canonical observations/actions, original starts and checkpoint ABI"
+  },
+  "preflight": {
+    "report": "D:\\RL-walk-the-stork\\measurements\\pikachu_preflight_20261017_125942_052373\\report.json",
+    "optimizer_steps": 0,
+    "training_started": false,
+    "node_process_closed": true,
+    "model_weights_unchanged": true,
+    "num_envs": 32,
+    "learner_transitions": 8192
+  },
+  "evaluation_suite": {
+    "id": "duckll-video-13-v1",
+    "profiles": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "L7",
+      "L8",
+      "L9",
+      "L10",
+      "L10+serve",
+      "L8+serve"
+    ],
+    "periodic_matches_per_profile": 2,
+    "periodic_total_matches": 26,
+    "winning_score": 15,
+    "final_audit_matches_per_profile": 20,
+    "final_audit_total_matches": 260,
+    "selection_metric": "duckll13_macro_match_win_rate",
+    "scope": "Configured evaluation protocol; full 260-match benchmark not rerun for this change"
+  },
+  "source_sha256": {
+    "envs/pikachu_volleyball/state.py": "c8dba0f375af1e99b4a76951fb64b21a49ae04fa9b5b25c7659cbe3fc1af53da",
+    "envs/pikachu_volleyball/env.py": "93d70d9cff619da5e2e81511b11c0dc30b04e46e650045aae285212cec929cb3",
+    "envs/pikachu_volleyball/config.py": "0b84ccf3dd8c3da2e693e56706bbbc24ca18dbf7000b2d2efc13e75f02047f9b",
+    "envs/pikachu_volleyball/evaluate.py": "a09a114f9ddbe4ddb0fbdb660ea18dddb7c7ff76934441b60470ffcbd1b5b2a6",
+    "training/checkpoints.py": "14d15d8cf1ec4d8f2fe47d7e9ffb9ba9d4bd1d702bbb610d8c5e309b3eef5107",
+    "games/pikachu_volleyball/simulator.mjs": "a811474de43a3760da0743d3f1cff2d2186ee11ef5bae4a43901c1febc15d28b",
+    "configs/games/pikachu_volleyball_env.json": "fc99b4c86e45182798ca3f0843e6b9e2bf424f73342f98deefb19b0d046a5250"
+  },
+  "legacy_validation_snapshot": "docs/validation/pikachu_volleyball_absolute_legacy_ready.json",
+  "configuration": "D:\\RL-walk-the-stork\\configs\\games\\pikachu_volleyball_env.json",
+  "notes": [
+    "Default reset uses original positions and velocities; initial_jitter=false.",
+    "Learner court / serve balancing and historical opponent sampling are retained.",
+    "Legacy absolute-coordinate checkpoints are rejected by the evaluation loader instead of being silently reinterpreted.",
+    "No production training was launched; this report makes no learned-performance claim."
+  ]
+}

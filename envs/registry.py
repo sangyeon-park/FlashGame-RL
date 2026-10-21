@@ -156,6 +156,9 @@ for _spec in (
 ):
     register_game(BuiltinGame(_spec))
 
+from envs.pikachu_volleyball import PikachuGame
+register_game(PikachuGame())
+
 def game_spec(game):
     for spec in GAMES.values():
         if game in (spec.id, spec.gym_id, spec.id.replace('-', '_')):

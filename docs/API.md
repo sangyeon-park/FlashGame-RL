@@ -1,6 +1,6 @@
 # FlashGame-RL API
 
-세 API는 같은 게임 전이와 task 정의를 사용한다. 게임 ID는 `walk-the-stork`, `struggling`, `qwop`이다.
+세 API는 같은 게임 전이와 task 정의를 사용한다. 게임 ID는 `walk-the-stork`, `struggling`, `qwop`, `pikachu-volleyball`이다.
 
 | 생성 함수 | reset | step | 데이터 |
 |---|---|---|---|
@@ -17,8 +17,15 @@
 | walk-the-stork | 3 | Discrete(3): 왼쪽/무입력/오른쪽 | 생존 +0.01, 낙하 -1 |
 | struggling | 167 | Discrete(2): 버튼 뗌/누름 | 생존 +0.01, 사망 -1, 일반 모드 종료 |
 | qwop | 253 | Discrete(16): Q/W/O/P의 4-bit mask | run |
+| pikachu-volleyball | 36 | Discrete(18): 자기 코트가 왼쪽인 방향 × 강타 | 랠리 득점 +1 / 실점·시간초과 -1 |
 
-신경망 관측은 float32이고 물리는 기본 float64다. 기존 관측을 clip하지 않으므로 Box는 무한 경계를 허용한다. 세 환경은 상태 관측이며 렌더링 모드는 현재 None만 지원한다. QWOP는 이 벤치마크에 포함된 HTML5 비교 게임이며 Chrome에서 원본 JavaScript/Box2D를 실행한다. 고군분투 RNG는 원본 분포를 모델링하는 독립 RNG다.
+피카츄배구는 별도 `PikachuConfig`/dict/JSON 경로를 받으며 Node.js에서 고정 원본
+JavaScript를 실행한다. 오른쪽 관측과 정책 행동만 좌우 반전하고 실제 side를 유지한다.
+기본 reset은 위치 변동 없이 원작 시작 상태를 사용한다. 관측 정규화와 좌우 구분, self-play, 평가 범위는
+[피카츄배구 문서](mdp/pikachu_volleyball.md)를 참조한다. Gymnasium ID는
+`FlashGameRL/PikachuVolleyball-v0`이고 PPO 학습을 지원한다.
+
+신경망 관측은 float32이고 물리는 기본 float64다. 기존 관측을 clip하지 않으므로 Box는 무한 경계를 허용한다. 네 환경은 상태 관측이며 렌더링 모드는 현재 None만 지원한다. QWOP는 이 벤치마크에 포함된 HTML5 비교 게임이며 Chrome에서 원본 JavaScript/Box2D를 실행한다. 고군분투 RNG는 원본 분포를 모델링하는 독립 RNG다.
 
 ## 종료와 자동 reset
 

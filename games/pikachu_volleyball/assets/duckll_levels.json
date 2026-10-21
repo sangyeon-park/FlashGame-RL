@@ -1,0 +1,239 @@
+{
+  "id": "duckll-video-13-v1",
+  "engine_commit": "21e32c13becec2a55fe24082d8720667b894cd76",
+  "profiles": [
+    {
+      "id": "L0",
+      "base_level": 0,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": false,
+        "diving": false,
+        "anti_block": false,
+        "early_ball": false,
+        "jump": true
+      },
+      "delay": 10,
+      "defense": 0
+    },
+    {
+      "id": "L1",
+      "base_level": 1,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": false,
+        "diving": false,
+        "anti_block": false,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 10,
+      "defense": 0
+    },
+    {
+      "id": "L2",
+      "base_level": 2,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": false,
+        "diving": true,
+        "anti_block": false,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 8,
+      "defense": 1
+    },
+    {
+      "id": "L3",
+      "base_level": 3,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 8,
+      "defense": 3
+    },
+    {
+      "id": "L4",
+      "base_level": 4,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 4,
+      "defense": 2
+    },
+    {
+      "id": "L5",
+      "base_level": 5,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 4,
+      "defense": 1
+    },
+    {
+      "id": "L6",
+      "base_level": 6,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": true
+      },
+      "delay": 1,
+      "defense": 4
+    },
+    {
+      "id": "L7",
+      "base_level": 7,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": true,
+        "diving": true,
+        "anti_block": false,
+        "early_ball": true,
+        "jump": false
+      },
+      "delay": 1,
+      "defense": 4
+    },
+    {
+      "id": "L8",
+      "base_level": 8,
+      "capability": {
+        "serve": false,
+        "fancy": false,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 1,
+      "defense": 3
+    },
+    {
+      "id": "L9",
+      "base_level": 9,
+      "capability": {
+        "serve": false,
+        "fancy": true,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 0,
+      "defense": 2
+    },
+    {
+      "id": "L10",
+      "base_level": 10,
+      "capability": {
+        "serve": false,
+        "fancy": true,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 0,
+      "defense": 4
+    },
+    {
+      "id": "L10+serve",
+      "base_level": 10,
+      "capability": {
+        "serve": true,
+        "fancy": true,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 0,
+      "defense": 4
+    },
+    {
+      "id": "L8+serve",
+      "base_level": 8,
+      "capability": {
+        "serve": true,
+        "fancy": false,
+        "block": true,
+        "diving": true,
+        "anti_block": true,
+        "early_ball": false,
+        "jump": false
+      },
+      "delay": 1,
+      "defense": 3
+    }
+  ],
+  "video": "https://www.youtube.com/watch?v=-_GaKN6wric&t=268s",
+  "video_ladder_order": [
+    "L0",
+    "L3",
+    "L1",
+    "L7",
+    "L6",
+    "L2",
+    "L5",
+    "L4",
+    "L10",
+    "L9",
+    "L8",
+    "L10+serve",
+    "L8+serve"
+  ],
+  "serve_skills_left": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "serve_skills_right": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ]
+}

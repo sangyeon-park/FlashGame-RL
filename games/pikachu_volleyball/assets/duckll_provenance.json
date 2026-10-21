@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/DuckLL/pikachu-volleyball",
+  "commit": "21e32c13becec2a55fe24082d8720667b894cd76",
+  "engine": "8.0",
+  "scope": "Unmodified upstream engine/RNG and UI preset source; local-only downloads; DOM-free UI shim",
+  "files": {
+    "physics.js": {
+      "url": "https://raw.githubusercontent.com/DuckLL/pikachu-volleyball/21e32c13becec2a55fe24082d8720667b894cd76/src/resources/js/physics.js",
+      "sha256": "32e96c1b2804b56b074e002579e1f1b243964b004b93366007b6184121787f4f",
+      "bytes": 117047
+    },
+    "rand.js": {
+      "url": "https://raw.githubusercontent.com/DuckLL/pikachu-volleyball/21e32c13becec2a55fe24082d8720667b894cd76/src/resources/js/rand.js",
+      "sha256": "ce58c13c0a18e73220c02b12abb52c67d11175bffd454b7da128d225e68d06cb",
+      "bytes": 1275
+    },
+    "ui.js": {
+      "url": "https://raw.githubusercontent.com/DuckLL/pikachu-volleyball/21e32c13becec2a55fe24082d8720667b894cd76/src/resources/js/ui.js",
+      "sha256": "db8fd9b21568891220fb4eb8d5783f633fcdbae66bac33f2cb1b21127b4068fe",
+      "bytes": 39124
+    }
+  }
+}

@@ -195,6 +195,8 @@ measurements/qwop_analysis/oninputup.js
 /docs/migration/baseline/
 /games/qwop/assets/QWOP.min.js
 /games/qwop/assets/assetbundle.parcel
+/games/pikachu_volleyball/assets/upstream/
+/games/pikachu_volleyball/assets/duckll_upstream/
 /measurements/
 
 # Local compatibility junctions and archived experiment output

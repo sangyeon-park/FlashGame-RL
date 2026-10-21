@@ -7,6 +7,7 @@ A Gymnasium-compatible benchmark for learning state-based game policies, with na
 | `walk-the-stork` | Flash SWF-derived physics | 3 | 3 |
 | `struggling` | Flash SWF-derived normal mode | 167 | 2 |
 | `qwop` | Original HTML5 JavaScript / Box2D in Chrome | 253 | 16 |
+| `pikachu-volleyball` | Pinned original web JavaScript physics in Node.js | 36 | 18 |
 
 Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
 
@@ -18,6 +19,7 @@ Python 3.10+ is required. From this checkout:
 python -m pip install -e .
 python -m pip install -e ".[qwop]"
 flashgame-rl fetch-qwop
+flashgame-rl fetch-pikachu
 ```
 
 QWOP uses an installed Chrome by default. The QWOP extra provides Playwright, websocket-client and the optional embedded backend. Original downloaded QWOP assets are verified by SHA-256 and are not redistributed in the wheel. Local SWF assets are retained under games. Optional extras are `kron`, `engine` and `plots`.
@@ -88,6 +90,23 @@ python -m tensorboard.main --logdir runs --port 6006
 | `fasttd3_keys` | no | no | yes | pinned TD3 network, latent signs -> native keys |
 
 FlashSAC-discrete and FastTD3-keys retain their existing QWOP adaptations; these are not reproductions of the papers' continuous-control benchmarks. Replay algorithms use repeat1 and the selected QWOP observations (253 by default). Their existing bounded replay/model limits remain enforced. Legacy checkpoints retain their saved 288-dimensional inputs during evaluation/resume.
+
+Pikachu Volleyball additionally supports PPO through the registered-game runner.
+It mirrors right-court observations and policy actions into a canonical left-court
+frame, with fixed observation normalization, 35 self/opponent/ball features plus an
+actual left (-1) / right (+1) side feature, and the existing ReLU model. The physics
+engine keeps its original world coordinates and asymmetry. Training and evaluation
+default to original starting positions (`initial_jitter=false`). A shared policy
+learns both sides against frozen historical opponents mixed with the original AI.
+Node.js is required. Run `python -m games.pikachu_volleyball.prepare` for a
+preflight without learning. See [Pikachu setup, training command and evaluation](docs/mdp/pikachu_volleyball.md)
+for the 128-wide baseline, four side/serve evaluation cells and current no-resume
+limitation. Evaluation uses pinned DuckLL 8.0 presets L0-L10 plus L10+serve and
+L8+serve: one full 15-point match per court and setting (26 total) for periodic
+evaluation. The protected trial audits best/final separately with 20 matches per
+setting (260 total). Best models are selected by the mean of the 13 match win rates.
+DuckLL is not added to the training opponent pool. Live website comparison
+still requires a separate inference bridge.
 
 PQN retains LayerNorm by default. PPO enables it only with `--layer-norm`. Existing rollout defaults, optimizer learning rates, initialization and legacy reward presets are preserved. Kron never silently changes the selected learning rate. QWOP's current default task is `run` (HumanoidBench-style height × upright × control × forward speed, H=1.3m and V=100/45.530m/s); alternative task presets include `completion_distance`, `completion_time`, `bounded_progress`, `completion_priority`, `landing_dense` and `progress`, subject to their existing valid combinations. Completion-time potential shaping requires gamma=1.
 

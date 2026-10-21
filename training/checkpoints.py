@@ -55,6 +55,9 @@ def load_checkpoint(path,device="cpu"):
 def checkpoint_env_config(checkpoint):
     """Restore the saved policy input ABI, including pre-projection QWOP runs."""
     values = dict(checkpoint['env_config'])
+    if values.get('game') == 'pikachu-volleyball' and values.get('policy_frame') != 'canonical_left_v1':
+        raise ValueError('Pikachu checkpoint lacks the canonical_left_v1 policy frame; '
+                         'legacy absolute-coordinate weights cannot be evaluated with canonical inputs/actions')
     # Ignore obsolete optional fields in historical built-in checkpoint metadata.
     if values.get('game', 'walk-the-stork') in ('walk-the-stork', 'struggling', 'qwop'):
         from dataclasses import fields

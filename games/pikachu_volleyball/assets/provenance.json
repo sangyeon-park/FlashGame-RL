@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/gorisanson/pikachu-volleyball",
+  "commit": "6bc096ad9e25137ae27eb536a6eac1d056be7506",
+  "scope": "Original JavaScript physics and RNG; downloaded locally, not redistributed",
+  "files": {
+    "physics.js": {
+      "url": "https://raw.githubusercontent.com/gorisanson/pikachu-volleyball/6bc096ad9e25137ae27eb536a6eac1d056be7506/src/resources/js/physics.js",
+      "sha256": "4b86bcc66f95256a7d6266d3342e3a80f26822b53875f4476c9ae4d2a7e7a7a4",
+      "bytes": 34593
+    },
+    "rand.js": {
+      "url": "https://raw.githubusercontent.com/gorisanson/pikachu-volleyball/6bc096ad9e25137ae27eb536a6eac1d056be7506/src/resources/js/rand.js",
+      "sha256": "fe21a078cefd83f67a3dbd6654782a41262b5ea163c550333ae054b069d91bec",
+      "bytes": 1152
+    }
+  }
+}

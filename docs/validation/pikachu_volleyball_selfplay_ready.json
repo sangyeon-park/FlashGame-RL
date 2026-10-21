@@ -1,0 +1,18 @@
+{
+  "tests_run": 48,
+  "successful": true,
+  "command": "python -m unittest tests.test_pikachu_selfplay tests.test_pikachu_volleyball tests.test_duckll_evaluation tests.test_extensions tests.test_ppo -q",
+  "tests_elapsed_seconds": 57.483,
+  "mode": "current_selfplay",
+  "physical_worlds": 128,
+  "learner_streams": 256,
+  "num_steps": 128,
+  "timeout_rewards": [
+    -1,
+    -1
+  ],
+  "separate_gae": true,
+  "group": "D:\\RL-walk-the-stork\\measurements\\pikachu_ppo_dual_20261017_160030",
+  "output": "D:\\RL-walk-the-stork\\runs\\pikachu-volleyball\\ppo_dual128x128_seed1_20261017_160030",
+  "manifest": "D:\\RL-walk-the-stork\\measurements\\pikachu_ppo_dual_20261017_160030\\manifest.json"
+}

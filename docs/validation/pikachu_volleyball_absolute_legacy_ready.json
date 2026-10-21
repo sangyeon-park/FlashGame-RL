@@ -1,0 +1,71 @@
+{
+  "ready": true,
+  "production_training_started": false,
+  "model_diagram": "36 -> Linear(128) -> ReLU -> Linear(128) -> ReLU -> {policy logits(18), value(1)}",
+  "parameter_count": 23699,
+  "env_config": {
+    "game": "pikachu-volleyball",
+    "opponent": "league",
+    "learner_side": "alternate",
+    "serve": "alternate",
+    "max_rally_frames": 1800,
+    "initial_jitter": true,
+    "builtin_probability": 0.2,
+    "latest_probability": 0.2,
+    "snapshot_interval": 20,
+    "pool_size": 8,
+    "eval_opponent": "duckll13",
+    "eval_episodes": 20,
+    "eval_winning_score": 15,
+    "eval_max_steps": 1800
+  },
+  "evaluation_suite": {
+    "id": "duckll-video-13-v1",
+    "sha256": "b7515a7c5aadce813ebe447337c6e41dd0d764f9ce611cbab99f9bae5f1aee38",
+    "duckll_commit": "21e32c13becec2a55fe24082d8720667b894cd76",
+    "profiles": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "L7",
+      "L8",
+      "L9",
+      "L10",
+      "L10+serve",
+      "L8+serve"
+    ],
+    "matches_per_profile": 20,
+    "total_matches": 260,
+    "winning_score": 15,
+    "selection_metric": "duckll13_macro_match_win_rate",
+    "court_split": "10 left / 10 right per setting",
+    "initial_serve_split": "5 left / 5 right within each court"
+  },
+  "validation": {
+    "tests_run": 26,
+    "successful": true,
+    "skipped": 0,
+    "failures": []
+  },
+  "full_match_validation": {
+    "scope": "Fixed NOOP policy, no model training; default full 260-match evaluation plumbing and timing",
+    "matches": 260,
+    "completed_matches": 260,
+    "timeouts": 0,
+    "elapsed_seconds": 27.113956999994116,
+    "learned_performance_claim": false
+  },
+  "physics_parity": {
+    "duckll_vs_original_action_trace_frames": 640,
+    "rallies": 16
+  },
+  "configuration": "D:\\RL-walk-the-stork\\configs\\games\\pikachu_volleyball_env.json",
+  "notes": [
+    "Training opponent pool unchanged; DuckLL is evaluation-only.",
+    "Previous builtin-AI timing estimates do not include the DuckLL 260-match suite."
+  ]
+}
