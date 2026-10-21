@@ -38,3 +38,5 @@ python -m unittest tests.test_qwop_lyihub
 ```
 
 실험 설정과 활성 실행 경로는 [실험 기록](../comparisons/qwop_lyihub_experiment_20261020.md)을 참조한다. 환경 동일성과 학습 알고리즘의 재현은 별개다.
+
+사용자가2026-10-21명시적으로승인한별도task `upright_speed_displacement`는높이/토크항을1로고정하고전진위치차분속도×수직성보상과7500frame한도를사용한다. 물리는같지만원본native task와보상·시간제한이다르다. [수식·검증·새학습경로](../comparisons/qwop_lyihub_displacement_experiment_20261021.md)를참조한다.

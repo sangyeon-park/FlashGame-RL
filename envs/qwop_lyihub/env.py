@@ -3,6 +3,7 @@ import numpy as np,torch
 from envs.interfaces import BatchEnvironment,StepBatch
 from games.qwop_lyihub.runtime import reference_module
 from .state import encode
+from .reward import displacement_upright_speed,torso_position_m
 
 class LYiHubBatch(BatchEnvironment):
     action_dim=16
@@ -40,7 +41,14 @@ class LYiHubBatch(BatchEnvironment):
             previous=self.observations[i].copy()
             obs,r,done,timeout,info=self.envs[i].step(int(acts[i]))
             self.frames[i]+=1
-            velocity[i]=obs[28]*.12;ok=info['success']
+            if self.config.reward_mode!='native':
+                factors=displacement_upright_speed(previous,obs,self.config.target_speed,
+                    curve='linear' if self.config.reward_mode=='upright_speed_displacement_linear_v1' else 'square')
+                r=factors['reward'];velocity[i]=factors['speed_mps']
+                timeout=self.frames[i]>=self.config.max_episode_steps
+                ok=bool(done) and not bool(obs[64]) and not timeout
+                self.max_training_torso_distance=max(self.max_training_torso_distance,torso_position_m(obs))
+            else:velocity[i]=obs[28]*.12;ok=info['success']
             self.returns[i]+=r
             reward[i]=r;term[i]=done;trunc[i]=timeout;success[i]=ok
             final[i]=obs;frames[i]=self.frames[i];returns[i]=self.returns[i]
@@ -68,6 +76,9 @@ class LYiHubBatch(BatchEnvironment):
             timeout_bootstrap=self.config.timeout_bootstrap,reward_mode=self.config.reward_mode,
             max_training_torso_distance_m=self.max_training_torso_distance if self.config.reward_mode!='native' else None,
             episode_limit_frames=self.config.max_episode_steps,target_speed_mps=self.config.target_speed if self.config.reward_mode!='native' else None)
+    def bootstrap_termination(self,result):
+        if self.config.timeout_bootstrap:return result.terminated
+        return result.terminated|result.truncated
     def close(self):
         if self.closed:return
         self.closed=True;self.envs.clear()

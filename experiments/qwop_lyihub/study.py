@@ -38,7 +38,7 @@ def prepare(validation,normalized_relu=False,normalization_probe=None):
     preview=dict(model=str(model),parameter_count=sum(p.numel() for p in model.parameters()),config=config.to_dict(),
         env_config=env.to_dict(),total_timesteps=previous['requested_total_timesteps'],initial_model_sha256=initial,
         initialization='Fresh model and optimizer; seed2; no transferred weights; input68',
-        comparison=('Learner model Tanh->ReLU, policy encoding raw_v0->physical_units_v1, and historical time-limit bootstrap. Same initial parameter tensors; native physics/reward/reporting flags unchanged. This is the native classic reward, NOT the common humanoid+speed task.' if normalized_relu else 'Original native classic task; historical time-limit bootstrap. This is NOT the common humanoid+speed task.'))
+        comparison=('Learner model Tanh->ReLU, policy encoding raw_v0->physical_units_v1, and corrected finite-horizon zero timeout bootstrap. Same initial parameter tensors; native physics/reward/reporting flags unchanged. This is the native classic reward, NOT the common humanoid+speed task.' if normalized_relu else 'Original native classic task; corrected finite-horizon zero timeout bootstrap. This is NOT the common humanoid+speed task.'))
     (group/'preview.json').write_text(json.dumps(preview,indent=2),encoding='utf8')
     (group/'parity_gate.json').write_text(json.dumps(evidence,indent=2),encoding='utf8')
     manifest=dict(qwop_lyihub_study=True,group=str(group),baseline=str(baseline),project_root=str(PROJECT_ROOT),

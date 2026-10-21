@@ -13,7 +13,7 @@ class LYiHubConfig:
     upstream_commit:str='a8b29747c03e297f115975f60b8ba11157a1634f'
     observation_schema:str='upstream_native_v1'
     policy_encoding:str='raw_v0'
-    timeout_bootstrap:bool=True
+    timeout_bootstrap:bool=False
     reward_mode:str='native'
     episode_limit_frames:int|None=None
     target_speed:float=3.0
@@ -42,6 +42,9 @@ class LYiHubConfig:
         if not math.isfinite(self.target_speed) or self.target_speed<=0:raise ValueError('target_speed must be finite and positive')
         if self.reward_mode=='native':
             if self.episode_limit_frames is not None or self.target_speed!=3.:raise ValueError('Native task does not accept custom reward/horizon settings')
+        elif self.reward_mode in ('upright_speed_displacement_v1','upright_speed_displacement_linear_v1'):
+            if self.game_mode!='classic_100m' or type(self.episode_limit_frames) is not int or self.episode_limit_frames<1 or self.timeout_bootstrap:
+                raise ValueError('Displacement task requires classic physics, a finite frame limit and zero timeout bootstrap')
         else:raise ValueError('Unknown LYiHub reward mode')
         from .state import ENCODINGS
         if self.policy_encoding not in ENCODINGS:raise ValueError('Unknown LYiHub policy encoding')
