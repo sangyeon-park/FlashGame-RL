@@ -19,6 +19,23 @@ def write_json(path, value):
             time.sleep(min(.01 * 2**attempt, .25))
 
 
+def atomic_torch_save(value, path):
+    """Readers see either the previous complete checkpoint or the new one."""
+    path = Path(path)
+    temporary = path.with_suffix(path.suffix + '.tmp')
+    try:
+        torch.save(value, temporary)
+        for attempt in range(12):
+            try:
+                temporary.replace(path)
+                break
+            except PermissionError:
+                if attempt == 11: raise
+                time.sleep(min(.01 * 2**attempt, .25))
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def save_checkpoint(path, agent, config, env_config, global_step, iteration, metrics, training_state=None):
     torch.save(dict(algorithm=config.algorithm, model_state_dict=agent.model.state_dict(),
         optimizer_state_dict=agent.optimizer.state_dict(),

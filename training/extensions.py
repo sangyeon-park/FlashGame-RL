@@ -44,11 +44,11 @@ def evaluate_game(model, config, *, random_policy=False, seed=10001):
                 episodes=rows, scope='registered-game original-start generic discrete evaluation')
 
 
-def train(config, env_config, total_timesteps, output, device='cpu'):
+def train(config, env_config, total_timesteps, output, device='cpu', *, memory_gate=None):
     """Reuse existing PQN/PPO mathematics without game-specific state access.
 
     Contract: fixed rollouts, discrete actions, one physical frame per decision,
-    no complete-episode pilot or resume. Game-specific metrics may override
+    no complete-episode pilot or checkpoint continuation. Game-specific metrics may override
     GameDefinition.evaluate. Every new architecture declares model capabilities.
     """
     from algorithms.registry import make_algorithm
@@ -56,8 +56,9 @@ def train(config, env_config, total_timesteps, output, device='cpu'):
     from envs.registry import make_tensor_env, game_definition
     from models.registry import model_definition
     from runtime.snapshot import source_hashes
-    from training.checkpoints import write_json
+    from training.checkpoints import write_json, atomic_torch_save
     from training.metrics import measure_plasticity
+    from training.progress import TrainingProgress
     from torch.utils.tensorboard import SummaryWriter
     if config.algorithm not in ('pqn', 'ppo'):
         raise ValueError('Generic rollout runner supports PQN/PPO; other algorithms supply their trainer')
@@ -73,26 +74,58 @@ def train(config, env_config, total_timesteps, output, device='cpu'):
     config.validate()
     if total_timesteps < config.batch_size: raise ValueError('Budget must include one complete rollout')
     model_definition(config.model, config.algorithm)
-    if config.seed is not None: torch.manual_seed(config.seed)
+    if config.seed is not None:
+        torch.manual_seed(config.seed)
+        np.random.seed(config.seed)
     agent = make_algorithm(config, device, game=env_config.game)
+    resume = None
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     metadata = dict(config=config.to_dict(), env_config=env_config.to_dict(),
                     source_sha256=source_hashes(), requested_total_timesteps=total_timesteps,
-                    scope='registered-game generic fixed-rollout trainer; no resume')
+                    scope='registered-game generic fixed-rollout trainer')
+    from runtime.model_hash import model_hash
+    metadata['initial_model_sha256'] = model_hash(agent.model)
     write_json(output/'config.json', metadata)
     summary = str(agent.model)+'\n'+json.dumps(dict(config=config.to_dict(),env_config=env_config.to_dict()), indent=2)
     (output/'startup_summary.txt').write_text(summary, encoding='utf-8')
     print(summary, flush=True)
     diagnostic_rng = np.random.default_rng((config.seed or 0)^0x504C4153)
     started = time.perf_counter()
+    progress = TrainingProgress(output)
     env = None
     step = 0
+    iteration = 0
+    start_step,start_iteration=step,iteration
+    latest_eval, best_eval = None, None
+    best_fast_eval = None
+    track_finish_time = getattr(definition, 'track_finish_time', False)
+    def score(evaluation):
+        return evaluation.get('selection_score', evaluation['ep_return'])
+    def save(name, evaluation):
+        atomic_torch_save(dict(config=config.to_dict(), env_config=env_config.to_dict(),
+            model_state_dict=agent.model.state_dict(), optimizer_state_dict=agent.optimizer.state_dict(),
+            global_step=step, iteration=iteration, eval=evaluation,
+            training_state=dict(torch_rng_state=torch.get_rng_state(),numpy_rng_state=np.random.get_state(),diagnostic_rng_state=diagnostic_rng.bit_generator.state)), output/name)
+    def save_fast(evaluation):
+        nonlocal best_fast_eval
+        if track_finish_time:
+            from training.fast_checkpoint import save_fast_checkpoint
+            save_fast_checkpoint(output,evaluation,step,
+                lambda path: save(path.name,evaluation))
+            if (output/'best_fast.json').exists():
+                record = json.loads((output/'best_fast.json').read_text(encoding='utf-8'))
+                best_fast_eval = dict(record['eval'],global_step=record['global_step'])
     try:
         env = make_tensor_env(env_config.game, config.num_envs, device, config=env_config, seed=config.seed)
+        policy_update = getattr(env, 'update_training_policy', None)
+        if policy_update is not None:
+            policy_update(agent.model, iteration=0)
         obs = env.reset(seed=config.seed)
         with SummaryWriter(str(output/'tensorboard')) as writer:
-            for iteration in range(1, total_timesteps//config.batch_size+1):
+            for iteration in range(start_iteration+1, total_timesteps//config.batch_size+1):
+                if memory_gate is not None:
+                    memory_gate.wait()
                 if config.anneal_lr:
                     agent.optimizer.param_groups[0]['lr'] = config.learning_rate*(1-(iteration-1)/(total_timesteps//config.batch_size))
                 for t in range(config.num_steps):
@@ -103,26 +136,65 @@ def train(config, env_config, total_timesteps, output, device='cpu'):
                     outcome = env.step(action)
                     if outcome.transition_frames is not None and not torch.all(outcome.transition_frames == 1):
                         raise ValueError('Generic rollout runner requires one-frame decisions')
-                    agent.record_outcomes(t, outcome.rewards, outcome.terminated, outcome.truncated, outcome.final_obs)
+                    learning_terminated=getattr(env,'bootstrap_termination',lambda r:r.terminated)(outcome)
+                    agent.record_outcomes(t, outcome.rewards, learning_terminated, outcome.truncated, outcome.final_obs)
                     obs = outcome.obs
                     step += config.num_envs
                     done = outcome.terminated | outcome.truncated
                     for value in outcome.episode_returns[done].cpu().tolist():
                         writer.add_scalar('train/episode_return', value, step)
                 agent.learn(agent.compute_returns(obs))
+                if track_finish_time and iteration == start_iteration+1:
+                    save('latest.pt',None)
+                if policy_update is not None:
+                    policy_update(agent.model, iteration=iteration)
+                for key, value in getattr(agent, 'last_learning_metrics', {}).items():
+                    if isinstance(value, (float, int)) and np.isfinite(value):
+                        writer.add_scalar('losses/'+key, value, step)
                 if iteration == 1 or iteration % config.plasticity_interval == 0:
                     metrics = measure_plasticity(agent.model, agent.obs_buf, diagnostic_rng)
                     for key, value in metrics.items(): writer.add_scalar('plasticity/'+key, value, step)
-                write_json(output/'status.json', dict(state='running', global_step=step))
-        final = definition.evaluate(agent.model, env_config)
-        torch.save(dict(config=config.to_dict(), env_config=env_config.to_dict(),
-                        model_state_dict=agent.model.state_dict(), optimizer_state_dict=agent.optimizer.state_dict(),
-                        global_step=step, iteration=iteration, eval=final), output/'final.pt')
-        result = dict(state='completed', global_step=step, final_eval=final, elapsed_seconds=time.perf_counter()-started)
+                training_metadata = getattr(env, 'training_metadata', lambda: {})()
+                new_best = False
+                if iteration % config.eval_interval == 0:
+                    latest_eval = dict(definition.evaluate(agent.model, env_config), global_step=step)
+                    writer.add_scalar('eval/episode_return', latest_eval['ep_return'], step)
+                    if 'selection_score' in latest_eval:
+                        writer.add_scalar('eval/selection_score',latest_eval['selection_score'],step)
+                    for name, metrics in latest_eval.get('by_opponent', {}).items():
+                        writer.add_scalar('eval/opponents/'+name+'/win_rate',metrics['win_rate'],step)
+                    if best_eval is None or score(latest_eval) > score(best_eval):
+                        best_eval, new_best = latest_eval, True
+                        save('best.pt', best_eval)
+                    save('latest.pt', latest_eval)
+                    save_fast(latest_eval)
+                    if track_finish_time and latest_eval.get('finish_time_seconds') is not None:
+                        writer.add_scalar('eval/finish_time_seconds',latest_eval['finish_time_seconds'],step)
+                status = dict(state='running', algorithm=config.algorithm, global_step=step,
+                    total_timesteps=total_timesteps, elapsed_seconds=time.perf_counter()-started,
+                    latest_eval=latest_eval, best_eval=best_eval, environment_training=training_metadata)
+                if track_finish_time:
+                    status.update(iteration=iteration,best_fast_eval=best_fast_eval,
+                        timesteps_per_second=(step-start_step)/max(status['elapsed_seconds'],1e-9),resume_global_step=start_step)
+                write_json(output/'status.json', status)
+                progress.publish(status, new_best=new_best)
+        final = dict(definition.evaluate(agent.model, env_config), global_step=step)
+        save('final.pt', final)
+        save_fast(final)
+        if best_eval is None or score(final) > score(best_eval):
+            best_eval = final
+            save('best.pt', best_eval)
+        result = dict(state='completed', algorithm=config.algorithm, global_step=step,
+            total_timesteps=total_timesteps, final_eval=final, latest_eval=final, best_eval=best_eval,
+            environment_training=getattr(env, 'training_metadata', lambda: {})(),
+            elapsed_seconds=time.perf_counter()-started)
+        if track_finish_time: result['best_fast_eval'] = best_fast_eval
         write_json(output/'status.json', result)
+        progress.publish(result, force=True)
         print(json.dumps(result, indent=2), flush=True)
         return result
     except BaseException as error:
+        if isinstance(error, KeyboardInterrupt): save('interrupted.pt', latest_eval)
         write_json(output/'status.json', dict(state='interrupted' if isinstance(error, KeyboardInterrupt) else 'failed',
                    global_step=step, error=repr(error)))
         raise
@@ -152,10 +224,14 @@ def train_main():
     parser.add_argument('--hidden-size', type=int, default=256)
     parser.add_argument('--learning-rate', type=float, default=2.5e-4)
     parser.add_argument('--gamma', type=float, default=.99)
+    parser.add_argument('--eval-interval', type=int, default=100)
+    parser.add_argument('--torch-threads', type=int, default=1)
     parser.add_argument('--layer-norm', action=argparse.BooleanOptionalAction, default=None)
     args = parser.parse_args()
     defaults = PPOConfig() if args.algorithm == 'ppo' else PQNConfig()
-    kwargs = {name:getattr(args, name) for name in ('model','seed','num_envs','num_steps','num_minibatches','update_epochs','hidden_size','learning_rate','gamma')}
+    if args.torch_threads < 1: parser.error('--torch-threads must be positive')
+    torch.set_num_threads(args.torch_threads)
+    kwargs = {name:getattr(args, name) for name in ('model','seed','num_envs','num_steps','num_minibatches','update_epochs','hidden_size','learning_rate','gamma','eval_interval')}
     if args.layer_norm is not None: kwargs['layer_norm'] = args.layer_norm
     config = replace(defaults, **kwargs)
     env_config = resolve_config(args.game, args.env_config, task=args.task)

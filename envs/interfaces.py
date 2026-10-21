@@ -37,6 +37,14 @@ class BatchEnvironment(ABC):
             raise ValueError('Backend must provide pre-reset final_obs')
         return result.final_obs
 
+    def bootstrap_termination(self, result):
+        """Learning boundary; finite-horizon tasks may also stop at truncation.
+
+        Physical terminated/truncated flags remain unchanged for reporting.
+        Continuing tasks retain the usual time-limit value bootstrap.
+        """
+        return result.terminated
+
     @abstractmethod
     def close(self):
         """Release resources owned by this instance, safely more than once."""

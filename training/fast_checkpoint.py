@@ -36,5 +36,5 @@ def save_fast_checkpoint(output, metrics, global_step, save):
     temporary.replace(target)
     write_json(metadata, dict(criterion='all_clean_landings_min_mean_finish_time',
         finish_time_seconds=seconds, global_step=global_step, eval=metrics,
-        time_basis='Clean landing frame / 30Hz; nominal game time'))
+        time_basis=metrics.get('finish_time_basis','Clean landing frame / 30Hz; nominal game time')))
     return True

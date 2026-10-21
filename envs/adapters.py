@@ -8,6 +8,8 @@ from gymnasium.vector.utils import batch_space
 
 # === Tensor batch API ===
 class TensorEnv(BatchEnvironment):
+    def bootstrap_termination(self,result):
+        return self.backend.bootstrap_termination(result)
     def __init__(self, config, num_envs, device, *, seed=None, autoreset=True):
         from envs.registry import game_definition
         self.config, self.num_envs, self.device = config, num_envs, torch.device(device)
