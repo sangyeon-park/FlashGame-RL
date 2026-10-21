@@ -28,6 +28,16 @@ class AblationQueueTests(unittest.TestCase):
     def test_already_started_trial_refused(self):
         self.write(self.group/'launch_status.json',{'state':'running'})
         with self.assertRaises(ValueError):validate_plan({'manifests':[str(self.manifest)]})
+    def test_pqn_pipeline_config_must_match_queued_trial(self):
+        m=json.loads(self.manifest.read_text());m.pop('speed_study')
+        m['jobs'][0]['config']['algorithm']='pqn'
+        m['pqn_config']=dict(m['jobs'][0]['config']);self.write(self.manifest,m)
+        self.assertEqual(validate_plan({'manifests':[str(self.manifest)]}),[self.manifest.resolve()])
+        m['pqn_config']['seed']=3;self.write(self.manifest,m)
+        with self.assertRaises(ValueError):validate_plan({'manifests':[str(self.manifest)]})
+    def test_ambiguous_pipeline_refused(self):
+        m=json.loads(self.manifest.read_text());m['pqn_config']=dict(self.config);self.write(self.manifest,m)
+        with self.assertRaises(ValueError):validate_plan({'manifests':[str(self.manifest)]})
     def test_normal_completion_required(self):
         self.complete();self.assertEqual(verify_completion(self.manifest,0)['frames'],29999104)
         with self.assertRaises(RuntimeError):verify_completion(self.manifest,1)

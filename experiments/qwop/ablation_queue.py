@@ -16,9 +16,13 @@ def validate_plan(plan):
     outputs=set()
     for path in paths:
         m=read(path)
-        if not m.get('fresh_only') or not m.get('speed_study') or len(m.get('jobs',[]))!=1:
-            raise ValueError('Only prepared single fresh speed trials are allowed')
+        if not m.get('fresh_only') or len(m.get('jobs',[]))!=1:
+            raise ValueError('Only prepared single fresh trials are allowed')
+        if bool(m.get('speed_study')) == bool(m.get('pqn_config')):
+            raise ValueError('Select exactly one prepared PPO speed or PQN pipeline')
         j=m['jobs'][0]
+        if m.get('pqn_config') and (m['pqn_config']!=j['config'] or j['config'].get('algorithm')!='pqn'):
+            raise ValueError('Queued PQN configuration must match the pipeline')
         if any(k in m or k in j for k in ('resume','source_best','model_initialization')):
             raise ValueError('Queue cannot restore weights or optimizer')
         output=str(Path(j['output']).resolve())
