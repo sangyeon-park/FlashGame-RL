@@ -99,8 +99,9 @@ def measure_plasticity(model, rollout_observations, rng):
     try:
         model.eval()
         modules=(model.diagnostic_activations() if hasattr(model,"diagnostic_activations") else model.linear.modules())
+        activation_types=getattr(model,'diagnostic_activation_types',(nn.ReLU,))
         for module in modules:
-            if isinstance(module, nn.ReLU):
+            if isinstance(module, activation_types):
                 handles.append(module.register_forward_hook(capture))
         devices=sorted({p.device.index for p in model.parameters() if p.is_cuda})
         with torch.random.fork_rng(devices=devices):
@@ -118,6 +119,8 @@ def measure_plasticity(model, rollout_observations, rng):
         dormant, entropy = unit_statistics(pre, post)
         result[f"dormant_neuron_ratio_layer_{index}"] = dormant.mean().item()
         result[f"average_unit_sign_entropy_layer_{index}"] = entropy.mean().item()
+        if getattr(model,'diagnostic_activation_types',None)==(nn.Tanh,):
+            result[f"tanh_saturation_ratio_layer_{index}"]=(post.abs()>=.99).double().mean().item()
         dormant_units.append(dormant)
         entropies.append(entropy)
     result.update(effective_rank=effective_rank(hidden[-1][1]),

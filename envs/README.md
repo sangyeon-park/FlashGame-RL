@@ -33,6 +33,7 @@ envs/
 | 황새 걷기 | [walk_the_stork/state.py](walk_the_stork/state.py) | [walk_the_stork/reward.py](walk_the_stork/reward.py) | [physics.py](../games/walk_the_stork/simulator/physics.py) |
 | 고군분투 | [struggling/state.py](struggling/state.py) | [struggling/reward.py](struggling/reward.py) | [engine.py](../games/struggling/simulator/engine.py) |
 | QWOP | [qwop/state.py](qwop/state.py) | [qwop/reward.py](qwop/reward.py); native task는 [reward.js](qwop/reward.js) | 원본 JS/Box2D와 [game adapter](../games/qwop/runtimes/adapter.js) |
+| QWOP-LYiHub | 원본 C++ `TrainingEnv::observation` | 원본 C++ `RewardState::calculate` | 고정 원본 DLL과 [배치 어댑터](qwop_lyihub/env.py); [환경 문서](../docs/mdp/qwop_lyihub.md) |
 | 피카츄배구 | [pikachu_volleyball/state.py](pikachu_volleyball/state.py) | [pikachu_volleyball/reward.py](pikachu_volleyball/reward.py) | 고정 원본 JS와 [simulator.mjs](../games/pikachu_volleyball/simulator.mjs) |
 
 피카츄배구의 설정은 `pikachu_volleyball/config.py`, 고정 상대 풀은

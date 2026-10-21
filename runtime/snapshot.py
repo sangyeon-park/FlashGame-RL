@@ -11,6 +11,8 @@ def source_files(root=PROJECT_ROOT):
     for name in SOURCE_DIRECTORIES:
         directory=Path(root)/name
         for path in sorted(directory.rglob('*')):
+            if 'games/qwop_lyihub/vendor/third_party/pybind11' in path.relative_to(root).as_posix():
+                continue  # Build-only pinned headers; native DLL/pyd and task sources are frozen.
             if path.is_file() and '__pycache__' not in path.parts and path.suffix!='.pyc':yield path
     if (Path(root)/'pyproject.toml').exists():yield Path(root)/'pyproject.toml'
 

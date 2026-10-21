@@ -162,6 +162,9 @@ register_game(PikachuGame())
 from envs.qwop_flash import QWOPFlashGame
 register_game(QWOPFlashGame())
 
+from envs.qwop_lyihub import QWOPLYiHubGame
+register_game(QWOPLYiHubGame())
+
 def game_spec(game):
     for spec in GAMES.values():
         if game in (spec.id, spec.gym_id, spec.id.replace('-', '_')):

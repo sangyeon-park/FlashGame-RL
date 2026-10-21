@@ -22,6 +22,9 @@ from runtime.git_guard import GitQueryGuard
 
 def pipeline(path):
     manifest=read(path)
+    if manifest.get('qwop_lyihub_study'):
+        from experiments.qwop_lyihub.study import pipeline as lyihub_pipeline
+        return lyihub_pipeline(manifest)
     if manifest.get('qwop_flash_transfer'):
         from experiments.qwop_flash.transfer import pipeline as transfer_pipeline
         return transfer_pipeline(manifest)

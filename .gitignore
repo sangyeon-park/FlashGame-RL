@@ -249,3 +249,6 @@ events.out.tfevents.*
 
 # Downloaded original Flash QWOP and locally generated training movie
 /games/qwop_flash/assets/
+
+# Pinned third-party QWOP-LYiHub checkout and locally compiled extension
+/games/qwop_lyihub/vendor/
