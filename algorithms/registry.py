@@ -14,6 +14,10 @@ class BuiltinAlgorithm(AlgorithmDefinition):
             from algorithms.pqn import PQNAgent
             return PQNAgent(config, device, model=networks['model'])
         if self.name == 'ppo':
+            from models.pikachu import PikachuIndependentCourts
+            if isinstance(networks['model'], PikachuIndependentCourts):
+                from algorithms.pikachu_ppo import IndependentCourtPPOAgent
+                return IndependentCourtPPOAgent(config, device, model=networks['model'])
             from algorithms.ppo import PPOAgent
             return PPOAgent(config, device, model=networks['model'])
         if self.name == 'sac':

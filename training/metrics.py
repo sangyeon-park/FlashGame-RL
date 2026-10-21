@@ -77,6 +77,8 @@ def measure_plasticity(model, rollout_observations, rng):
     module modes are restored even on failure; gradients and weights are untouched.
     SVD/reductions use CPU float64 on float32 model activations.
     """
+    if hasattr(model, 'court_models'):
+        return measure_court_plasticity(model, rollout_observations, rng)
     if hasattr(model, "actor") and hasattr(model, "critic"):
         return measure_actor_critic_plasticity(model, rollout_observations, rng)
     started = time.perf_counter()
@@ -109,7 +111,7 @@ def measure_plasticity(model, rollout_observations, rng):
         for module, training in modes:
             module.training = training
     if not hidden:
-        raise ValueError("No ReLU hidden layers found")
+        raise ValueError("No diagnostic hidden activation layers found")
     result = {}
     dormant_units, entropies = [], []
     for index, (pre, post) in enumerate(hidden, 1):
@@ -124,6 +126,33 @@ def measure_plasticity(model, rollout_observations, rng):
                   plasticity_sample_size=sample_size)
     result.update(weight_norms(model))
     result["plasticity_seconds"] = time.perf_counter()-started
+    return result
+
+
+@torch.no_grad()
+def measure_court_plasticity(model, rollout_observations, rng):
+    """At most 256 recent observations total, then court-local diagnostics."""
+    started = time.perf_counter()
+    observations = rollout_observations.detach().reshape(-1, rollout_observations.shape[-1])
+    count = min(256, len(observations))
+    if not count:
+        raise ValueError('Cannot measure plasticity on an empty rollout')
+    indices = torch.as_tensor(rng.choice(len(observations), count, replace=False),
+                              dtype=torch.long, device=observations.device)
+    sampled = observations[indices]
+    result, weighted = {}, []
+    for index, (side, network) in enumerate(model.court_models.items()):
+        mask = sampled[:, -1] == (-1 if index == 0 else 1)
+        number = int(mask.sum())
+        result[side+'_plasticity_sample_size'] = number
+        if number:
+            local = measure_plasticity(network, sampled[mask, :35], rng)
+            result.update({side+'_'+key: value for key, value in local.items()})
+            weighted.append((number, local))
+    for key in ('effective_rank', 'dormant_neuron_ratio', 'average_unit_sign_entropy'):
+        result[key] = sum(n*local[key] for n, local in weighted) / count
+    result.update(weight_norms(model))
+    result.update(plasticity_sample_size=count, plasticity_seconds=time.perf_counter()-started)
     return result
 
 

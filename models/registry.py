@@ -69,6 +69,33 @@ def register_model(definition):
 for _name, _algorithms in [('mlp', ('pqn','ppo','sac')), ('flash_mlp', ('flashsac_discrete',)), ('fasttd3_mlp', ('fasttd3_keys',))]:
     register_model(BuiltinModel(_name, _algorithms))
 
+class PikachuSideHeadsDefinition(ModelDefinition):
+    name='pikachu_side_heads'
+    supported_algorithms=('ppo',)
+
+    def build(self,config):
+        if config.get('observation_dim')!=36 or config.get('action_dim')!=18:
+            raise ValueError('Pikachu side heads require 35 features + side tag and 18 actions')
+        from models.pikachu import PikachuSideHeads
+        return PikachuSideHeads(config['hidden_size'],config.get('layer_norm',False))
+
+
+register_model(PikachuSideHeadsDefinition())
+
+
+class PikachuIndependentCourtsDefinition(ModelDefinition):
+    name='pikachu_independent_courts'
+    supported_algorithms=('ppo',)
+
+    def build(self,config):
+        if config.get('observation_dim')!=36 or config.get('action_dim')!=18:
+            raise ValueError('Independent Pikachu courts require 35 features + side tag and 18 actions')
+        from models.pikachu import PikachuIndependentCourts
+        return PikachuIndependentCourts(config['hidden_size'],config.get('layer_norm',False))
+
+
+register_model(PikachuIndependentCourtsDefinition())
+
 def model_definition(name, algorithm):
     if name not in MODELS: raise ValueError(f'Unknown model {name!r}; choose from {tuple(MODELS)}')
     definition = MODELS[name]
