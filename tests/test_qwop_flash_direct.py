@@ -64,6 +64,34 @@ class DirectTests(unittest.TestCase):
                     self.assertEqual(stats[0,1],1);self.assertEqual(stats[0,6],0)
             finally:r.close()
 
+    def test_legacy_checkpoint_continues_model_optimizer_and_budget(self):
+        from configs.schema import PPOConfig
+        from training.extensions import train
+        config=PPOConfig(num_envs=4,num_steps=8,num_minibatches=2,update_epochs=2,
+            hidden_size=32,learning_rate=1e-4,seed=2,eval_interval=1,plasticity_interval=10,
+            observation_dim=253,action_dim=16)
+        env=FlashConfig(backend='direct',workers=1,max_episode_steps=8,eval_max_steps=8)
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            folder=Path(folder);a=folder/'a';b=folder/'b'
+            train(config,env,32,a)
+            old=torch.load(a/'final.pt',weights_only=False)
+            old.pop('training_state',None)
+            old['env_config'].pop('backend',None)
+            torch.save(old,a/'legacy.pt')
+            result=train(config,env,64,b,resume_from=a/'legacy.pt')
+            start=torch.load(b/'resume_start.pt',weights_only=False)
+            final=torch.load(b/'final.pt',weights_only=False)
+            self.assertEqual(result['global_step'],64)
+            self.assertEqual(start['global_step'],32)
+            self.assertEqual(final['iteration'],2)
+            for name,value in old['model_state_dict'].items():torch.testing.assert_close(start['model_state_dict'][name],value,rtol=0,atol=0)
+            for key,state in old['optimizer_state_dict']['state'].items():
+                for name,value in state.items():
+                    torch.testing.assert_close(start['optimizer_state_dict']['state'][key][name],value,rtol=0,atol=0)
+            self.assertTrue(any(not torch.equal(v,final['model_state_dict'][k]) for k,v in start['model_state_dict'].items()))
+            audit=json.loads((b/'resume_audit.json').read_text())
+            self.assertTrue(audit['optimizer_restored']);self.assertFalse(audit['rng_restored'])
+            with self.assertRaises(ValueError):train(replace(config,learning_rate=2e-4),env,64,folder/'bad',resume_from=a/'legacy.pt')
 
 
 if __name__=='__main__':unittest.main()

@@ -44,11 +44,12 @@ def evaluate_game(model, config, *, random_policy=False, seed=10001):
                 episodes=rows, scope='registered-game original-start generic discrete evaluation')
 
 
-def train(config, env_config, total_timesteps, output, device='cpu', *, memory_gate=None):
+def train(config, env_config, total_timesteps, output, device='cpu', *, memory_gate=None, resume_from=None):
     """Reuse existing PQN/PPO mathematics without game-specific state access.
 
     Contract: fixed rollouts, discrete actions, one physical frame per decision,
-    no complete-episode pilot or checkpoint continuation. Game-specific metrics may override
+    no complete-episode pilot. Explicit checkpoint continuation starts fresh
+    worlds at a completed PPO update boundary. Game-specific metrics may override
     GameDefinition.evaluate. Every new architecture declares model capabilities.
     """
     from algorithms.registry import make_algorithm
@@ -79,6 +80,25 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
         np.random.seed(config.seed)
     agent = make_algorithm(config, device, game=env_config.game)
     resume = None
+    if resume_from is not None:
+        import hashlib
+        resume_from=Path(resume_from)
+        resume=torch.load(resume_from,map_location=device,weights_only=False)
+        if config.algorithm!='ppo':raise ValueError('Checkpoint continuation currently supports PPO only')
+        if resume['config']!=config.to_dict():raise ValueError('Resume requires identical learner configuration')
+        old=dict(resume['env_config']);new=env_config.to_dict()
+        if env_config.game=='qwop-flash':
+            old.setdefault('policy_encoding','raw_v0')
+        for values in (old,new):
+            values.pop('backend',None);values.pop('runtime',None)
+            if 'qwop_observation_features' in values:values['qwop_observation_features']=tuple(values['qwop_observation_features'])
+        if env_config.game!='qwop-flash' or old!=new:
+            raise ValueError('Only a Flash backend migration with an unchanged task is supported')
+        if resume['global_step']!=resume['iteration']*config.batch_size:
+            raise ValueError('Resume checkpoint is not at an update boundary')
+        if not 0<resume['global_step']<total_timesteps:raise ValueError('Resume checkpoint is outside the requested budget')
+        agent.model.load_state_dict(resume['model_state_dict'],strict=True)
+        agent.optimizer.load_state_dict(resume['optimizer_state_dict'])
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     metadata = dict(config=config.to_dict(), env_config=env_config.to_dict(),
@@ -86,6 +106,12 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                     scope='registered-game generic fixed-rollout trainer')
     from runtime.model_hash import model_hash
     metadata['initial_model_sha256'] = model_hash(agent.model)
+    if resume is not None:
+        metadata['resume']=dict(checkpoint=str(resume_from.resolve()),sha256=hashlib.sha256(resume_from.read_bytes()).hexdigest(),
+            global_step=resume['global_step'],iteration=resume['iteration'],model_sha256=model_hash(agent.model),
+            optimizer_restored=True,environment_state_restored=False,
+            rng_restored=bool(resume.get('training_state')),
+            scope='Same PPO configuration/model/optimizer/update count; fresh environment episodes. Legacy checkpoints lack RNG/world state.')
     write_json(output/'config.json', metadata)
     summary = str(agent.model)+'\n'+json.dumps(dict(config=config.to_dict(),env_config=env_config.to_dict()), indent=2)
     (output/'startup_summary.txt').write_text(summary, encoding='utf-8')
@@ -94,12 +120,19 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
     started = time.perf_counter()
     progress = TrainingProgress(output)
     env = None
-    step = 0
-    iteration = 0
+    step = resume['global_step'] if resume is not None else 0
+    iteration = resume['iteration'] if resume is not None else 0
     start_step,start_iteration=step,iteration
     latest_eval, best_eval = None, None
     best_fast_eval = None
     track_finish_time = getattr(definition, 'track_finish_time', False)
+    if resume is not None:
+        import shutil
+        for name in ('best.pt','best_fast.pt','best_fast.json'):
+            source=resume_from.parent/name
+            if source.exists():shutil.copy2(source,output/name)
+        if (output/'best.pt').exists():best_eval=torch.load(output/'best.pt',map_location='cpu',weights_only=False)['eval']
+        if (output/'best_fast.json').exists():best_fast_eval=json.loads((output/'best_fast.json').read_text(encoding='utf-8'))['eval']
     def score(evaluation):
         return evaluation.get('selection_score', evaluation['ep_return'])
     def save(name, evaluation):
@@ -122,6 +155,15 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
         if policy_update is not None:
             policy_update(agent.model, iteration=0)
         obs = env.reset(seed=config.seed)
+        if resume is not None:
+            training_state=resume.get('training_state')
+            if training_state:
+                torch.set_rng_state(training_state['torch_rng_state'].cpu())
+                np.random.set_state(training_state['numpy_rng_state'])
+                diagnostic_rng.bit_generator.state=training_state['diagnostic_rng_state']
+            save('resume_start.pt',resume.get('eval'))
+            write_json(output/'resume_audit.json',dict(metadata['resume'],loaded_model_sha256=model_hash(agent.model),
+                environment_training=getattr(env,'training_metadata',lambda:{})()))
         with SummaryWriter(str(output/'tensorboard')) as writer:
             for iteration in range(start_iteration+1, total_timesteps//config.batch_size+1):
                 if memory_gate is not None:

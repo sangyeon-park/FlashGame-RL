@@ -22,6 +22,12 @@ from runtime.git_guard import GitQueryGuard
 
 def pipeline(path):
     manifest=read(path)
+    if manifest.get('qwop_flash_transfer'):
+        from experiments.qwop_flash.transfer import pipeline as transfer_pipeline
+        return transfer_pipeline(manifest)
+    if manifest.get('qwop_flash_study'):
+        from experiments.qwop_flash.study import pipeline as flash_pipeline
+        return flash_pipeline(manifest)
     if manifest.get('generic_rollout'):
         from runtime.rollout_study import pipeline as rollout_pipeline
         return rollout_pipeline(manifest)
@@ -63,7 +69,8 @@ def launch(path):
     else:
         workspace=baseline.parents[3]
     workspace=str(workspace).casefold()
-    mutex=win32event.CreateMutex(None,False,'Local\\QWOP_single_study_'+hashlib.sha256(workspace.encode()).hexdigest()[:24])
+    namespace='QWOP_FLASH_single_study_' if manifest.get('qwop_flash_study') else 'QWOP_single_study_'
+    mutex=win32event.CreateMutex(None,False,'Local\\'+namespace+hashlib.sha256(workspace.encode()).hexdigest()[:24])
     if win32event.WaitForSingleObject(mutex,0) not in (win32event.WAIT_OBJECT_0,win32event.WAIT_ABANDONED):
         win32api.CloseHandle(mutex)
         write(status,dict(state='failed',launcher_pid=os.getpid(),error='Another QWOP study owns this workspace'))
