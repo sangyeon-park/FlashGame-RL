@@ -19,6 +19,9 @@ plots = ["matplotlib", "pandas"]
 [project.scripts]
 flashgame-rl = "flashgame_rl.cli:main"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["flashgame_rl*", "games*", "envs*", "models*", "algorithms*", "training*", "runtime*", "configs*", "experiments*", "tools.benchmark*"]
