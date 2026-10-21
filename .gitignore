@@ -246,3 +246,6 @@ events.out.tfevents.*
 # Local research archives and complete upstream reference checkouts.
 /archive/
 /third_party/
+
+# Downloaded original Flash QWOP and locally generated training movie
+/games/qwop_flash/assets/
