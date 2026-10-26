@@ -8,6 +8,41 @@ from models.mlp import MLP
 from models.heads import ActorCritic
 
 
+class PikachuRightCourt(ActorCritic):
+    """One35-feature actor-critic for right-court-only training/evaluation."""
+    def __init__(self,hidden_size=512,layer_norm=False):
+        super().__init__(hidden_size,layer_norm,35,18)
+
+    @staticmethod
+    def _input(x):
+        if x.ndim!=2 or x.shape[1]!=36:
+            raise ValueError('Right-court policy requires36columns and physical side+1')
+        if x.device.type=='cuda':
+            torch._assert_async((x[:,35]==1).all(),'Right-court policy requires physical side+1')
+        elif not torch.all(x[:,35]==1):
+            raise ValueError('Right-court policy requires36columns and physical side+1')
+        return x[:,:35]
+
+    def forward_features(self,x):
+        return super().forward_features(self._input(x))
+
+    def get_action_value_and_representations(self,x,action):
+        return super().get_action_value_and_representations(self._input(x),action)
+
+
+class PikachuLeftCourt(PikachuRightCourt):
+    """An independent35-feature actor-critic restricted to physical left."""
+    @staticmethod
+    def _input(x):
+        if x.ndim!=2 or x.shape[1]!=36:
+            raise ValueError('Left-court policy requires36columns and physical side-1')
+        if x.device.type=='cuda':
+            torch._assert_async((x[:,35]==-1).all(),'Left-court policy requires physical side-1')
+        elif not torch.all(x[:,35]==-1):
+            raise ValueError('Left-court policy requires36columns and physical side-1')
+        return x[:,:35]
+
+
 class PikachuSideHeads(ActorCriticModel):
     """The transport observation is 35 features plus a side routing tag.
 

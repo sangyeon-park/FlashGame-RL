@@ -22,6 +22,19 @@ function playerValues(p, previous) {
     p.frameNumber,p.delayBeforeNextFrame,
     ...[0,1,2,3,4].map(s => +(p.state === s)), +previous];
 }
+
+function randomInt(row, n) {
+  let x=row.rng; x^=x<<13; x^=x>>>17; x^=x<<5;
+  row.rng=x>>>0;
+  return Math.floor(row.rng/4294967296*n);
+}
+
+export function randomizeBallStart(row) {
+  const ball=row.physics.ball;
+  ball.x=20+randomInt(row,413);
+  ball.previousX=ball.previousPreviousX=ball.x;
+  ball.previousY=ball.previousPreviousY=ball.y;
+}
 export function observation(row, side) {
   const g = row.physics, b = g.ball;
   const p = [g.player1,g.player2];
@@ -36,7 +49,7 @@ export class Simulator {
     this.options = options;
     this.rows = Array.from({length:count}, () => null);
   }
-  reset(indices, seeds, serves, jitter = false) {
+  reset(indices, seeds, serves, jitter = false, randomBallX = false) {
     for (let k=0;k<indices.length;k++) {
       const i=indices[k];
       const row = {rng: (seeds[k] >>> 0) || 1, previous:[false,false], frames:0, ended:false};
@@ -45,13 +58,15 @@ export class Simulator {
       row.physics.ball.initializeForNewRound(serves[k] === 1);
       if (jitter) {
         // Training only. Preserve ordinary opening geometry for evaluation.
-        const randomInt = n => Math.floor((() => {
-          let x=row.rng; x^=x<<13; x^=x>>>17; x^=x<<5;
-          row.rng=x>>>0; return row.rng/4294967296;
-        })()*n);
-        row.physics.player1.x += randomInt(25);
-        row.physics.player2.x -= randomInt(25);
-        row.physics.ball.x += randomInt(17)-8;
+        row.physics.player1.x += randomInt(row,25);
+        row.physics.player2.x -= randomInt(row,25);
+        row.physics.ball.x += randomInt(row,17)-8;
+      }
+      if (randomBallX) {
+        // Training-only drop, across the engine's actual asymmetric wall bounds.
+        // Keep y=0, vx=0, vy=1 and the original player positions. Consistent
+        // history avoids a fictitious pre-reset displacement in policy inputs.
+        randomizeBallStart(row);
       }
       this.rows[i] = row;
     }
@@ -100,7 +115,7 @@ async function main() {
     const message=JSON.parse(line);
     let result;
     if(message.op === 'init') {simulator=new Simulator(message.count,message.options);result={ready:true};}
-    else if(message.op === 'reset') result=simulator.reset(message.indices,message.seeds,message.serves,message.jitter);
+    else if(message.op === 'reset') result=simulator.reset(message.indices,message.seeds,message.serves,message.jitter,message.random_ball_x);
     else if(message.op === 'step') result=simulator.step(message.actions);
     else if(message.op === 'close') {process.stdout.write('{"ok":true}\n');break;}
     else throw Error('Unknown command');

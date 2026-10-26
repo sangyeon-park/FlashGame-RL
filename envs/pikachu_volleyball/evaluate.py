@@ -11,6 +11,9 @@ import torch
 
 @torch.no_grad()
 def evaluate(model, config, *, random_policy=False, seed=10001):
+    # Always audit against pinned original JS/DuckLL, including CUDA-trained policies.
+    if config.backend == 'cuda':
+        config = replace(config,backend='node',duckll_sampling='uniform' if config.duckll_sampling=='cuda_mastery' else config.duckll_sampling)
     if config.eval_opponent == 'builtin':
         return evaluate_builtin(model, config, random_policy=random_policy, seed=seed)
     from games.pikachu_volleyball.fetch import ASSETS, verify_duckll_assets
@@ -25,6 +28,9 @@ def evaluate(model, config, *, random_policy=False, seed=10001):
     # At the default 20 matches: 10 per court, 5 per court/initial-serve cell.
     base_sides = np.arange(count,dtype=np.int64)%2
     base_serves = (np.arange(count,dtype=np.int64)//2)%2
+    if config.eval_learner_side != 'alternate':
+        base_sides.fill(int(config.eval_learner_side=='right'))
+        base_serves = np.arange(count,dtype=np.int64)%2
     seeds = np.random.default_rng(seed).integers(1,2**32,size=count,dtype=np.uint64).tolist()
     rows = []
     started = time.perf_counter()
@@ -68,6 +74,12 @@ def evaluate(model, config, *, random_policy=False, seed=10001):
         finally:
             runtime.close()
 
+    return summarize_duckll_matches(rows,config,suite,manifest,started)
+
+
+def summarize_duckll_matches(rows,config,suite,manifest,started):
+    from games.pikachu_volleyball.fetch import ASSETS
+    suite_path=ASSETS/'duckll_levels.json'
     def summary(selected):
         wins = sum(r['win'] for r in selected)
         losses = sum(r['loss'] for r in selected)
@@ -98,7 +110,10 @@ def evaluate(model, config, *, random_policy=False, seed=10001):
         by_opponent=by_opponent,episodes=rows,suite_id=suite['id'],
         suite_sha256=hashlib.sha256(suite_path.read_bytes()).hexdigest(),
         duckll_commit=manifest['commit'],winning_score=config.eval_winning_score,
-        serve_rule='point winner serves; balanced initial serve and learner court',
+        learner_court_scope=config.eval_learner_side,
+        serve_rule=('point winner serves; balanced initial serve and learner court'
+            if config.eval_learner_side=='alternate' else
+            'point winner serves; balanced initial serve; fixed learner '+config.eval_learner_side),
         levels_swept=sum(v['wins']==v['matches'] for v in by_opponent.values()),
         all_levels_swept=all(v['wins']==v['matches'] for v in by_opponent.values()),
         elapsed_seconds=time.perf_counter()-started,
@@ -112,10 +127,11 @@ def evaluate_builtin(model, config, *, random_policy=False, seed=10001):
     rng = np.random.default_rng(seed)
     rows = []
     # Cover all four side/serve cells; each cell gets eval_episodes rallies.
-    for side in ('left','right'):
+    for side in (('left','right') if config.eval_learner_side=='alternate' else (config.eval_learner_side,)):
         for serve in ('left','right'):
-            fixed = replace(config,opponent='builtin',learner_side=side,serve=serve,
-                            initial_jitter=False)
+            fixed = replace(config,backend='node',opponent='builtin',learner_side=side,serve=serve,
+                            initial_jitter=False,random_ball_x=False,own_court_penalty=0.,
+                            frame_penalty=0.,duckll_sampling='uniform')
             env = make(config.game,config=fixed)
             try:
                 for episode in range(config.eval_episodes):
@@ -135,6 +151,8 @@ def evaluate_builtin(model, config, *, random_policy=False, seed=10001):
             finally:
                 env.close()
     def summary(selected):
+        if not selected:
+            return dict(win_rate=None,timeout_rate=None,external_cap_rate=None,rallies=0)
         return dict(win_rate=float(np.mean([r['win'] for r in selected])),
                     timeout_rate=float(np.mean([r['timeout'] for r in selected])),
                     external_cap_rate=float(np.mean([r['truncated'] for r in selected])),

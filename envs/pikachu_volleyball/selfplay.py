@@ -38,7 +38,9 @@ class PikachuSelfPlayBatch(BatchEnvironment):
         return dict(mode='current_selfplay',physical_worlds=self.num_envs//2,
                     learner_streams=self.num_envs,learners_per_world=2,
                     policy_source='current rollout policy for both players',
-                    iteration=self.iteration,timeout_rewards=[-1.,-1.])
+                    iteration=self.iteration,timeout_rewards=[-1.,-1.],
+                    random_ball_x=self.config.random_ball_x,
+                    ball_start_x_range=[20,432] if self.config.random_ball_x else None)
 
     def _observations(self):
         raw = self.worlds.raw_observations.reshape(self.num_envs,35)

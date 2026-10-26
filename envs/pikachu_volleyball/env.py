@@ -42,7 +42,8 @@ class PikachuBatch(BatchEnvironment):
             self.rallies[i] += 1
         raw = self.runtime.call(op='reset', indices=list(map(int,indices)),
             seeds=self.rng.integers(1,2**32,size=len(indices),dtype=np.uint64).tolist(),
-            serves=list(map(int,serves)), jitter=self.config.initial_jitter)
+            serves=list(map(int,serves)), jitter=self.config.initial_jitter,
+            random_ball_x=self.config.random_ball_x)
         # All rows are initialized at the first reset, and kept alive thereafter.
         self.raw_observations = np.asarray(raw, dtype=np.float32)
         self.ended[indices] = False

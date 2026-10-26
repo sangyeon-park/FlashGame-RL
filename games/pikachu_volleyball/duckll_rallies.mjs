@@ -1,5 +1,6 @@
 // Training rallies use the same pinned engine and bot configuration as evaluation.
 import {MatchBatch} from './duckll_matches.mjs';
+import {randomizeBallStart} from './simulator.mjs';
 import readline from 'node:readline';
 
 console.log=()=>{};
@@ -15,6 +16,7 @@ for await(const line of readline.createInterface({input:process.stdin,crlfDelay:
    for(let j=0;j<m.indices.length;j++) {
     const single=new MatchBatch({...batch.options,profile:m.profiles[j]});
     single.reset([m.seeds[j]],[m.sides[j]],[m.serves[j]]);
+    if(m.random_ball_x)randomizeBallStart(single.rows[0]);
     batch.rows[m.indices[j]]=single.rows[0];
    }
    result=batch.result();
@@ -28,6 +30,7 @@ for await(const line of readline.createInterface({input:process.stdin,crlfDelay:
     const winner=row.winner;
     // MatchBatch owns the active RNG row; select it without advancing physics.
     batch.prepareNextRally(i,winner);
+    if(m.random_ball_x)randomizeBallStart(row);
    }
    result=batch.result();
   } else if(m.op==='step') result=batch.step(m.actions);

@@ -108,6 +108,31 @@ class PikachuIndependentCourtsDefinition(ModelDefinition):
 
 register_model(PikachuIndependentCourtsDefinition())
 
+class PikachuRightCourtDefinition(ModelDefinition):
+    name='pikachu_right_court'
+    supported_algorithms=('ppo',)
+
+    def build(self,config):
+        if config.get('observation_dim')!=36 or config.get('action_dim')!=18:
+            raise ValueError('Right-court Pikachu requires35features+side and18actions')
+        from models.pikachu import PikachuRightCourt
+        return PikachuRightCourt(config['hidden_size'],config.get('layer_norm',False))
+
+
+register_model(PikachuRightCourtDefinition())
+
+class PikachuLeftCourtDefinition(PikachuRightCourtDefinition):
+    name='pikachu_left_court'
+
+    def build(self,config):
+        if config.get('observation_dim')!=36 or config.get('action_dim')!=18:
+            raise ValueError('Left-court Pikachu requires35features+side and18actions')
+        from models.pikachu import PikachuLeftCourt
+        return PikachuLeftCourt(config['hidden_size'],config.get('layer_norm',False))
+
+
+register_model(PikachuLeftCourtDefinition())
+
 def model_definition(name, algorithm):
     if name not in MODELS: raise ValueError(f'Unknown model {name!r}; choose from {tuple(MODELS)}')
     definition = MODELS[name]
