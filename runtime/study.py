@@ -22,6 +22,9 @@ from runtime.git_guard import GitQueryGuard
 
 def pipeline(path):
     manifest=read(path)
+    if manifest.get('pikachu_duckll_mastery'):
+        from experiments.pikachu.mastery import pipeline as mastery_pipeline
+        return mastery_pipeline(manifest)
     if manifest.get('qwop_lyihub_study'):
         from experiments.qwop_lyihub.study import pipeline as lyihub_pipeline
         return lyihub_pipeline(manifest)
