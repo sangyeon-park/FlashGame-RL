@@ -23,6 +23,15 @@ class PikachuGame(GameDefinition):
         return result
 
     def create_batch(self, config, num_envs, device, *, seed=None, autoreset=True):
+        if config.backend == 'cuda':
+            if config.opponent=='duckll13':
+                from envs.pikachu_volleyball.duckll_cuda import CudaMasteryDuckLLBatch
+                from envs.pikachu_volleyball.mastery import VIDEO_ORDER
+                settings=dict(order=list(VIDEO_ORDER),pass_wins=13,pass_streak=2,
+                    current_probability=.75,ball_jitter=12,player_jitter=4)
+                return CudaMasteryDuckLLBatch(config,num_envs,device,seed=seed,settings=settings,autoreset=autoreset)
+            from envs.pikachu_volleyball.cuda import PikachuCudaBatch
+            return PikachuCudaBatch(config,num_envs,device,seed=seed,autoreset=autoreset)
         if config.opponent == 'duckll13':
             from envs.pikachu_volleyball.duckll import DuckLLBatch
             return DuckLLBatch(config,num_envs,device,seed=seed,autoreset=autoreset)
