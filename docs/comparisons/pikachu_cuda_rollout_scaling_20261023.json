@@ -1,0 +1,357 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "total_memory_bytes": 6442123264,
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "torch_threads": 1
+  },
+  "protocol": {
+    "cases": [
+      [
+        4096,
+        32
+      ],
+      [
+        4096,
+        64
+      ],
+      [
+        4096,
+        128
+      ],
+      [
+        8192,
+        32
+      ],
+      [
+        8192,
+        64
+      ],
+      [
+        8192,
+        128
+      ],
+      [
+        16384,
+        32
+      ],
+      [
+        16384,
+        64
+      ],
+      [
+        16384,
+        128
+      ],
+      [
+        4096,
+        256
+      ],
+      [
+        8192,
+        256
+      ],
+      [
+        32768,
+        64
+      ],
+      [
+        65536,
+        32
+      ]
+    ],
+    "warmup_updates": 2,
+    "measured_updates": 3,
+    "repeats": 3,
+    "seeds": [
+      2601,
+      2602,
+      2603
+    ],
+    "num_minibatches": 32,
+    "update_epochs": 2,
+    "hidden_size": 256,
+    "allocator_fraction": 0.5,
+    "mode": "CUDA current_selfplay; two learner streams per world",
+    "scope": "Actual rollout/GAE/optimizer and learner metrics; excludes initialization/evaluation/logging/checkpoint/plasticity. Short benchmark, not policy-quality evidence."
+  },
+  "rows": [
+    {
+      "num_envs": 4096,
+      "num_steps": 32,
+      "batch_size": 131072,
+      "minibatch_size": 4096,
+      "nominal_seconds": 1.28,
+      "ppo_fps": 179698.42328555952,
+      "min_repeat_fps": 177930.28438863606,
+      "max_repeat_fps": 179821.1063195505,
+      "update_seconds": 0.7293998333625495,
+      "phase_seconds": {
+        "rollout_s": 0.11033943336224183,
+        "gae_s": 0.015684599988162518,
+        "optimizer_s": 0.6058132666512392,
+        "total_s": 0.7293998333625495
+      },
+      "peak_allocated_mib": 64.33447265625,
+      "cycles_per_30m": 228,
+      "repeats": 3
+    },
+    {
+      "num_envs": 4096,
+      "num_steps": 64,
+      "batch_size": 262144,
+      "minibatch_size": 8192,
+      "nominal_seconds": 2.56,
+      "ppo_fps": 292086.0419815185,
+      "min_repeat_fps": 292049.4878909696,
+      "max_repeat_fps": 292395.71919629147,
+      "update_seconds": 0.8974889666812184,
+      "phase_seconds": {
+        "rollout_s": 0.21106396667892113,
+        "gae_s": 0.03152950001337255,
+        "optimizer_s": 0.6534473666494401,
+        "total_s": 0.8974889666812184
+      },
+      "peak_allocated_mib": 104.47509765625,
+      "cycles_per_30m": 114,
+      "repeats": 3
+    },
+    {
+      "num_envs": 4096,
+      "num_steps": 128,
+      "batch_size": 524288,
+      "minibatch_size": 16384,
+      "nominal_seconds": 5.12,
+      "ppo_fps": 410468.91137014335,
+      "min_repeat_fps": 408348.2212865012,
+      "max_repeat_fps": 412524.4221520234,
+      "update_seconds": 1.2772904000206229,
+      "phase_seconds": {
+        "rollout_s": 0.4242936333369774,
+        "gae_s": 0.0621223333485735,
+        "optimizer_s": 0.7876545000084055,
+        "total_s": 1.2772904000206229
+      },
+      "peak_allocated_mib": 181.16552734375,
+      "cycles_per_30m": 57,
+      "repeats": 3
+    },
+    {
+      "num_envs": 4096,
+      "num_steps": 256,
+      "batch_size": 1048576,
+      "minibatch_size": 32768,
+      "nominal_seconds": 10.24,
+      "ppo_fps": 511773.0756158375,
+      "min_repeat_fps": 508659.70194053,
+      "max_repeat_fps": 514430.08769047784,
+      "update_seconds": 2.0489081000171914,
+      "phase_seconds": {
+        "rollout_s": 0.8470526333355034,
+        "gae_s": 0.12457646666249882,
+        "optimizer_s": 1.0701500999857672,
+        "total_s": 2.0489081000171914
+      },
+      "peak_allocated_mib": 342.2412109375,
+      "cycles_per_30m": 28,
+      "repeats": 3
+    },
+    {
+      "num_envs": 8192,
+      "num_steps": 32,
+      "batch_size": 262144,
+      "minibatch_size": 8192,
+      "nominal_seconds": 1.28,
+      "ppo_fps": 330770.38773188373,
+      "min_repeat_fps": 329796.44118145964,
+      "max_repeat_fps": 333118.7323717428,
+      "update_seconds": 0.7925256000016816,
+      "phase_seconds": {
+        "rollout_s": 0.1269918999945124,
+        "gae_s": 0.016108066658489406,
+        "optimizer_s": 0.6506287999994432,
+        "total_s": 0.7925256000016816
+      },
+      "peak_allocated_mib": 109.06884765625,
+      "cycles_per_30m": 114,
+      "repeats": 3
+    },
+    {
+      "num_envs": 8192,
+      "num_steps": 64,
+      "batch_size": 524288,
+      "minibatch_size": 16384,
+      "nominal_seconds": 2.56,
+      "ppo_fps": 488686.5647605292,
+      "min_repeat_fps": 482712.1771795849,
+      "max_repeat_fps": 488704.9981275247,
+      "update_seconds": 1.0728512666537426,
+      "phase_seconds": {
+        "rollout_s": 0.255032199958805,
+        "gae_s": 0.031064100000852097,
+        "optimizer_s": 0.7922203666336524,
+        "total_s": 1.0728512666537426
+      },
+      "peak_allocated_mib": 186.25927734375,
+      "cycles_per_30m": 57,
+      "repeats": 3
+    },
+    {
+      "num_envs": 8192,
+      "num_steps": 128,
+      "batch_size": 1048576,
+      "minibatch_size": 32768,
+      "nominal_seconds": 5.12,
+      "ppo_fps": 637701.4102529834,
+      "min_repeat_fps": 629090.4036124619,
+      "max_repeat_fps": 641084.9742452223,
+      "update_seconds": 1.6443055999892142,
+      "phase_seconds": {
+        "rollout_s": 0.5042679666657932,
+        "gae_s": 0.06206726665065313,
+        "optimizer_s": 1.077970366672768,
+        "total_s": 1.6443055999892142
+      },
+      "peak_allocated_mib": 345.3349609375,
+      "cycles_per_30m": 28,
+      "repeats": 3
+    },
+    {
+      "num_envs": 8192,
+      "num_steps": 256,
+      "batch_size": 2097152,
+      "minibatch_size": 65536,
+      "nominal_seconds": 10.24,
+      "ppo_fps": 763275.9535558312,
+      "min_repeat_fps": 728059.3922868964,
+      "max_repeat_fps": 778028.0425689615,
+      "update_seconds": 2.747567233357889,
+      "phase_seconds": {
+        "rollout_s": 1.0152537333390985,
+        "gae_s": 0.1292890000040643,
+        "optimizer_s": 1.5659096333159443,
+        "total_s": 2.747567233357889
+      },
+      "peak_allocated_mib": 667.6787109375,
+      "cycles_per_30m": 14,
+      "repeats": 3
+    },
+    {
+      "num_envs": 16384,
+      "num_steps": 32,
+      "batch_size": 524288,
+      "minibatch_size": 16384,
+      "nominal_seconds": 1.28,
+      "ppo_fps": 510934.2729361497,
+      "min_repeat_fps": 505221.9508574165,
+      "max_repeat_fps": 515922.3703519247,
+      "update_seconds": 1.0261358999996446,
+      "phase_seconds": {
+        "rollout_s": 0.22429726666693264,
+        "gae_s": 0.01702543334492172,
+        "optimizer_s": 0.7866032333307279,
+        "total_s": 1.0261358999996446
+      },
+      "peak_allocated_mib": 191.47802734375,
+      "cycles_per_30m": 57,
+      "repeats": 3
+    },
+    {
+      "num_envs": 16384,
+      "num_steps": 64,
+      "batch_size": 1048576,
+      "minibatch_size": 32768,
+      "nominal_seconds": 2.56,
+      "ppo_fps": 659924.533016491,
+      "min_repeat_fps": 649633.9101674607,
+      "max_repeat_fps": 672545.6428760204,
+      "update_seconds": 1.5889331999933347,
+      "phase_seconds": {
+        "rollout_s": 0.45551590000589687,
+        "gae_s": 0.032741733302827924,
+        "optimizer_s": 1.0998803333107692,
+        "total_s": 1.5889331999933347
+      },
+      "peak_allocated_mib": 350.9287109375,
+      "cycles_per_30m": 28,
+      "repeats": 3
+    },
+    {
+      "num_envs": 16384,
+      "num_steps": 128,
+      "batch_size": 2097152,
+      "minibatch_size": 65536,
+      "nominal_seconds": 5.12,
+      "ppo_fps": 821186.5229050071,
+      "min_repeat_fps": 811561.5153877309,
+      "max_repeat_fps": 830289.9493353119,
+      "update_seconds": 2.5538071333430707,
+      "phase_seconds": {
+        "rollout_s": 0.9041526999984247,
+        "gae_s": 0.06318556666762258,
+        "optimizer_s": 1.5864688666770235,
+        "total_s": 2.5538071333430707
+      },
+      "peak_allocated_mib": 673.4287109375,
+      "cycles_per_30m": 14,
+      "repeats": 3
+    },
+    {
+      "num_envs": 32768,
+      "num_steps": 64,
+      "batch_size": 2097152,
+      "minibatch_size": 65536,
+      "nominal_seconds": 2.56,
+      "ppo_fps": 805538.3114808786,
+      "min_repeat_fps": 792835.0748099763,
+      "max_repeat_fps": 806294.0562933009,
+      "update_seconds": 2.603416833328083,
+      "phase_seconds": {
+        "rollout_s": 0.9925194999862773,
+        "gae_s": 0.03565193334361538,
+        "optimizer_s": 1.5765013333487634,
+        "total_s": 2.603416833328083
+      },
+      "peak_allocated_mib": 685.4287109375,
+      "cycles_per_30m": 14,
+      "repeats": 3
+    },
+    {
+      "num_envs": 65536,
+      "num_steps": 32,
+      "batch_size": 2097152,
+      "minibatch_size": 65536,
+      "nominal_seconds": 1.28,
+      "ppo_fps": 846229.2680048286,
+      "min_repeat_fps": 796487.7373356536,
+      "max_repeat_fps": 846492.4144408626,
+      "update_seconds": 2.4782314666857324,
+      "phase_seconds": {
+        "rollout_s": 0.8975622333430996,
+        "gae_s": 0.020684166675588738,
+        "optimizer_s": 1.5612852666721058,
+        "total_s": 2.4782314666857324
+      },
+      "peak_allocated_mib": 707.9287109375,
+      "cycles_per_30m": 14,
+      "repeats": 3
+    }
+  ],
+  "raw_results": "measurements\\pikachu_cuda_rollout_scaling_20261023\\results.json",
+  "all_initial_weights_match_by_seed": true,
+  "all_buffers_on_cuda": true,
+  "gae": {
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "coefficient": 0.9405,
+    "e_folding_steps": 16.30161104046931,
+    "residual_coefficients": {
+      "32": 0.14043701708161874,
+      "64": 0.01972255576678287,
+      "128": 0.0003889792059738602,
+      "256": 1.5130482268005478e-07
+    }
+  },
+  "scope": "Throughput and memory; no policy-quality optimum established"
+}

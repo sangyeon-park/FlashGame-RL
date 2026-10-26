@@ -1,0 +1,184 @@
+{
+  "hardware": {
+    "cpu": "Intel64 Family 6 Model 165 Stepping 5, GenuineIntel",
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "threads": 1
+  },
+  "stork": [
+    {
+      "num_envs": 128,
+      "device": "cpu",
+      "backend": "default",
+      "repeats": 3,
+      "environment_fps": 245065.4844636393,
+      "ppo_fps": 11491.23617893173,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.0504184500023257,
+        "gae_s": 0.004244149997248314,
+        "optimizer_s": 0.30177045000891667,
+        "total_s": 0.35644555000180844
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 128,
+      "device": "cuda",
+      "backend": "default",
+      "repeats": 3,
+      "environment_fps": 57257.20380873247,
+      "ppo_fps": 5176.433968370409,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.15622667501156684,
+        "gae_s": 0.016693125013262033,
+        "optimizer_s": 0.6169745749939466,
+        "total_s": 0.791278325006715
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 1024,
+      "device": "cpu",
+      "backend": "default",
+      "repeats": 3,
+      "environment_fps": 1650263.3304595444,
+      "ppo_fps": 40460.905874580414,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.12099822500022128,
+        "gae_s": 0.006890199991175905,
+        "optimizer_s": 0.6785701000044355,
+        "total_s": 0.8098681750125252
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 1024,
+      "device": "cuda",
+      "backend": "default",
+      "repeats": 3,
+      "environment_fps": 416873.2660547024,
+      "ppo_fps": 41979.261722591385,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.14897242501319852,
+        "gae_s": 0.015865850014961325,
+        "optimizer_s": 0.6095324249909027,
+        "total_s": 0.7805758999893442
+      },
+      "all_buffers_on_device": true
+    }
+  ],
+  "pikachu": [
+    {
+      "num_envs": 128,
+      "device": "cpu",
+      "backend": "node",
+      "repeats": 3,
+      "environment_fps": 64940.95898613949,
+      "ppo_fps": 8650.7675024062,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.1589638499863213,
+        "gae_s": 0.0045582500169985,
+        "optimizer_s": 0.3096480249951128,
+        "total_s": 0.4734839999873657
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 128,
+      "device": "cuda",
+      "backend": "cuda",
+      "repeats": 3,
+      "environment_fps": 193933.19569833364,
+      "ppo_fps": 5217.998911499402,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.11561110000184271,
+        "gae_s": 0.01657089999935124,
+        "optimizer_s": 0.6525873749924358,
+        "total_s": 0.7849752499896567
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 128,
+      "device": "cuda",
+      "backend": "node",
+      "repeats": 3,
+      "environment_fps": 33842.87684449972,
+      "ppo_fps": 4720.720433076168,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.23796542501077056,
+        "gae_s": 0.016308374993968755,
+        "optimizer_s": 0.6142248750111321,
+        "total_s": 0.8676641750062117
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 1024,
+      "device": "cpu",
+      "backend": "node",
+      "repeats": 3,
+      "environment_fps": 100791.11396749572,
+      "ppo_fps": 20666.81118118296,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.8409021249972284,
+        "gae_s": 0.0072231750091305,
+        "optimizer_s": 0.7377926500194008,
+        "total_s": 1.585537300008582
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 1024,
+      "device": "cuda",
+      "backend": "cuda",
+      "repeats": 3,
+      "environment_fps": 1694489.7282833634,
+      "ppo_fps": 42887.53187133515,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.1150117500073975,
+        "gae_s": 0.017353700008243322,
+        "optimizer_s": 0.6317733500036411,
+        "total_s": 0.7640449000027729
+      },
+      "all_buffers_on_device": true
+    },
+    {
+      "num_envs": 1024,
+      "device": "cuda",
+      "backend": "node",
+      "repeats": 3,
+      "environment_fps": 87901.87652591175,
+      "ppo_fps": 22505.899488099723,
+      "median_repeat_mean_seconds": {
+        "rollout_s": 0.7956608749809675,
+        "gae_s": 0.017020425002556294,
+        "optimizer_s": 0.6413449000101537,
+        "total_s": 1.455973799995263
+      },
+      "all_buffers_on_device": true
+    }
+  ],
+  "stork_cpu_cuda_parity": {
+    "transitions": 32768,
+    "termination_reward_frames_exact": true,
+    "max_state_abs_error": 2.7000623958883807e-13,
+    "max_obs_abs_error": 0.0,
+    "physics_dtype": "torch.float64",
+    "state_rtol": 1e-10,
+    "state_atol": 1e-10
+  },
+  "raw_measurements": {
+    "stork": "measurements\\gpu_simulation_stork_final_v2_20261023\\results.json",
+    "pikachu": "measurements\\gpu_simulation_pikachu_final_v2_20261023\\results.json"
+  },
+  "validation": {
+    "regression_tests": 69,
+    "regression_failures": 0,
+    "final_cuda_tests": 8,
+    "final_cuda_failures": 0,
+    "exact_js_transitions": 6043
+  },
+  "scope": "Disposable performance benchmark; not a policy quality/convergence comparison"
+}

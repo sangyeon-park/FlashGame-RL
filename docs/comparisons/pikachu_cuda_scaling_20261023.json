@@ -1,0 +1,229 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "total_memory_bytes": 6442123264,
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6"
+  },
+  "protocol": {
+    "num_steps": 32,
+    "hidden_size": 256,
+    "num_minibatches": 32,
+    "update_epochs": 2,
+    "warmup_updates": 2,
+    "measured_updates": 3,
+    "repeats": 3,
+    "memory_fraction": 0.5,
+    "allocator_budget_bytes": 3221061632,
+    "capacity_scope": "One measured plus two warmup PPO updates per capacity; allocator-budget limit, not hardware hard maximum",
+    "frame_count": "learner streams; two per physical world",
+    "scope": "excludes evaluation/logging/checkpoint/setup; no preserved experiment modified"
+  },
+  "scaling": [
+    {
+      "num_envs": 512,
+      "batch": 16384,
+      "minibatch": 512,
+      "repeats": 3,
+      "environment_fps": 891210.959776107,
+      "ppo_fps": 21419.044839258066,
+      "update_seconds": 0.7649267333326861,
+      "peak_allocated_mib": 22.93408203125,
+      "cycles_per_30m": 1831,
+      "phase_seconds": {
+        "rollout_s": 0.11519113332421209,
+        "gae_s": 0.01589439999467383,
+        "optimizer_s": 0.6301017999649048,
+        "total_s": 0.7649267333326861
+      }
+    },
+    {
+      "num_envs": 1024,
+      "batch": 32768,
+      "minibatch": 1024,
+      "repeats": 3,
+      "environment_fps": 1687723.7253424085,
+      "ppo_fps": 44202.50614892078,
+      "update_seconds": 0.7413154333286608,
+      "peak_allocated_mib": 29.46337890625,
+      "cycles_per_30m": 915,
+      "phase_seconds": {
+        "rollout_s": 0.10834199999226257,
+        "gae_s": 0.016166599991265684,
+        "optimizer_s": 0.6206968333184099,
+        "total_s": 0.7413154333286608
+      }
+    },
+    {
+      "num_envs": 2048,
+      "batch": 65536,
+      "minibatch": 2048,
+      "repeats": 3,
+      "environment_fps": 3258313.1442393926,
+      "ppo_fps": 87179.74663517986,
+      "update_seconds": 0.7517342333449051,
+      "peak_allocated_mib": 41.92041015625,
+      "cycles_per_30m": 457,
+      "phase_seconds": {
+        "rollout_s": 0.10958433333629121,
+        "gae_s": 0.01601870000983278,
+        "optimizer_s": 0.6269792666619954,
+        "total_s": 0.7517342333449051
+      }
+    },
+    {
+      "num_envs": 4096,
+      "batch": 131072,
+      "minibatch": 4096,
+      "repeats": 3,
+      "environment_fps": 7315877.898423932,
+      "ppo_fps": 178557.23811718659,
+      "update_seconds": 0.7340615333329575,
+      "peak_allocated_mib": 64.33447265625,
+      "cycles_per_30m": 228,
+      "phase_seconds": {
+        "rollout_s": 0.10844600002747029,
+        "gae_s": 0.016423966657991212,
+        "optimizer_s": 0.6109926666637572,
+        "total_s": 0.7340615333329575
+      }
+    },
+    {
+      "num_envs": 8192,
+      "batch": 262144,
+      "minibatch": 8192,
+      "repeats": 3,
+      "environment_fps": 14533298.032212699,
+      "ppo_fps": 335572.28256339754,
+      "update_seconds": 0.7811849000087628,
+      "peak_allocated_mib": 107.16259765625,
+      "cycles_per_30m": 114,
+      "phase_seconds": {
+        "rollout_s": 0.1252542000147514,
+        "gae_s": 0.017854000014873844,
+        "optimizer_s": 0.6377749999907488,
+        "total_s": 0.7811849000087628
+      }
+    },
+    {
+      "num_envs": 16384,
+      "batch": 524288,
+      "minibatch": 16384,
+      "repeats": 3,
+      "environment_fps": 7762261.782214511,
+      "ppo_fps": 505596.24176091695,
+      "update_seconds": 1.0369697333468746,
+      "peak_allocated_mib": 191.35302734375,
+      "cycles_per_30m": 57,
+      "phase_seconds": {
+        "rollout_s": 0.22249246666130298,
+        "gae_s": 0.01770129999689137,
+        "optimizer_s": 0.7960861666748921,
+        "total_s": 1.0369697333468746
+      }
+    },
+    {
+      "num_envs": 32768,
+      "batch": 1048576,
+      "minibatch": 32768,
+      "repeats": 3,
+      "environment_fps": 4355060.610482832,
+      "ppo_fps": 673259.0548451896,
+      "update_seconds": 1.5574628999844815,
+      "peak_allocated_mib": 365.5537109375,
+      "cycles_per_30m": 28,
+      "phase_seconds": {
+        "rollout_s": 0.48479443332568434,
+        "gae_s": 0.020289699993251514,
+        "optimizer_s": 1.0523787666655455,
+        "total_s": 1.5574628999844815
+      }
+    },
+    {
+      "num_envs": 65536,
+      "batch": 2097152,
+      "minibatch": 65536,
+      "repeats": 3,
+      "environment_fps": 3863958.5357490713,
+      "ppo_fps": 867238.7362445948,
+      "update_seconds": 2.4181945666787215,
+      "peak_allocated_mib": 710.9287109375,
+      "cycles_per_30m": 14,
+      "phase_seconds": {
+        "rollout_s": 0.8781712333244892,
+        "gae_s": 0.02178506663767621,
+        "optimizer_s": 1.5253489000218299,
+        "total_s": 2.4181945666787215
+      }
+    }
+  ],
+  "capacity": [
+    {
+      "num_envs": 32768,
+      "status": "passed",
+      "ppo_fps": 674349.8606763284,
+      "peak_allocated_mib": 364.4287109375,
+      "batch": 1048576,
+      "error": null
+    },
+    {
+      "num_envs": 65536,
+      "status": "passed",
+      "ppo_fps": 836689.5571184119,
+      "peak_allocated_mib": 709.3037109375,
+      "batch": 2097152,
+      "error": null
+    },
+    {
+      "num_envs": 131072,
+      "status": "passed",
+      "ppo_fps": 836525.4051040764,
+      "peak_allocated_mib": 1397.3037109375,
+      "batch": 4194304,
+      "error": null
+    },
+    {
+      "num_envs": 262144,
+      "status": "passed",
+      "ppo_fps": 943211.4203189582,
+      "peak_allocated_mib": 2777.5537109375,
+      "batch": 8388608,
+      "error": null
+    },
+    {
+      "num_envs": 524288,
+      "status": "allocator_budget_exceeded",
+      "ppo_fps": null,
+      "peak_allocated_mib": 0.0,
+      "batch": 16777216,
+      "error": "CUDA out of memory. Tried to allocate 64.00 MiB. GPU 0 has a total capacity of 6.00 GiB of which 2.05 GiB is free. 3.00 GiB allowed; Of the allocated memory 2.88 GiB is allocated by PyTorch, and 56.69 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)"
+    }
+  ],
+  "simulator_only": {
+    "num_envs": 1048576,
+    "physical_worlds": 524288,
+    "steps": 32,
+    "environment_fps": 3532376.773454704,
+    "seconds": 9.499108999967575,
+    "peak_allocated_bytes": 1339031552,
+    "peak_reserved_bytes": 1447034880,
+    "source_sha256": {
+      "D:\\RL-walk-the-stork\\tools\\benchmark\\pikachu_cuda_simulator_capacity.py": "9f3b5eb4ad4d61b7dc1047ca99c89c08fe93af155dd85a0e126407b7e21291cb",
+      "envs\\pikachu_volleyball\\cuda.py": "b8ffdc03864184875ab15513d74be976db52070bfaaab510a709358f7c29e451",
+      "games\\pikachu_volleyball\\physics.cu": "a8c0dc7626f56280761503f579e90a461f93d71ceb24d870f1f166a9d7c91e78"
+    },
+    "scope": "Single simulator-only capacity probe; fixed action 0, observation/reward/autoreset included; no PPO buffer/model/learner",
+    "allocator_budget_fraction": 0.5
+  },
+  "recommended_learning_start": [
+    8192,
+    16384
+  ],
+  "recommended_throughput_count": 65536,
+  "recommendation_scope": "Engineering starting points, not demonstrated policy-quality optima",
+  "raw_results": [
+    "measurements\\pikachu_cuda_scaling_20261023\\results.json",
+    "measurements\\pikachu_cuda_scaling_large_20261023\\results.json",
+    "measurements\\pikachu_cuda_simulator_capacity_20261023\\results.json"
+  ]
+}
