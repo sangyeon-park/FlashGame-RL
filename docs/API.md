@@ -19,8 +19,9 @@
 | qwop | 253 | Discrete(16): Q/W/O/P의 4-bit mask | run |
 | pikachu-volleyball | 36 | Discrete(18): 자기 코트가 왼쪽인 방향 × 강타 | 랠리 득점 +1 / 실점·시간초과 -1 |
 
-피카츄배구는 별도 `PikachuConfig`/dict/JSON 경로를 받으며 Node.js에서 고정 원본
-JavaScript를 실행한다. 오른쪽 관측과 정책 행동만 좌우 반전하고 실제 side를 유지한다.
+피카츄배구는 별도 `PikachuConfig`/dict/JSON 경로를 받으며 기본 `backend="node"`는 Node.js에서 고정 원본
+JavaScript를 실행한다. 선택형 `backend="cuda"`는 tensor/vector API의 CUDA device에서 물리와 reset을
+계산한다. 지원 상대·RNG 차이는 [GPU 문서](GPU_SIMULATION.md)에 있다. 오른쪽 관측과 정책 행동만 좌우 반전하고 실제 side를 유지한다.
 기본 reset은 위치 변동 없이 원작 시작 상태를 사용한다. 관측 정규화와 좌우 구분, self-play, 평가 범위는
 [피카츄배구 문서](mdp/pikachu_volleyball.md)를 참조한다. Gymnasium ID는
 `FlashGameRL/PikachuVolleyball-v0`이고 PPO 학습을 지원한다.

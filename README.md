@@ -108,6 +108,16 @@ setting (260 total). Best models are selected by the mean of the 13 match win ra
 DuckLL is not added to the training opponent pool. Live website comparison
 still requires a separate inference bridge.
 
+Pikachu also has an optional CUDA simulation backend for current self-play,
+random/builtin opponents and frozen-policy leagues. Physics, autoreset and rollout
+data stay on GPU. The default evaluation API audits against original JS/DuckLL;
+the specialized mastery and dual-court pipelines use the separately validated CUDA
+DuckLL evaluator. Select the CUDA environment
+preset explicitly; see [GPU setup, limits and measured performance](docs/GPU_SIMULATION.md).
+
+Recorded [court-separated policy comparisons](docs/comparisons/pikachu_threeway_courts_20261026.md)
+distinguish self-play, DuckLL-trained checkpoints and the website's left v5/right v6.
+
 PQN retains LayerNorm by default. PPO enables it only with `--layer-norm`. Existing rollout defaults, optimizer learning rates, initialization and legacy reward presets are preserved. Kron never silently changes the selected learning rate. QWOP's current default task is `run` (HumanoidBench-style height × upright × control × forward speed, H=1.3m and V=100/45.530m/s); alternative task presets include `completion_distance`, `completion_time`, `bounded_progress`, `completion_priority`, `landing_dense` and `progress`, subject to their existing valid combinations. Completion-time potential shaping requires gamma=1.
 
 Models and resolved settings are printed before learning. TensorBoard records training/evaluation metrics and on-policy weight norm, effective rank, dormant neurons and activation entropy. Plasticity samples up to 256 observations from the latest rollout, using independent RNG and restoring hooks/modes.

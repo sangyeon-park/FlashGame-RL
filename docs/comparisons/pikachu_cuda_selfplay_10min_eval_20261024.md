@@ -1,0 +1,9 @@
+# Self-play: ten game minute evaluation rally limit
+
+User explicitly authorized resuming the stopped run with an evaluation timeout after ten game minutes without a point. Pikachu nominal game rate is25FPS (see existing opponent mechanics comparison); therefore600seconds=15000physical frames per rally. Evaluation `eval_max_steps=15000` applies to screening26 and conditional final260. Existing exact recurrence detection is retained. Timeout preserves score, is recorded separately from wins/losses and cannot pass either all-win gate. This is a rally limit, not a whole-match or wall-clock limit.
+
+Only evaluation configurations changed. Both PPO dictionaries and training1800frame timeout/-1both remain unchanged. Frozen predecessor artifacts remain intact. New group `measurements/pikachu_cuda_selfplay_10min_20261024_152653` restores paired predecessor `pre_eval_left.pt`/`pre_eval_right.pt` atiteration570, global total2390753280, permodel1195376640. Model, optimizer, physical state, environment generator and policy RNG restore; pending570 evaluation runs before any further update. Initial provenance remains fresh independent leftseed11/rightseed10. No DuckLL policy is used for training.
+
+Manifest pins checkpoint file hashes and source manifest pins frozen source hashes. Output resume_audit.json records restored model hashes. Authoritative pointer remains measurements/pikachu_cuda_selfplay_run.json. Preflight updates are discarded. The self-play heartbeat was recreated at10-minute cadence for this continuation.
+
+Validation: eight tests passed for recurrence/score preservation,15000frame boundary,no timeout win certification,screening/final coverage and exact-state continuation. The strengthened continuation test also checks that pending evaluation sees the saved model hashes before any PPO update (four focused tests passed after that addition).

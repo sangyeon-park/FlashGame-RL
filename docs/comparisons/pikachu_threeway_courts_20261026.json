@@ -1,0 +1,1184 @@
+{
+  "date": "2026-10-26",
+  "scope": "Local original-HTML evaluation, no training updates or public submissions",
+  "matches": 60,
+  "new_matches": 30,
+  "reused_matches": 30,
+  "comparison": [
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "matches": 10,
+      "left_wins": 3,
+      "right_wins": 7,
+      "timeouts": 0,
+      "left_points": 69,
+      "right_points": 129,
+      "reused": 10
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "matches": 10,
+      "left_wins": 0,
+      "right_wins": 0,
+      "timeouts": 10,
+      "left_points": 0,
+      "right_points": 6,
+      "reused": 10
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "matches": 10,
+      "left_wins": 10,
+      "right_wins": 0,
+      "timeouts": 0,
+      "left_points": 150,
+      "right_points": 37,
+      "reused": 0
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "matches": 10,
+      "left_wins": 0,
+      "right_wins": 10,
+      "timeouts": 0,
+      "left_points": 51,
+      "right_points": 150,
+      "reused": 0
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "matches": 10,
+      "left_wins": 0,
+      "right_wins": 10,
+      "timeouts": 0,
+      "left_points": 68,
+      "right_points": 150,
+      "reused": 10
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "matches": 10,
+      "left_wins": 10,
+      "right_wins": 0,
+      "timeouts": 0,
+      "left_points": 150,
+      "right_points": 39,
+      "reused": 0
+    }
+  ],
+  "conditions": {
+    "our_modes": "greedy",
+    "site_modes": "original sample unchanged",
+    "site_left_version": "v5",
+    "site_right_version": "v6",
+    "seeds": [
+      2026102601,
+      2026102610
+    ],
+    "balanced_first_serves": "5 left and5 right per scenario; point winner serves thereafter",
+    "winning_score": 15,
+    "per_rally_timeout_frames": 15000,
+    "game_fps": 25,
+    "timeout_treatment": "neither side wins; score preserved; match stopped",
+    "public_submission": false,
+    "additional_training": false,
+    "core_engine": "same pinned original HTML game bundle main.e8447e56.js",
+    "evaluation_execution": "sequential engine frames with display waits removed",
+    "loading_failure": "One new browser page failed to initialize before trial3 of scenario5; no match result counted. Remaining8 evaluated serially; completed records preserved."
+  },
+  "models": {
+    "self_left": {
+      "checkpoint": "runs\\pikachu-volleyball\\ppo_cuda_selfplay_10min_continue_20261024_152653\\best_left.pt",
+      "iteration": 1280,
+      "model_sha256": "22ec5f196cfbd53aeeb8480079d65b0afabbce91c784c0f42e359c9a81823283",
+      "recorded_eval": {
+        "wins": 5,
+        "losses": 8,
+        "timeouts": 0,
+        "matches": 13
+      }
+    },
+    "self_right": {
+      "checkpoint": "runs\\pikachu-volleyball\\ppo_cuda_selfplay_10min_continue_20261024_152653\\best_right.pt",
+      "iteration": 1280,
+      "model_sha256": "f1d66b62bc08c8e013b7e3add72024658951e871fefac33a83596e5005b8e728",
+      "recorded_eval": {
+        "wins": 9,
+        "losses": 4,
+        "timeouts": 0,
+        "matches": 13
+      }
+    },
+    "duck_left": {
+      "checkpoint": "runs\\pikachu-volleyball\\ppo_cuda_left_duckll_pairs_16384x128_seed11_20261024_024126\\best.pt",
+      "iteration": 830,
+      "model_sha256": "484f1377ebf55ae08dc82485d8932ac0a2ebee35174551fac0d753c59ce08a5f",
+      "recorded_eval": {
+        "wins": 260,
+        "losses": 0,
+        "timeouts": 0,
+        "matches": 260
+      }
+    },
+    "duck_right": {
+      "checkpoint": "runs\\pikachu-volleyball\\ppo_cuda_right_duckll_unlimited_eval_seed10_20261024_010742\\best.pt",
+      "iteration": 3020,
+      "model_sha256": "c9cf7ff0f2273b5a572bbcd933d53daa2cbdacb2ed7bb81733ac81cde1fdab8e",
+      "recorded_eval": {
+        "wins": 259,
+        "losses": 1,
+        "timeouts": 0,
+        "matches": 260
+      }
+    }
+  },
+  "site_snapshot": {
+    "source_url": "https://seungsu.com/pikachu/main.e8447e56.js",
+    "bundle_sha256": "bfc51853b77aaa16fec389270593751fb1b8a0a5d16f6cd00a0fab850289b623",
+    "policy_sha256": "12e08263bcc78169528bd63024f3f7ecb7645a81e9e589bcb3d754aa1ff1c37d",
+    "key": "ai",
+    "version": "v6",
+    "parameter_count": 23442,
+    "dimensions": [
+      35,
+      128,
+      128,
+      18
+    ],
+    "activation": "tanh"
+  },
+  "results": [
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 1,
+      "seed": 2026102601,
+      "initialServe": "left",
+      "scores": [
+        2,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 489,
+      "physicsFrames": 11730,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 2,
+      "seed": 2026102602,
+      "initialServe": "right",
+      "scores": [
+        5,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 489,
+      "physicsFrames": 12393,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 3,
+      "seed": 2026102603,
+      "initialServe": "left",
+      "scores": [
+        15,
+        2
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 2931,
+      "physicsFrames": 15360,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 4,
+      "seed": 2026102604,
+      "initialServe": "right",
+      "scores": [
+        15,
+        10
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 413,
+      "physicsFrames": 24760,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 5,
+      "seed": 2026102605,
+      "initialServe": "left",
+      "scores": [
+        15,
+        12
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1814,
+      "physicsFrames": 22468,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 6,
+      "seed": 2026102606,
+      "initialServe": "right",
+      "scores": [
+        0,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 489,
+      "physicsFrames": 8087,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 7,
+      "seed": 2026102607,
+      "initialServe": "left",
+      "scores": [
+        2,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 489,
+      "physicsFrames": 12254,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 8,
+      "seed": 2026102608,
+      "initialServe": "right",
+      "scores": [
+        0,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 489,
+      "physicsFrames": 9299,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 9,
+      "seed": 2026102609,
+      "initialServe": "left",
+      "scores": [
+        9,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 489,
+      "physicsFrames": 20606,
+      "reused": true
+    },
+    {
+      "scenario": 0,
+      "left": "self_left",
+      "right": "duck_right",
+      "trial": 10,
+      "seed": 2026102610,
+      "initialServe": "right",
+      "scores": [
+        6,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 489,
+      "physicsFrames": 20710,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 1,
+      "seed": 2026102601,
+      "initialServe": "left",
+      "scores": [
+        0,
+        0
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 15000,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 2,
+      "seed": 2026102602,
+      "initialServe": "right",
+      "scores": [
+        0,
+        1
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 18398,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 3,
+      "seed": 2026102603,
+      "initialServe": "left",
+      "scores": [
+        0,
+        0
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 15000,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 4,
+      "seed": 2026102604,
+      "initialServe": "right",
+      "scores": [
+        0,
+        1
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 18494,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 5,
+      "seed": 2026102605,
+      "initialServe": "left",
+      "scores": [
+        0,
+        0
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 15000,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 6,
+      "seed": 2026102606,
+      "initialServe": "right",
+      "scores": [
+        0,
+        2
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 21892,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 7,
+      "seed": 2026102607,
+      "initialServe": "left",
+      "scores": [
+        0,
+        0
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 15000,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 8,
+      "seed": 2026102608,
+      "initialServe": "right",
+      "scores": [
+        0,
+        0
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 15000,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 9,
+      "seed": 2026102609,
+      "initialServe": "left",
+      "scores": [
+        0,
+        0
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 15000,
+      "reused": true
+    },
+    {
+      "scenario": 1,
+      "left": "duck_left",
+      "right": "self_right",
+      "trial": 10,
+      "seed": 2026102610,
+      "initialServe": "right",
+      "scores": [
+        0,
+        2
+      ],
+      "completed": false,
+      "timeout": true,
+      "rallyFrames": 15000,
+      "physicsFrames": 25838,
+      "reused": true
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 1,
+      "seed": 2026102601,
+      "initialServe": "left",
+      "scores": [
+        15,
+        8
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1582,
+      "physicsFrames": 14884,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 2,
+      "seed": 2026102602,
+      "initialServe": "right",
+      "scores": [
+        15,
+        3
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 239,
+      "physicsFrames": 21845,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 3,
+      "seed": 2026102603,
+      "initialServe": "left",
+      "scores": [
+        15,
+        2
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 851,
+      "physicsFrames": 20020,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 4,
+      "seed": 2026102604,
+      "initialServe": "right",
+      "scores": [
+        15,
+        5
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 240,
+      "physicsFrames": 21299,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 5,
+      "seed": 2026102605,
+      "initialServe": "left",
+      "scores": [
+        15,
+        3
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 507,
+      "physicsFrames": 22154,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 6,
+      "seed": 2026102606,
+      "initialServe": "right",
+      "scores": [
+        15,
+        4
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 2914,
+      "physicsFrames": 10681,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 7,
+      "seed": 2026102607,
+      "initialServe": "left",
+      "scores": [
+        15,
+        2
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 345,
+      "physicsFrames": 12497,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 8,
+      "seed": 2026102608,
+      "initialServe": "right",
+      "scores": [
+        15,
+        1
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1057,
+      "physicsFrames": 14952,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 9,
+      "seed": 2026102609,
+      "initialServe": "left",
+      "scores": [
+        15,
+        4
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 127,
+      "physicsFrames": 17652,
+      "reused": false
+    },
+    {
+      "scenario": 2,
+      "left": "self_left",
+      "right": "site_right_v6",
+      "trial": 10,
+      "seed": 2026102610,
+      "initialServe": "right",
+      "scores": [
+        15,
+        5
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1633,
+      "physicsFrames": 18527,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 1,
+      "seed": 2026102601,
+      "initialServe": "left",
+      "scores": [
+        4,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1567,
+      "physicsFrames": 12059,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 2,
+      "seed": 2026102602,
+      "initialServe": "right",
+      "scores": [
+        5,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 879,
+      "physicsFrames": 11713,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 3,
+      "seed": 2026102603,
+      "initialServe": "left",
+      "scores": [
+        4,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1432,
+      "physicsFrames": 12340,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 4,
+      "seed": 2026102604,
+      "initialServe": "right",
+      "scores": [
+        9,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1101,
+      "physicsFrames": 13251,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 5,
+      "seed": 2026102605,
+      "initialServe": "left",
+      "scores": [
+        7,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 959,
+      "physicsFrames": 13120,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 6,
+      "seed": 2026102606,
+      "initialServe": "right",
+      "scores": [
+        4,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 339,
+      "physicsFrames": 8870,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 7,
+      "seed": 2026102607,
+      "initialServe": "left",
+      "scores": [
+        8,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 760,
+      "physicsFrames": 12616,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 8,
+      "seed": 2026102608,
+      "initialServe": "right",
+      "scores": [
+        2,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 160,
+      "physicsFrames": 8878,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 9,
+      "seed": 2026102609,
+      "initialServe": "left",
+      "scores": [
+        6,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 181,
+      "physicsFrames": 14873,
+      "reused": false
+    },
+    {
+      "scenario": 3,
+      "left": "site_left_v5",
+      "right": "self_right",
+      "trial": 10,
+      "seed": 2026102610,
+      "initialServe": "right",
+      "scores": [
+        2,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 253,
+      "physicsFrames": 10885,
+      "reused": false
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 1,
+      "seed": 2026102601,
+      "initialServe": "left",
+      "scores": [
+        3,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 5093,
+      "physicsFrames": 27349,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 2,
+      "seed": 2026102602,
+      "initialServe": "right",
+      "scores": [
+        6,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1135,
+      "physicsFrames": 30654,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 3,
+      "seed": 2026102603,
+      "initialServe": "left",
+      "scores": [
+        11,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 2117,
+      "physicsFrames": 41612,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 4,
+      "seed": 2026102604,
+      "initialServe": "right",
+      "scores": [
+        7,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 617,
+      "physicsFrames": 33215,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 5,
+      "seed": 2026102605,
+      "initialServe": "left",
+      "scores": [
+        4,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 3094,
+      "physicsFrames": 23364,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 6,
+      "seed": 2026102606,
+      "initialServe": "right",
+      "scores": [
+        7,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 818,
+      "physicsFrames": 33301,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 7,
+      "seed": 2026102607,
+      "initialServe": "left",
+      "scores": [
+        4,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1445,
+      "physicsFrames": 19593,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 8,
+      "seed": 2026102608,
+      "initialServe": "right",
+      "scores": [
+        9,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1688,
+      "physicsFrames": 37161,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 9,
+      "seed": 2026102609,
+      "initialServe": "left",
+      "scores": [
+        10,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 2436,
+      "physicsFrames": 28831,
+      "reused": true
+    },
+    {
+      "scenario": 4,
+      "left": "duck_left",
+      "right": "site_right_v6",
+      "trial": 10,
+      "seed": 2026102610,
+      "initialServe": "right",
+      "scores": [
+        7,
+        15
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 95,
+      "physicsFrames": 19260,
+      "reused": true
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 1,
+      "seed": 2026102601,
+      "initialServe": "left",
+      "scores": [
+        15,
+        4
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 2629,
+      "physicsFrames": 9270,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 2,
+      "seed": 2026102602,
+      "initialServe": "right",
+      "scores": [
+        15,
+        4
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 326,
+      "physicsFrames": 5661,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 3,
+      "seed": 2026102603,
+      "initialServe": "left",
+      "scores": [
+        15,
+        5
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 1049,
+      "physicsFrames": 9938,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 4,
+      "seed": 2026102604,
+      "initialServe": "right",
+      "scores": [
+        15,
+        3
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 189,
+      "physicsFrames": 9753,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 5,
+      "seed": 2026102605,
+      "initialServe": "left",
+      "scores": [
+        15,
+        4
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 39,
+      "physicsFrames": 2981,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 6,
+      "seed": 2026102606,
+      "initialServe": "right",
+      "scores": [
+        15,
+        1
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 39,
+      "physicsFrames": 3921,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 7,
+      "seed": 2026102607,
+      "initialServe": "left",
+      "scores": [
+        15,
+        5
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 39,
+      "physicsFrames": 4643,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 8,
+      "seed": 2026102608,
+      "initialServe": "right",
+      "scores": [
+        15,
+        9
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 39,
+      "physicsFrames": 6342,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 9,
+      "seed": 2026102609,
+      "initialServe": "left",
+      "scores": [
+        15,
+        2
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 39,
+      "physicsFrames": 3755,
+      "reused": false
+    },
+    {
+      "scenario": 5,
+      "left": "site_left_v5",
+      "right": "duck_right",
+      "trial": 10,
+      "seed": 2026102610,
+      "initialServe": "right",
+      "scores": [
+        15,
+        2
+      ],
+      "completed": true,
+      "timeout": false,
+      "rallyFrames": 39,
+      "physicsFrames": 6775,
+      "reused": false
+    }
+  ]
+}

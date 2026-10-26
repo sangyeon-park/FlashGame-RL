@@ -12,6 +12,20 @@ The original modules are local downloads under ignored `assets/upstream/`;
 they are not redistributed in this project's Git tree or wheel. Our Node
 wrapper uses the upstream custom RNG interface and does not edit those modules.
 
+The optional `games/pikachu_volleyball/physics.cu` backend is a CUDA port of that
+pinned physics and builtin AI. It follows the integer transition/frame order and
+is tested against the unmodified JS, including hidden solver-free game state and
+RNG state. It omits sound/rendering and post-rally victory animation. CUDA reset
+and opponent-selection RNG scheduling differs from the Node wrapper; finite
+transition parity is not a claim of identical top-level-seed training traces.
+
+`duckll_generated.cuh` is generated from the pinned DuckLL physics source;
+its source commit/hash are in the header and `tools/benchmark/generate_duckll_cuda.py`.
+The small browser player also retains `sprite_sheet.json` and `sprite_sheet.png`
+from the pinned gorisanson commit under `games/pikachu_volleyball/human_play/`.
+Unlike the downloaded JavaScript modules, these two display assets are included
+in the Git tree and wheel; their origin is documented in that directory's README.
+
 Evaluation also downloads DuckLL's `physics.js`, `rand.js` and UI preset source
 at commit `21e32c13becec2a55fe24082d8720667b894cd76` (engine 8.0), recorded in
 `games/pikachu_volleyball/assets/duckll_provenance.json`. Original files live
