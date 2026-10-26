@@ -22,6 +22,9 @@ from runtime.git_guard import GitQueryGuard
 
 def pipeline(path):
     manifest=read(path)
+    if manifest.get('pikachu_cuda_court_selfplay'):
+        from experiments.pikachu.cuda_court_selfplay import pipeline as selfplay_pipeline
+        return selfplay_pipeline(manifest)
     if manifest.get('pikachu_cuda_duckll_mastery'):
         from experiments.pikachu.cuda_mastery import pipeline as cuda_mastery_pipeline
         return cuda_mastery_pipeline(manifest)
