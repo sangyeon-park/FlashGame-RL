@@ -89,7 +89,7 @@ class ResourceSafetyTests(unittest.TestCase):
             memory.MemoryGate(Path('unused.json'),capture_diagnostics=False).wait()
         self.assertIn('Optional memory history failed',stderr.getvalue())
 
-    def test_baseline_failure_closes_training_environment(self):
+    def test_baseline_failure_does_not_allocate_training_environment(self):
         class FakeQWOPEnv:
             observation_dim=288;action_dim=16;worker_count=1;engine_version='fake'
             instance=None
@@ -104,7 +104,9 @@ class ResourceSafetyTests(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(RuntimeError,'baseline failed'):
                 train(config,env,4,Path(directory)/'run','test','cpu')
-        self.assertTrue(FakeQWOPEnv.instance.closed)
+        # Baseline evaluation now precedes persistent training-world allocation.
+        # A failed baseline must never start a browser environment to clean up.
+        self.assertIsNone(FakeQWOPEnv.instance)
 
     def test_close_cleans_owned_orphan_without_terminating_dead_root(self):
         runtime=ChromeRuntime.__new__(ChromeRuntime)
