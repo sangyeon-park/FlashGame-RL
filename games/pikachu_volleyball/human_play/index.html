@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>왼쪽 모델과 피카츄 배구</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111a25;color:#edf3fa;font:16px system-ui,sans-serif}main{width:min(920px,96vw);margin:28px auto}header{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:25px;margin:0 0 6px}.muted{color:#a9bacd;font-size:14px} .badge{border:1px solid #44586c;border-radius:20px;padding:8px 14px;white-space:nowrap} .courts{display:flex;justify-content:space-between;margin:22px 6px 10px;font-weight:650}.you{color:#f9d85b}.screen{position:relative;background:#87ceeb;border:1px solid #41516a;border-radius:12px;overflow:hidden}canvas{display:block;width:100%;image-rendering:pixelated;outline:none}#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#08122060;text-align:center}#overlay div{background:#111b2aeb;border:1px solid #637084;padding:20px 28px;border-radius:14px;font-size:21px;box-shadow:0 8px 40px #0005}#overlay small{display:block;font-size:14px;color:#bdcbdc;margin-top:8px}button,select{font:inherit;color:#edf3fa;background:#25354b;border:1px solid #556982;border-radius:8px;padding:10px 17px;cursor:pointer}button:hover{background:#384d68}button.primary{background:#f4cf43;color:#142133;border:0;font-weight:750}button:disabled{opacity:.5;cursor:wait}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}.toolbar label{margin-left:auto;font-size:14px;color:#b7c5d6}select{padding:8px}.help{padding:16px 20px;background:#1a2738;border-radius:10px;line-height:1.9}.help b{color:#f7d568}kbd{display:inline-block;border:1px solid #627288;border-bottom-width:3px;border-radius:5px;padding:0px 7px;background:#27364a;font:14px system-ui}footer{margin-top:14px;font-size:12px;color:#91a3b8}a{color:#9ecbff}#status{min-height:24px;margin-bottom:10px;color:#c2d2e4}.touch{display:none}@media(pointer:coarse){.touch{display:flex;gap:8px;justify-content:center;margin:15px 0}.touch button{touch-action:none;user-select:none;padding:16px}}
+</style>
+<main>
+<header><div><h1>왼쪽 모델과 피카츄 배구</h1><div id="model" class="muted">모델 불러오는 중…</div></div><span class="badge">15점 먼저 따면 승리</span></header>
+<div class="courts"><span>왼쪽 · 학습 모델 <span id="leftScore">0</span></span><span class="you"><span id="rightScore">0</span> 나 · 오른쪽</span></div>
+<div class="screen"><canvas id="game" width="864" height="608" tabindex="0" aria-label="피카츄 배구 게임 화면"></canvas><div id="overlay"><div id="message">불러오는 중…</div></div></div>
+<div class="toolbar"><button id="start" class="primary" disabled>시작</button><button id="reset" disabled>새 경기</button><button id="fullscreen">전체 화면</button><label>첫 서브 <select id="serve"><option value="1">나 (오른쪽)</option><option value="0">모델 (왼쪽)</option></select></label></div>
+<div id="status" role="status">준비 중</div>
+<div class="help"><b>오른쪽 피카츄를 조작하세요.</b><br><kbd>←</kbd> <kbd>→</kbd> 이동 &nbsp; <kbd>↑</kbd> 점프 &nbsp; <kbd>Enter</kbd> 또는 <kbd>Space</kbd> 파워 히트 / 다이빙<br>공중에서 파워 키 + 방향키: 스파이크 방향 · 지상에서 파워 키 + ←/→: 다이빙<br><kbd>P</kbd> 또는 <kbd>Esc</kbd> 일시정지 · 다른 창으로 이동하면 자동 일시정지</div>
+<div class="touch"><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="ArrowUp">점프</button><button data-key="Space">파워</button></div>
+<footer>원본 물리·스프라이트: <a href="https://github.com/gorisanson/pikachu-volleyball" target="_blank" rel="noreferrer">gorisanson/pikachu-volleyball</a> · 25 FPS · 저장된 왼쪽 모델로 로컬 추론</footer>
+</main>
+<script type="module" src="./game.mjs"></script>
+</html>

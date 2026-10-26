@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "source": "original unmodified controller/view/audio, with evaluation replay bridge",
+  "iteration": 2080,
+  "physical_frames": 24885,
+  "score": [
+    0,
+    15
+  ],
+  "presentation_frames": 26077,
+  "duration_seconds": 1043.08,
+  "normal_speed_only": true,
+  "original_effects": {
+    "punch": 7735,
+    "hyper": 12902,
+    "trail": 12902,
+    "ready": 420,
+    "fade": 310
+  },
+  "audio_sample_rate": 48000,
+  "audio_channels": 2,
+  "audioRMS": 0.06811533595995628,
+  "sound_events": 3005,
+  "ready_transitions": 14,
+  "mp4_sha256": "64e0010f333aa7281618bb768acc8b704cd6a829135e16b8d4a229210c85a79c",
+  "mp4_bytes": 592842260,
+  "audio_schedule_validation": {
+    "sound_events_same": true,
+    "presentation_frames_same": true,
+    "max_pcm_error": 2.682209014892578e-07,
+    "rms_pcm_error": 4.9514130573413695e-09
+  },
+  "source_hashes": {
+    "repository": "https://github.com/DuckLL/pikachu-volleyball",
+    "commit": "21e32c13becec2a55fe24082d8720667b894cd76",
+    "unchanged_sources": {
+      "pikavolley.js": "da85a209148f78c3d6965431e819a0a2ed1604acf2e0f8b3140cd3f693149d43",
+      "view.js": "a28d5074b4b5a94eec1f9e75f45a80876452d0aa3baff838e24d01e5f94dd869",
+      "audio.js": "f855c9f97fbad0311e33dda2a9cffb8306e5111347b62e5a8fd85cff1c236de2",
+      "physics.js": "32e96c1b2804b56b074e002579e1f1b243964b004b93366007b6184121787f4f",
+      "cloud_and_wave.js": "b9d0ff00c926fd2a1b6ab0c25a90b234b4591558da68826d848b4d059542bf3f"
+    }
+  }
+}
