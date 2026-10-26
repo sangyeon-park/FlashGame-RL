@@ -29,11 +29,14 @@ def pipeline(manifest):
     np.random.seed(config.seed)
     agent=make_algorithm(config,'cpu',game=env_config.game)
     initial_hash=model_hash(agent.model)
+    if manifest.get('initial_model_sha256',initial_hash)!=initial_hash:
+        raise RuntimeError('Prepared manifest initial model hash does not match preflight')
     preview=dict(model=str(agent.model),config=config.to_dict(),env_config=env_config.to_dict(),
                  initial_model_sha256=initial_hash,scope='Fresh model; discarded one-update preflight')
     write(group/'preflight.json',preview)
     print(json.dumps(preview,indent=2),flush=True)
     env=make_tensor_env(env_config.game,config.num_envs,'cpu',config=env_config,seed=config.seed)
+    preflight_started=time.perf_counter()
     try:
         env.update_training_policy(agent.model,0)
         obs=env.reset(seed=config.seed)
@@ -45,6 +48,11 @@ def pipeline(manifest):
         agent.learn(agent.compute_returns(obs))
         if not all(torch.isfinite(p).all() for p in agent.model.parameters()):
             raise RuntimeError('Nonfinite preflight update')
+        preview.update(passed=True,discarded=True,transitions=config.batch_size,
+            elapsed_seconds=time.perf_counter()-preflight_started,
+            learning_metrics=agent.last_learning_metrics,
+            environment_training=getattr(env,'training_metadata',lambda:{})())
+        write(group/'preflight.json',preview)
     finally:env.close()
     del env,agent
     torch.manual_seed(config.seed)

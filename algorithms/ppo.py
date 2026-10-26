@@ -206,11 +206,18 @@ class PPOAgent(RolloutAlgorithm):
         if grad_norms:
             norms=torch.stack(grad_norms)
             result['grad_norm_mean'],result['grad_norm_max']=torch.stack((norms.mean(),norms.max())).cpu().tolist()
-        old, truth = ((old_values[valid_indices].detach().cpu().numpy(),returns[valid_indices].detach().cpu().numpy())
-                      if valid_indices is not None else
-                      (old_values.detach().cpu().numpy(),returns.detach().cpu().numpy()))
-        variance = np.var(truth)
-        result["explained_variance"] = float(1 - np.var(truth-old)/variance) if variance > 0 else None
+        if old_values.device.type == 'cuda' and valid_indices is None:
+            # Reduce diagnostic statistics on device, without copying rollout targets.
+            variance = returns.detach().var(correction=0)
+            residual = (returns-old_values).detach().var(correction=0)
+            variance_value,ev = torch.stack((variance,1-residual/variance)).cpu().tolist()
+            result['explained_variance'] = ev if variance_value > 0 else None
+        else:
+            old, truth = ((old_values[valid_indices].detach().cpu().numpy(),returns[valid_indices].detach().cpu().numpy())
+                          if valid_indices is not None else
+                          (old_values.detach().cpu().numpy(),returns.detach().cpu().numpy()))
+            variance = np.var(truth)
+            result["explained_variance"] = float(1 - np.var(truth-old)/variance) if variance > 0 else None
         if auxiliary:
             reg, real, imaginary = torch.stack(auxiliary).mean(0).cpu().tolist()
             result.update(sigreg_loss=reg, sigreg_real_loss=real,

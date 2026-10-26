@@ -124,6 +124,7 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
     iteration = resume['iteration'] if resume is not None else 0
     start_step,start_iteration=step,iteration
     latest_eval, best_eval = None, None
+    stop_reason = 'budget_exhausted'
     best_fast_eval = None
     track_finish_time = getattr(definition, 'track_finish_time', False)
     if resume is not None:
@@ -137,6 +138,7 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
         return evaluation.get('selection_score', evaluation['ep_return'])
     def save(name, evaluation):
         atomic_torch_save(dict(config=config.to_dict(), env_config=env_config.to_dict(),
+            environment_training=getattr(env,'training_metadata',lambda:{})(),
             model_state_dict=agent.model.state_dict(), optimizer_state_dict=agent.optimizer.state_dict(),
             global_step=step, iteration=iteration, eval=evaluation,
             training_state=dict(torch_rng_state=torch.get_rng_state(),numpy_rng_state=np.random.get_state(),diagnostic_rng_state=diagnostic_rng.bit_generator.state)), output/name)
@@ -149,6 +151,14 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
             if (output/'best_fast.json').exists():
                 record = json.loads((output/'best_fast.json').read_text(encoding='utf-8'))
                 best_fast_eval = dict(record['eval'],global_step=record['global_step'])
+    def apply_evaluation_to_sampling(evaluation):
+        callback=getattr(env,'on_evaluation',None)
+        update=callback(evaluation,global_step=step) if callback is not None else None
+        if update is not None:
+            evaluation['training_sampling_update']=update
+            with (output/'sampling_history.jsonl').open('a',encoding='utf-8') as stream:
+                stream.write(json.dumps(update,ensure_ascii=False)+'\n')
+        return update
     try:
         env = make_tensor_env(env_config.game, config.num_envs, device, config=env_config, seed=config.seed)
         policy_update = getattr(env, 'update_training_policy', None)
@@ -170,21 +180,34 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                     memory_gate.wait()
                 if config.anneal_lr:
                     agent.optimizer.param_groups[0]['lr'] = config.learning_rate*(1-(iteration-1)/(total_timesteps//config.batch_size))
+                cuda_episode_records = [] if torch.device(device).type == 'cuda' else None
                 for t in range(config.num_steps):
                     if config.algorithm == 'pqn':
                         epsilon = linear_schedule(config.start_epsilon, config.final_epsilon, config.exploration_fraction*total_timesteps, step)
                         action = agent.act(t, obs, epsilon)
                     else: action = agent.act(t, obs)
                     outcome = env.step(action)
-                    if outcome.transition_frames is not None and not torch.all(outcome.transition_frames == 1):
+                    if (getattr(env,'fixed_transition_frames',None) != 1 and
+                            outcome.transition_frames is not None and not torch.all(outcome.transition_frames == 1)):
                         raise ValueError('Generic rollout runner requires one-frame decisions')
                     learning_terminated=getattr(env,'bootstrap_termination',lambda r:r.terminated)(outcome)
                     agent.record_outcomes(t, outcome.rewards, learning_terminated, outcome.truncated, outcome.final_obs)
                     obs = outcome.obs
                     step += config.num_envs
                     done = outcome.terminated | outcome.truncated
-                    for value in outcome.episode_returns[done].cpu().tolist():
-                        writer.add_scalar('train/episode_return', value, step)
+                    if cuda_episode_records is not None:
+                        # Keep fixed-size arrays on device; masked selection also
+                        # synchronizes CUDA if performed inside the frame loop.
+                        cuda_episode_records.append(torch.stack((done,outcome.episode_returns)))
+                    else:
+                        for value in outcome.episode_returns[done].cpu().tolist():
+                            writer.add_scalar('train/episode_return', value, step)
+                if cuda_episode_records is not None:
+                    records=torch.stack(cuda_episode_records).cpu().numpy()
+                    for t,(done,returns) in enumerate(records):
+                        for value in returns[done.astype(bool)]:
+                            writer.add_scalar('train/episode_return',float(value),
+                                step-(config.num_steps-1-t)*config.num_envs)
                 agent.learn(agent.compute_returns(obs))
                 if track_finish_time and iteration == start_iteration+1:
                     save('latest.pt',None)
@@ -196,10 +219,13 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                 if iteration == 1 or iteration % config.plasticity_interval == 0:
                     metrics = measure_plasticity(agent.model, agent.obs_buf, diagnostic_rng)
                     for key, value in metrics.items(): writer.add_scalar('plasticity/'+key, value, step)
-                training_metadata = getattr(env, 'training_metadata', lambda: {})()
                 new_best = False
                 if iteration % config.eval_interval == 0:
                     latest_eval = dict(definition.evaluate(agent.model, env_config), global_step=step)
+                    sampling_update=apply_evaluation_to_sampling(latest_eval)
+                    if sampling_update is not None:
+                        writer.add_scalar('curriculum/active_profiles',len(sampling_update['active_profiles']),step)
+                        writer.add_scalar('curriculum/cleared_profiles',len(sampling_update['cleared_profiles']),step)
                     writer.add_scalar('eval/episode_return', latest_eval['ep_return'], step)
                     if 'selection_score' in latest_eval:
                         writer.add_scalar('eval/selection_score',latest_eval['selection_score'],step)
@@ -212,6 +238,7 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                     save_fast(latest_eval)
                     if track_finish_time and latest_eval.get('finish_time_seconds') is not None:
                         writer.add_scalar('eval/finish_time_seconds',latest_eval['finish_time_seconds'],step)
+                training_metadata = getattr(env, 'training_metadata', lambda: {})()
                 status = dict(state='running', algorithm=config.algorithm, global_step=step,
                     total_timesteps=total_timesteps, elapsed_seconds=time.perf_counter()-started,
                     latest_eval=latest_eval, best_eval=best_eval, environment_training=training_metadata)
@@ -220,13 +247,19 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                         timesteps_per_second=(step-start_step)/max(status['elapsed_seconds'],1e-9),resume_global_step=start_step)
                 write_json(output/'status.json', status)
                 progress.publish(status, new_best=new_best)
+                if getattr(env,'training_complete',False):
+                    stop_reason='all_duckll_profiles_cleared'
+                    break
         final = dict(definition.evaluate(agent.model, env_config), global_step=step)
+        apply_evaluation_to_sampling(final)
+        if getattr(env,'training_complete',False):stop_reason='all_duckll_profiles_cleared'
         save('final.pt', final)
         save_fast(final)
         if best_eval is None or score(final) > score(best_eval):
             best_eval = final
             save('best.pt', best_eval)
         result = dict(state='completed', algorithm=config.algorithm, global_step=step,
+            stop_reason=stop_reason,
             total_timesteps=total_timesteps, final_eval=final, latest_eval=final, best_eval=best_eval,
             environment_training=getattr(env, 'training_metadata', lambda: {})(),
             elapsed_seconds=time.perf_counter()-started)
