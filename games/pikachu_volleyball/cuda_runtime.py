@@ -37,7 +37,10 @@ def _function(library, name, arguments):
 
 
 class CudaModule:
-    def __init__(self, source, device):
+    def __init__(self, source, device, *, block_size=128):
+        if type(block_size) is not int or not 1<=block_size<=1024:
+            raise ValueError('CUDA block_size must be an integer in 1..1024')
+        self.block_size=block_size
         self.device = torch.device(device)
         torch.cuda.init()
         self.nvrtc = _library()
@@ -106,7 +109,7 @@ class CudaModule:
                 elif value is None: values.append(C.c_void_p())
                 else: values.append(C.c_int(value))
             params = (C.c_void_p*len(values))(*[C.cast(C.byref(v),C.c_void_p) for v in values])
-            self._check(self.launch(self.functions[name],(count+127)//128,1,1,128,1,1,0,
+            self._check(self.launch(self.functions[name],(count+self.block_size-1)//self.block_size,1,1,self.block_size,1,1,0,
                 C.c_void_p(stream.cuda_stream),params,None),'cuLaunchKernel',driver=True)
 
 
