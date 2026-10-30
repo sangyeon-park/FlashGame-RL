@@ -1,0 +1,44 @@
+ public var space:Space;
+ public var bs:Array<Body>;public var named:Array<Body>;public var motors:Array<MotorJoint>;
+ var phase:Array<Float>;var target:Array<Float>;var timers:Array<Float>;
+ var alive:Bool=true;var controls:Bool=true;var ended:Bool=false;var paused:Bool=false;var lame:Bool=false;var score:Float=0;var contacts:Int=0;var noContacts:Int=0;var frontCount:Int=0;var frontRow:Int=0;var mask:Int=0;var frames:Int=0;
+ var front:Array<Array<Float>>;var back:Array<Array<Float>>;
+ public function new(){
+ bs=[];motors=[];space=new Space(new Vec2(0,270),Broadphase.SWEEP_AND_PRUNE);
+ /*INIT*/
+ phase=[0.,0.,0.,0.];target=[0.,0.,0.,0.];timers=[0.,0.,0.,0.];front=/*FRONT*/;back=/*BACK*/;
+ var any=new OptionType(CbType.ANY_BODY);
+ space.listeners.add(new InteractionListener(CbEvent.BEGIN,InteractionType.COLLISION,any,any,onBegin));
+ space.listeners.add(new InteractionListener(CbEvent.END,InteractionType.COLLISION,any,any,function(c){if(c.int1.castBody.userData.name=="ground")contacts--;}));
+ space.listeners.add(new InteractionListener(CbEvent.ONGOING,InteractionType.COLLISION,any,any,function(c){}));
+ }
+ function die(){if(ended)return;controls=false;alive=false;for(i in 0...18)motors[i].active=false;ended=true;}
+ function onBegin(c:InteractionCallback){
+ if(!c.arbiters.iterator().hasNext())return;
+ var b1=c.int1.castBody;var b2=c.int2.castBody;var arb=c.arbiters.iterator().next();
+ if(b1.userData.name=="ground"){contacts++;if(b2.userData.name=="hair")die();}
+ if(alive)for(p in arb.collisionArbiter.contacts)if(b2.userData.name=="foot"&&p.fresh){var s=(p.position.x-242)/77*-1;if(s>score&&!lame)score=s;}
+ }
+ public function step(a:Int){
+ if(ended)return;
+ var pressed=a&~mask;
+ if((pressed&5)!=0){frontCount++;frontRow++;}if((pressed&10)!=0){frontCount-=2;frontRow=0;}if(frontCount< -50)frontCount=-50;
+ if(frontCount>100&&frontRow>5&&!lame){lame=true;for(i in 8...16)motors[i].active=false;}
+ var x=named[1].position.x;var y=named[1].position.y;
+ if(x< -7600&&!paused){controls=false;paused=true;ended=true;}
+ if(x<5770&&x> -6060&&y>530&&controls)die();
+ if(!paused)for(i in 0...8)space.step(1/480,17,7);
+ if(contacts==0)noContacts++;else noContacts=0;
+ var bits=[4,1,2,8];
+ if(controls)for(i in 0...4){var down=(a&bits[i])!=0;var before=(mask&bits[i])!=0;
+ if(down&&!before){timers[i]=0;target[i]=.5;}if(!down&&before)target[i]=1;if(!down)timers[i]+=.016;}
+ for(i in 0...4){var t=target[i]<phase[i]?target[i]+1:target[i];phase[i]=phase[i]*(1-7.75*.01)+t*(7.75*.01);while(phase[i]>1)phase[i]--;}
+ for(i in 0...4){var p=phase[i];if(p>1)p=1;if(p<0)p=0;var low=Std.int(Math.floor(p*16));var high=Std.int(Math.ceil(p*16));var fraction=p*16%1;var table=i<2?front:back;
+ for(j in 0...4){var desired=timers[i]>1?table[0][j]:table[low][j]*(1-fraction)+table[high][j]*fraction;
+ var angle=named[5+i*4+j].rotation-(j==0?named[i<2?1:0].rotation:named[5+i*4+j-1].rotation);
+ var rate=(desired-angle)*27;if(i<2)rate*=.8;motors[i*4+j].rate=rate;}}
+ var goals=[.05,.87,-.07,-1.79];for(i in 0...4)motors[16+i].rate=(goals[i]-(named[i+1].rotation-named[i].rotation))*27;
+ mask=a;frames++;
+ }
+ function emit(){for(b in named){untyped __global__.clop_write(b.position.x);untyped __global__.clop_write(b.position.y);untyped __global__.clop_write(b.rotation);untyped __global__.clop_write(b.velocity.x);untyped __global__.clop_write(b.velocity.y);untyped __global__.clop_write(b.angularVel);untyped __global__.clop_write(b.mass);untyped __global__.clop_write(b.inertia);}untyped __global__.clop_write(score);untyped __global__.clop_write(ended?1.:0.);}
+ static function main(){untyped __global__.clop_binary();var s=new NativeProbe();s.emit();for(i in 0...8){s.space.step(1/480,17,7);s.emit();}}

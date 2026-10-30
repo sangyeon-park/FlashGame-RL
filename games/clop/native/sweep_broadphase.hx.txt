@@ -1,0 +1,66 @@
+    // CLOP: port of games/clop/sweep_fast.cjs mode 2. Same SAP order and
+    // narrowPhase calls; static/static pairs are skipped through precomputed
+    // links, and static shapes outside the union AABB of non-static shapes are
+    // excluded because they cannot pass the original X/Y tests.
+    // Reused without per-call allocation; entries at or past count are stale.
+    public var clopOrder:Array<ZPP_SweepData>;
+    public override function broadphase(){
+        if(list!=null){
+            sync_broadphase_fast();
+            if(clopOrder==null)clopOrder=new Array<ZPP_SweepData>();
+            var order=clopOrder;
+            var count=0;
+            var minx=Math.POSITIVE_INFINITY;var miny=Math.POSITIVE_INFINITY;
+            var maxx=Math.NEGATIVE_INFINITY;var maxy=Math.NEGATIVE_INFINITY;
+            var finite=true;
+            var c=list;
+            while(c!=null){
+                if(!c.shape.body.isStatic()){
+                    var a=c.aabb;
+                    finite=finite&&Math.isFinite(a.minx)&&Math.isFinite(a.miny)&&Math.isFinite(a.maxx)&&Math.isFinite(a.maxy);
+                    if(a.minx<minx)minx=a.minx;
+                    if(a.miny<miny)miny=a.miny;
+                    if(a.maxx>maxx)maxx=a.maxx;
+                    if(a.maxy>maxy)maxy=a.maxy;
+                }
+                c=c.next;
+            }
+            c=list;
+            while(c!=null){
+                var a=c.aabb;
+                if(!finite||!c.shape.body.isStatic()||!(a.minx>maxx||a.maxx<minx||a.miny>maxy||a.maxy<miny)){
+                    if(count<order.length)order[count]=c;else order.push(c);
+                    count++;
+                }
+                c=c.next;
+            }
+            var next:ZPP_SweepData=null;
+            var i=count-1;
+            while(i>=0){
+                var node=order[i];
+                node.clopRank=i;
+                node.clopNextDynamic=next;
+                if(!node.shape.body.isStatic())next=node;
+                i--;
+            }
+            for(outer in 0...count){
+                var d1=order[outer];
+                var s1=d1.shape;
+                var b1=s1.body;
+                var isStatic=b1.isStatic();
+                var bottom=d1.aabb.maxx;
+                var d2=isStatic?d1.clopNextDynamic:(outer+1<count?order[outer+1]:null);
+                while(d2!=null){
+                    if(d2.aabb.minx>bottom)break;
+                    var s2=d2.shape;
+                    var b2=s2.body;
+                    if(!(b2==b1||(b1.isStatic()&&b2.isStatic())||(b1.component.sleeping&&b2.component.sleeping))){
+                        if(s1.aabb.intersectY(s2.aabb)){
+                            space.narrowPhase(s1,s2,!b1.isDynamic()||!b2.isDynamic());
+                        }
+                    }
+                    d2=isStatic?d2.clopNextDynamic:(d2.clopRank+1<count?order[d2.clopRank+1]:null);
+                }
+            }
+        }
+    }

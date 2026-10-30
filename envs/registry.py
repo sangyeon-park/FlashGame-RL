@@ -165,6 +165,9 @@ register_game(QWOPFlashGame())
 from envs.qwop_lyihub import QWOPLYiHubGame
 register_game(QWOPLYiHubGame())
 
+from envs.clop import ClopGame
+register_game(ClopGame())
+
 def game_spec(game):
     for spec in GAMES.values():
         if game in (spec.id, spec.gym_id, spec.id.replace('-', '_')):

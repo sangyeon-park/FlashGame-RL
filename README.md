@@ -8,6 +8,7 @@ A Gymnasium-compatible benchmark for learning state-based game policies, with na
 | `struggling` | Flash SWF-derived normal mode | 167 | 2 |
 | `qwop` | Original HTML5 JavaScript / Box2D in Chrome | 253 | 16 |
 | `pikachu-volleyball` | Pinned original web JavaScript physics in Node.js | 36 | 18 |
+| `clop` | Original-source Nape on CPU (Node or bit-identical native C++); experimental complete CUDA physics | 358 | 16 |
 
 Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
 
@@ -20,6 +21,8 @@ python -m pip install -e .
 python -m pip install -e ".[qwop]"
 flashgame-rl fetch-qwop
 flashgame-rl fetch-pikachu
+# Windows: requires Node.js, local FFDec/JRE and the clop extra; also builds the default native worker:
+flashgame-rl fetch-clop
 ```
 
 QWOP uses an installed Chrome by default. The QWOP extra provides Playwright, websocket-client and the optional embedded backend. Original downloaded QWOP assets are verified by SHA-256 and are not redistributed in the wheel. Local SWF assets are retained under games. Optional extras are `kron`, `engine` and `plots`.

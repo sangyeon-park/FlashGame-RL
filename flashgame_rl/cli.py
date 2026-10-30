@@ -6,7 +6,7 @@ import sys
 
 def main():
     parser=argparse.ArgumentParser(prog='flashgame-rl',description='Gymnasium games and reinforcement learning')
-    parser.add_argument('command',choices=('train','evaluate','list','fetch-qwop','fetch-pikachu'))
+    parser.add_argument('command',choices=('train','evaluate','list','fetch-qwop','fetch-pikachu','fetch-clop'))
     args=parser.parse_args(sys.argv[1:2])
     remaining=sys.argv[2:]
     from flashgame_rl.extensions import load_cli_plugins
@@ -27,6 +27,8 @@ def main():
         from training.evaluate import main as run
     elif args.command=='fetch-qwop':
         from tools.benchmark.fetch_qwop import main as run
+    elif args.command=='fetch-clop':
+        from games.clop.fetch import main as run
     else:
         from games.pikachu_volleyball.fetch import main as run
     result=run()

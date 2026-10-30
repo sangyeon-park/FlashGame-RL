@@ -1,0 +1,10 @@
+{
+  "game": "clop",
+  "backend": "cuda-nape",
+  "workers": 1,
+  "max_episode_steps": 18000,
+  "eval_max_steps": 18000,
+  "eval_episodes": 1,
+  "reward_mode": "progress",
+  "action_repeat": 1
+}

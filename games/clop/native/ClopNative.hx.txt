@@ -1,0 +1,213 @@
+/* Native CLOP worker: the direct_worker.cjs protocol over the exported original scene.
+ * Game rules follow direct_scene.cjs ClopScene; physics is the same historical Nape source.
+ * generate_native.py fills the scene, controller tables and id stride from scene.json. */
+class ClopWorld {
+ public static var front:Array<Array<Float>>=/*FRONT*/;
+ public static var back:Array<Array<Float>>=/*BACK*/;
+ public static var speeds:Array<Float>=/*SPEEDS*/;
+ public var space:Space;
+ var bs:Array<Body>;var named:Array<Body>;var motors:Array<MotorJoint>;
+ var phase:Array<Float>;var target:Array<Float>;var timers:Array<Float>;
+ var limit:Int;var mask:Int;var previousMask:Int;var frames:Int;
+ var epReturn:Float;var startX:Float;var score:Float;var time:Float;var pendingReward:Float;
+ var alive:Bool;var ended:Bool;var success:Bool;var lame:Bool;var paused:Bool;var controls:Bool;
+ var frontCount:Int;var frontRow:Int;var groundContacts:Int;var noContacts:Int;
+ var ownedBodies:Array<ZPP_Interactor>;var ownedShapes:Array<ZPP_Interactor>;var ownedConstraints:Array<ZPP_Constraint>;var disposed:Bool;
+
+ public function new(slot:Int,limit:Int){
+  if(slot<0||slot>=MAX_SLOTS)throw "CLOP native world slot out of range";
+  this.limit=limit;
+  // Global CbType registrations outlive Space.clear(); record this world's entries.
+  var bodyHead=CbType.ANY_BODY.zpp_inner.interactors.head;
+  var shapeHead=CbType.ANY_SHAPE.zpp_inner.interactors.head;
+  var constraintHead=CbType.ANY_CONSTRAINT.zpp_inner.constraints.head;
+  // Relative id order is part of Nape's arbitration; each slot reuses the exported layout.
+  var o=ID_BASE+slot*ID_STRIDE;
+  bs=[];motors=[];space=new Space(new Vec2(0,270),Broadphase.SWEEP_AND_PRUNE);
+  /*INIT*/
+  named=[/*NAMED*/];
+  phase=[0.,0.,0.,0.];target=[0.,0.,0.,0.];timers=[0.,0.,0.,0.];
+  mask=previousMask=frames=0;epReturn=score=time=pendingReward=0.;
+  alive=controls=true;ended=success=lame=paused=false;
+  frontCount=frontRow=groundContacts=noContacts=0;
+  startX=named[1].position.x;
+  var any=new OptionType(CbType.ANY_BODY);
+  space.listeners.add(new InteractionListener(CbEvent.BEGIN,InteractionType.COLLISION,any,any,collisionBegin));
+  space.listeners.add(new InteractionListener(CbEvent.END,InteractionType.COLLISION,any,any,collisionEnd));
+  // ONGOING only drives sound/particles; kept to preserve listener ordering.
+  space.listeners.add(new InteractionListener(CbEvent.ONGOING,InteractionType.COLLISION,any,any,ignore));
+  ownedBodies=[];ownedShapes=[];ownedConstraints=[];
+  var n=CbType.ANY_BODY.zpp_inner.interactors.head;while(n!=bodyHead){ownedBodies.push(n.elt);n=n.next;}
+  var n=CbType.ANY_SHAPE.zpp_inner.interactors.head;while(n!=shapeHead){ownedShapes.push(n.elt);n=n.next;}
+  var c=CbType.ANY_CONSTRAINT.zpp_inner.constraints.head;while(c!=constraintHead){ownedConstraints.push(c.elt);c=c.next;}
+  disposed=false;
+ }
+ // Above every naturally numbered object, as in a fresh Node world, and below 2^31.
+ static inline var ID_BASE=1<<30;
+ static inline var ID_STRIDE=/*STRIDE*/;
+ static inline var MAX_SLOTS=/*MAX_SLOTS*/;
+ function ignore(c:InteractionCallback){}
+ function collisionBegin(c:InteractionCallback){
+  if(!c.arbiters.iterator().hasNext())return;
+  var b1=c.int1.castBody;var b2=c.int2.castBody;var arb=c.arbiters.iterator().next();
+  if(b1.userData.name=="ground"){groundContacts++;if(b2.userData.name=="hair")die();}
+  if(alive)for(contact in arb.collisionArbiter.contacts)
+   if(b2.userData.name=="foot"&&contact.fresh){var s=(contact.position.x-242)/77*-1;if(s>score&&!lame)score=s;}
+ }
+ function collisionEnd(c:InteractionCallback){if(c.int1.castBody.userData.name=="ground")groundContacts--;}
+ function die(){if(ended)return;controls=false;alive=false;for(i in 0...18)motors[i].active=false;ended=true;}
+ public function step(m:Int):Float{
+  if(ended||frames>=limit)throw "Step after terminal state requires reset";
+  var before=named[1].position.x;
+  if(!paused)time+=.016;
+  var pressed=m&~mask;
+  if((pressed&5)!=0){frontCount++;frontRow++;}
+  if((pressed&10)!=0){frontCount-=2;frontRow=0;}
+  if(frontCount< -50)frontCount=-50;
+  if(frontCount>100&&frontRow>5&&!lame){lame=true;for(i in 8...16)motors[i].active=false;}
+  var x=named[1].position.x;var y=named[1].position.y;
+  if(x< -7600&&!paused){controls=false;paused=true;success=true;ended=true;}
+  if(x<5770&&x> -6060&&y>530&&controls)die();
+  if(!paused)for(i in 0...8)space.step(1/480,17,7);
+  if(groundContacts==0)noContacts++;else noContacts=0;
+  previousMask=mask;mask=m;pendingReward=(before-named[1].position.x)/48;
+  controlUpdate();
+  frames++;epReturn+=pendingReward;return pendingReward;
+ }
+ // Horse.update input transitions, Effector.update, calculateAngles and reach.
+ function controlUpdate(){
+  var bits=[4,1,2,8];
+  if(controls)for(i in 0...4){
+   var down=(mask&bits[i])!=0;var before=(previousMask&bits[i])!=0;
+   if(down&&!before){timers[i]=0;target[i]=.5;}
+   if(!down&&before)target[i]=1;
+   if(!down)timers[i]+=.016;
+  }
+  for(i in 0...4){
+   var t=target[i]<phase[i]?target[i]+1:target[i];
+   var k=speeds[i]*0.01;
+   phase[i]=phase[i]*(1-k)+t*k;
+   while(phase[i]>1)phase[i]--;
+  }
+  var desired=[[0.,0.,0.,0.],[0.,0.,0.,0.],[0.,0.,0.,0.],[0.,0.,0.,0.]];
+  for(i in 0...4){
+   var p=phase[i];if(p>1)p=1;if(p<0)p=0;
+   var low=Std.int(Math.floor(p*16));var high=Std.int(Math.ceil(p*16));// Haxe binds % tighter than *; AS3 evaluates (p*16)%1.
+   var fraction=(p*16)%1;
+   var table=i<2?front:back;
+   for(j in 0...4)desired[i][j]=timers[i]>1?table[0][j]:table[low][j]*(1-fraction)+table[high][j]*fraction;
+  }
+  for(i in 0...4)for(j in 0...4){
+   var angle=j==0?named[5+i*4].rotation-named[i<2?1:0].rotation:named[5+i*4+j].rotation-named[5+i*4+j-1].rotation;
+   var error=desired[i][j]-angle;
+   motors[i*4+j].rate=i<2?error*27*0.8:error*27;
+  }
+  var goals=[.05,.87,-.07,-1.79];
+  for(i in 0...4)motors[16+i].rate=(goals[i]-(named[i+1].rotation-named[i].rotation))*27;
+ }
+ public function writeObservation(){
+  var origin=named[1].position.x;
+  for(b in named){
+   var p=b.position;var v=b.velocity;var a=b.rotation;
+   f((p.x-origin)/48);f(p.y/480);f(a/Math.PI);f(Math.sin(a));f(Math.cos(a));
+   f(v.x/480);f(v.y/480);f(b.angularVel/20);f(b.arbiters.length/10);
+  }
+  for(m in motors){f(m.rate/100);f(m.maxForce/28500);f(m.active?1:0);}
+  for(i in 0...4){f(phase[i]);f(target[i]);f(timers[i]);}
+  f(origin/8000);f(score/100);f(frontCount/100);f(frontRow/100);f(lame?1:0);f(alive?1:0);f(paused?1:0);f(controls?1:0);
+  f(groundContacts/30);f(noContacts/60);
+  for(i in 0...4)f((mask&(1<<i))!=0?1:0);
+  f(frames/limit);f(time/300);
+ }
+ public function writeStats(reward:Float,active:Bool){
+  f(reward);f(active&&ended?1:0);f(active&&!ended&&frames>=limit?1:0);f(frames);f(epReturn);
+  f((startX-named[1].position.x)/48);f(score);f(success?1:0);f(-named[1].velocity.x/48);
+ }
+ public function done():Bool{return ended||frames>=limit;}
+ public function dispose(){
+  if(disposed)return;
+  space.clear();
+  unlinkInteractors(CbType.ANY_BODY.zpp_inner.interactors,ownedBodies);
+  unlinkInteractors(CbType.ANY_SHAPE.zpp_inner.interactors,ownedShapes);
+  unlinkConstraints(CbType.ANY_CONSTRAINT.zpp_inner.constraints,ownedConstraints);
+  ownedBodies=ownedShapes=null;ownedConstraints=null;disposed=true;
+ }
+ static inline function f(x:Float){untyped __global__.clop_out_f32(x);}
+ // This world's registrations were prepended as one block and later worlds only
+ // prepend, so the block stays contiguous. Erasing it in order leaves the same
+ // list and node pool as element-wise remove(), without one global scan per entry.
+ static function unlinkInteractors(list:ZNPList_ZPP_Interactor,owned:Array<ZPP_Interactor>){
+  if(owned.length==0)return;
+  var pre:ZNPNode_ZPP_Interactor=null;var cur=list.head;
+  while(cur!=null&&cur.elt!=owned[0]){pre=cur;cur=cur.next;}
+  var i=0;
+  while(i<owned.length&&cur!=null&&cur.elt==owned[i]){cur=list.erase(pre);i++;}
+  while(i<owned.length){list.remove(owned[i]);i++;}
+ }
+ static function unlinkConstraints(list:ZNPList_ZPP_Constraint,owned:Array<ZPP_Constraint>){
+  if(owned.length==0)return;
+  var pre:ZNPNode_ZPP_Constraint=null;var cur=list.head;
+  while(cur!=null&&cur.elt!=owned[0]){pre=cur;cur=cur.next;}
+  var i=0;
+  while(i<owned.length&&cur!=null&&cur.elt==owned[i]){cur=list.erase(pre);i++;}
+  while(i<owned.length){list.remove(owned[i]);i++;}
+ }
+ /*BODIES*/
+}
+
+class ClopNative {
+ static var worlds:Array<ClopWorld>=[];
+ static var limit:Int=18000;
+ static var autoreset:Bool=true;
+ static function u32(offset:Int):Int{return untyped __global__.clop_in_u32(offset);}
+ static function u8(offset:Int):Int{return untyped __global__.clop_in_u8(offset);}
+ static function create(i:Int){if(worlds[i]!=null)worlds[i].dispose();worlds[i]=new ClopWorld(i,limit);return worlds[i];}
+ static function handle(size:Int){
+  if(size<4)throw "Malformed CLOP request";
+  var cmd=u32(0);
+  untyped __global__.clop_out_begin();
+  if(cmd==0||cmd==2){
+   if(size!=(cmd==0?12:8))throw "Malformed CLOP reset request";
+   var count=u32(4);if(cmd==0)autoreset=u32(8)!=0;
+   for(i in count...worlds.length)if(worlds[i]!=null)worlds[i].dispose();
+   if(worlds.length>count)worlds.splice(count,worlds.length-count);
+   untyped __global__.clop_out_u32(count);
+   for(i in 0...count)create(i).writeObservation();
+  }else if(cmd==1){
+   if(size!=4+2*worlds.length)throw "Malformed CLOP step request";
+   untyped __global__.clop_out_u32(worlds.length);
+   for(i in 0...worlds.length){
+    var s=worlds[i];var active=u8(5+2*i)!=0;var reward=0.;
+    if(active){var m=u8(4+2*i);if(m>15)throw "CLOP key mask must be 0..15";reward=s.step(m);}
+    s.writeStats(reward,active);s.writeObservation();
+    var reset=active&&s.done()&&autoreset;
+    untyped __global__.clop_out_u8(reset?1:0);
+    if(reset)create(i).writeObservation();
+   }
+  }else if(cmd==3){
+   // Diagnostics: sizes of Nape's process-global CbType registries.
+   for(t in [CbType.ANY_BODY,CbType.ANY_SHAPE,CbType.ANY_CONSTRAINT]){
+    var z=t.zpp_inner;
+    untyped __global__.clop_out_u32(z.interactors.length);untyped __global__.clop_out_u32(z.constraints.length);
+    untyped __global__.clop_out_u32(z.listeners.length);untyped __global__.clop_out_u32(z.cbsets.length);
+   }
+  }else if(cmd==4){
+   // Diagnostics: full compacting collection; reports used bytes before/after.
+   var before:Int=untyped __global__.__hxcpp_gc_used_bytes();
+   untyped __global__.__hxcpp_gc_compact();
+   untyped __global__.clop_out_u32(before);untyped __global__.clop_out_u32(untyped __global__.__hxcpp_gc_used_bytes());
+  }else throw "Unknown CLOP native command "+cmd;
+  untyped __global__.clop_out_send();
+ }
+ static function main(){
+  untyped __global__.clop_binary();
+  var args:Array<String>=untyped __global__.__get_args();
+  if(args.length>0)limit=Std.parseInt(args[0]);
+  while(true){
+   var size:Int=untyped __global__.clop_in_packet();
+   if(size<0)break;
+   try handle(size) catch(e:Dynamic){var message=Std.string(e);untyped __global__.clop_out_error(message.__CStr());}
+  }
+  for(w in worlds)if(w!=null)w.dispose();
+ }
+}
