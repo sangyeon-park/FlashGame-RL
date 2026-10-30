@@ -37,7 +37,7 @@ def atomic_torch_save(value, path):
 
 
 def save_checkpoint(path, agent, config, env_config, global_step, iteration, metrics, training_state=None):
-    torch.save(dict(algorithm=config.algorithm, model_state_dict=agent.model.state_dict(),
+    atomic_torch_save(dict(algorithm=config.algorithm, model_state_dict=agent.model.state_dict(),
         optimizer_state_dict=agent.optimizer.state_dict(),
         config=config.to_dict(), env_config=env_config.to_dict(),
         global_step=global_step, iteration=iteration, eval=metrics,

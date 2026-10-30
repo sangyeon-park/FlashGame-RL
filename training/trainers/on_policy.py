@@ -157,6 +157,8 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
         previous_status = checkpoint.get("training_state")
         if previous_status is None:
             previous_status = json.loads((output/"status.json").read_text(encoding="utf-8"))
+        if previous_status.get("resumable") is False:
+            raise ValueError("Checkpoint was saved during an optimizer update; resume from latest.pt instead")
     else:
         if prepared_output:
             if not output.is_dir() or {p.name for p in output.iterdir()} != {'run_support'}:
@@ -463,6 +465,10 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 recent_clears=recent_clears[-50:], random_baseline=baseline)
 
         completed_iterations=start_iteration
+        # Step at which model, optimizer and counters last agreed. Rollouts do not
+        # change the model and, per decision, advance only global_step, so an
+        # interrupt there resumes from this boundary.
+        boundary_step, updating = global_step, False
         try:
             if transfer_provenance is not None:
                 metrics=evaluate(agent.model,env_config)
@@ -489,7 +495,10 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 iteration_global_start = global_step
                 iteration_start = time.perf_counter()
                 if config.anneal_lr:
-                    agent.set_learning_rate(config.learning_rate*(1-iteration/iterations))
+                    # Anneal by budget progress. Under a frame budget, iterations
+                    # is an upper bound (one frame per decision), so iteration/iterations
+                    # would stop near 1-1/repeat. Identical for fixed decision rollouts.
+                    agent.set_learning_rate(config.learning_rate*(1-global_step/effective_total))
                 completed_batches = []
                 rollout_max_q = torch.tensor(max_training_q, device=device,
                                              dtype=env.dtype)
@@ -535,6 +544,8 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                         outcome.episode_returns.to(env.dtype), outcome.episode_score.to(env.dtype),
                         (outcome.transition_frames.to(env.dtype) if outcome.transition_frames is not None
                          else torch.ones_like(done,dtype=env.dtype))), dim=1))
+                # Counters advance from here; they match the model again after the update.
+                updating = True
                 episode_batch = complete_batch.episode_batch if complete_episodes else torch.stack(completed_batches).cpu().numpy()
                 rollout_physical_frames = int(episode_batch[...,4].sum())
                 physical_frames += rollout_physical_frames
@@ -577,7 +588,8 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                 else:
                     episodes += int(episode_batch[..., 0].sum())
                 training_seconds += time.perf_counter()-iteration_start
-                eval_due = (global_step >= next_eval_frame if next_eval_frame else
+                boundary_step, updating = global_step, False
+                eval_due =(global_step >= next_eval_frame if next_eval_frame else
                             (iteration+1)%config.eval_interval==0)
                 is_best = False
                 if eval_due or finished_run:
@@ -649,8 +661,12 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
             write_json(output/"results.json", dict(metadata=metadata, **status,
                                                    random_baseline=baseline))
         except BaseException as error:
+            # A partial optimizer update matches no counters; keep it for inspection only.
+            interrupted_state = (dict(recovery_state(), resumable=False) if updating else
+                                 dict(recovery_state(), global_step=boundary_step))
             save_checkpoint(output/"interrupted.pt", agent, config, env_config,
-                            global_step, status["iteration"], best_eval, recovery_state())
+                            interrupted_state["global_step"], interrupted_state["iteration"],
+                            best_eval, interrupted_state)
             status.update(state="interrupted" if isinstance(error, KeyboardInterrupt)
                           else "failed", error=repr(error))
             write_json(output/"status.json", status)
