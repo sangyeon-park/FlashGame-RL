@@ -107,7 +107,10 @@ class PPOAgent(RolloutAlgorithm):
         else:
             self.transition_frames_buf[step].copy_(transition_frames)
             self._uses_frame_durations = True
-        if final_obs is not None:
+        # Bootstrap values are read only at truncations. On CPU skip the
+        # full-batch critic pass when none occurred; on CUDA the check would
+        # synchronize every frame, so the pass stays unconditional there.
+        if final_obs is not None and (self.device.type != 'cpu' or self.truncated_buf[step].any()):
             self.trunc_bootstrap_values_buf[step].copy_(self.model.get_value(final_obs).flatten())
 
     @torch.no_grad()

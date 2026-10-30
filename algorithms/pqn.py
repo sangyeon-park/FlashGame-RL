@@ -58,8 +58,9 @@ class PQNAgent(RolloutAlgorithm):
         self.truncated_buf[step].copy_(truncated)
         if self.config.num_envs != len(reward):
             raise ValueError("outcome batch size mismatch")
-        # With no time limit there is no need for this extra network pass.
-        if final_obs is not None:
+        # Bootstrap values are read only at truncations; skip the extra network
+        # pass without them. CUDA keeps it to avoid a per-frame synchronization.
+        if final_obs is not None and (self.device.type != 'cpu' or self.truncated_buf[step].any()):
             bootstrap = self.model(final_obs).max(dim=1).values
             self.trunc_bootstrap_values_buf[step].copy_(bootstrap)
 

@@ -152,6 +152,21 @@ class PPOTests(unittest.TestCase):
         torch.testing.assert_close(returns[0], torch.tensor([1.+.99*4., 1.]))
         torch.testing.assert_close(advantages[0], returns[0]-10.)
 
+    def test_cpu_bootstrap_critic_pass_runs_only_with_truncation(self):
+        config = replace(PPOConfig(), num_envs=2, num_steps=2, num_minibatches=1)
+        agent = PPOAgent(config, "cpu")
+        calls = []
+        agent.model.get_value = lambda x: calls.append(len(x)) or x[:, :1]
+        final = torch.tensor([[4., 0., 0.], [5., 0., 0.]])
+        agent.record_outcomes(0, torch.ones(2), torch.zeros(2, dtype=torch.bool),
+                              torch.zeros(2, dtype=torch.bool), final)
+        self.assertEqual(calls, [])
+        agent.record_outcomes(1, torch.ones(2), torch.zeros(2, dtype=torch.bool),
+                              torch.tensor([False, True]), final)
+        # Still one full-batch pass, so truncated rows keep the same values as before.
+        self.assertEqual(calls, [2])
+        torch.testing.assert_close(agent.trunc_bootstrap_values_buf[1], torch.tensor([4., 5.]))
+
     def test_gamma_lambda_one_uses_exact_episode_return_with_finite_timeout(self):
         config=replace(PPOConfig(),num_envs=2,num_steps=4,num_minibatches=1,gamma=1.,gae_lambda=1.)
         agent=PPOAgent(config,'cpu')
