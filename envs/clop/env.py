@@ -22,6 +22,8 @@ class ClopBatch(BatchEnvironment):
         self.slices = []
         self.max_training_distance = 0.
         self.episodes = self.successes = 0
+        # Learning-reward episode sums; the backends report progress sums only.
+        self.learning_returns = np.zeros(num_envs, dtype=np.float64)
         self.hybrid_timing=dict(calls=0,physics_seconds=0.,cuda_controller_with_transfers_seconds=0.,finish_seconds=0.)
         counts = [num_envs//self.worker_count + int(i < num_envs % self.worker_count) for i in range(self.worker_count)]
         offset = 0
@@ -70,6 +72,7 @@ class ClopBatch(BatchEnvironment):
             raise ValueError('CLOP starts from the original initial world only')
         # Physics and controller starts are deterministic; random UI dialogue
         # and particles never affect the exported physical state or reward.
+        self.learning_returns[:] = 0
         if self.fresh:
             self.fresh = False
             return self.initial.clone()
@@ -109,10 +112,17 @@ class ClopBatch(BatchEnvironment):
         self.max_training_distance = max(self.max_training_distance, float(stats[:, 5].max()))
         self.episodes += int(done.sum())
         self.successes += int((done & (stats[:, 7] != 0)).sum())
-        result = StepBatch.from_transition(obs=self._tensor(raw), rewards=self._tensor(stats[:, 0]),
+        rewards, returns = stats[:, 0], stats[:, 4]
+        if self.config.reward_mode == 'speed_squared':
+            # Progress per update, normalised by the target speed: no reward backwards, saturates at 1.
+            rewards = (np.clip(stats[:, 0].astype(np.float64)/self.config.target_speed, 0., 1.)**2*active).astype(np.float32)
+            self.learning_returns += rewards
+            returns = self.learning_returns.astype(np.float32)
+            self.learning_returns[done] = 0
+        result = StepBatch.from_transition(obs=self._tensor(raw), rewards=self._tensor(rewards),
             terminated=self._tensor(terminated), truncated=self._tensor(truncated),
             final_obs=self._tensor(final), episode_frames=self._tensor(stats[:, 3], torch.long),
-            episode_returns=self._tensor(stats[:, 4]), episode_success=self._tensor(stats[:, 7] != 0),
+            episode_returns=self._tensor(returns), episode_success=self._tensor(stats[:, 7] != 0),
             episode_score=self._tensor(stats[:, 6]), transition_frames=self._tensor(active, torch.long))
         result.episode_distance = result.episode_q = self._tensor(stats[:, 5])
         result.velocity = self._tensor(stats[:, 8])
@@ -123,6 +133,7 @@ class ClopBatch(BatchEnvironment):
             'historical original-source Nape compiled to native C++, Flash numeric compatibility' if self.config.backend=='native' else
             'historical original-source Nape on CPU, Flash numeric compatibility'),
             backend=self.config.backend, math=self.config.math,
+            reward_mode=self.config.reward_mode, target_speed=self.config.target_speed,
             gpu_environment_scope=('Horse controller only; Nape collision/constraint physics remains CPU'
                 if self.config.backend=='direct-cuda-controls' else None),game_clock_hz=60,
             flixel_elapsed_seconds_per_update=.016, physics_substeps=8, physics_dt=1/480,

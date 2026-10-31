@@ -61,7 +61,9 @@ class ClopTests(unittest.TestCase):
 
     def test_configuration_rejects_silent_mechanics_changes(self):
         for changes in ({'action_repeat': 2}, {'workers': True}, {'workers': 0},
-                        {'max_episode_steps': 1.5}, {'reward_mode': 'unknown'}):
+                        {'max_episode_steps': 1.5}, {'reward_mode': 'unknown'},
+                        {'reward_mode': 'speed_squared'}, {'reward_mode': 'speed_squared', 'target_speed': 0.},
+                        {'target_speed': .1}, {'reward_mode': 'speed_squared', 'target_speed': .1, 'backend': 'cuda-nape'}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 replace(ClopConfig(), **changes).validate()
 
@@ -99,6 +101,25 @@ class ClopTests(unittest.TestCase):
                 env.close()
         self.assertEqual(sorted(r.count for r in FakeRunner.instances), [1, 2])
         self.assertTrue(all(r.closed for r in FakeRunner.instances))
+
+    def test_speed_squared_reward_and_episode_returns(self):
+        from envs.registry import make_tensor_env
+        FakeRunner.instances.clear()
+        # FakeRunner reports one progress unit per active update.
+        with patch('envs.clop.env.ClopRunner', FakeRunner):
+            env = make_tensor_env('clop', 2, workers=1, max_episode_steps=2, backend='ruffle',
+                                  reward_mode='speed_squared', target_speed=2.)
+            try:
+                env.reset()
+                first = env.step(torch.tensor([0, 1]), active_mask=[True, False])
+                last = env.step(torch.tensor([0, 1]), active_mask=[True, False])
+                after = env.step(torch.tensor([0, 1]), active_mask=[True, True])
+                self.assertEqual(first.rewards.tolist(), [.25, 0.])
+                self.assertEqual(last.episode_returns.tolist(), [.5, 0.])
+                self.assertEqual(last.truncated.tolist(), [True, False])
+                self.assertEqual(after.episode_returns.tolist(), [.25, .25])
+            finally:
+                env.close()
 
     def test_runtime_rejects_invalid_masks_before_transport(self):
         from games.clop.runtime import ClopRunner

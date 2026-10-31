@@ -19,6 +19,11 @@ the Flash SoundTransform pan law. The audio is a reconstruction, not a capture.
 
 Model: live greedy decisions from the recorded game observations; every
 observation is compared bit-for-bit with the training backend in lockstep.
+
+Runtime: the emulator follows the checkpoint's physics. math=desktop runs Ruffle
+desktop (Windows UCRT); math=web runs Ruffle web 0.6.0 (same commit, wasm Rust libm)
+in headless Chrome, where the same bridge's Flash Socket is carried over Ruffle's
+WebSocket socket proxy.
 """
 import argparse
 import hashlib
@@ -43,6 +48,102 @@ from training.checkpoints import checkpoint_env_config
 FFMPEG = Path(r'C:\Program Files\BlueStacks_msi5\ffmpeg.exe')
 FPS, STEP_MS, MAX_ACCUMULATION = 30, 16, 2000/30-1   # FlxGame(…, 60, 30): _step=uint(1000/60)
 WIDTH, HEIGHT, RATE = 640, 480, 44100
+RUFFLE_WEB = PROJECT_ROOT/'.proof-deps/ruffle-web-0.6.0/pkg/package'
+FLASH_PORT = 47021  # only a key in Ruffle's socket-proxy table
+
+
+class RuffleWebRunner(ClopRunner):
+    """The recording bridge in Ruffle web 0.6.0; Flash Socket bytes travel over a WebSocket."""
+
+    def __init__(self, movie, *, limit=18000, log_dir=None):
+        import queue
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from playwright.sync_api import sync_playwright
+        from websockets.sync.server import serve
+        self.num_envs, self.autoreset = 1, False
+        self.process = self.connection = self._pw = self._browser = self._http = self._ws = None
+        self._buffer, self._console, self._closed = bytearray(), [], threading.Event()
+        self.directory = Path(log_dir)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        if not (RUFFLE_WEB/'ruffle.js').exists():
+            raise RuntimeError(f'Ruffle web 0.6.0 is required: {RUFFLE_WEB}')
+        connected = queue.Queue()
+
+        def accept(connection):
+            connected.put(connection)
+            self._closed.wait()
+        try:
+            self._ws = serve(accept, '127.0.0.1', 0, max_size=None, compression=None)
+            threading.Thread(target=self._ws.serve_forever, daemon=True).start()
+            ws_port = self._ws.socket.getsockname()[1]
+            options = dict(url='/clop_record.swf', autoplay='on', unmuteOverlay='hidden', splashScreen=False,
+                           letterbox='off', contextMenu='off', preferredRenderer='wgpu-webgl', openUrlMode='deny',
+                           publicPath='/ruffle/', polyfills=False, logLevel='warn', maxExecutionDuration=120,
+                           parameters=dict(rlPort=str(FLASH_PORT), rlLimit=str(limit), rlReference='1'),
+                           socketProxy=[dict(host='127.0.0.1', port=FLASH_PORT, proxyUrl=f'ws://127.0.0.1:{ws_port}')])
+            page = ('<!doctype html><html><head><meta charset="utf-8"><script src="/ruffle/ruffle.js"></script></head>'
+                    '<body style="margin:0"><script>const p=window.RufflePlayer.newest().createPlayer();'
+                    'p.style.width="640px";p.style.height="480px";document.body.appendChild(p);'
+                    f'p.ruffle().load({json.dumps(options)});</script></body></html>').encode()
+            files = {'/': (page, 'text/html'), '/clop_record.swf': (Path(movie).read_bytes(), 'application/x-shockwave-flash')}
+            for path in RUFFLE_WEB.iterdir():
+                if path.suffix in ('.js', '.wasm'):
+                    files['/ruffle/'+path.name] = (path.read_bytes(), 'application/wasm' if path.suffix == '.wasm' else 'text/javascript')
+
+            class Files(BaseHTTPRequestHandler):
+                def log_message(self, *args):
+                    pass
+
+                def do_GET(self):
+                    data, kind = files.get(self.path.split('?')[0], (b'', 'text/plain'))
+                    self.send_response(200 if data else 404)
+                    self.send_header('Content-Type', kind)
+                    self.send_header('Content-Length', str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+            self._http = ThreadingHTTPServer(('127.0.0.1', 0), Files)
+            threading.Thread(target=self._http.serve_forever, daemon=True).start()
+            self._pw = sync_playwright().start()
+            self._browser = self._pw.chromium.launch(channel='chrome', headless=True,
+                args=['--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
+            tab = self._browser.new_page(viewport={'width': WIDTH, 'height': HEIGHT})
+            tab.on('console', lambda m: self._console.append(f'{m.type}: {m.text}'))
+            tab.goto(f'http://127.0.0.1:{self._http.server_port}/')
+            self.connection = connected.get(timeout=90)
+            self.initial = self._observations(self.request(struct.pack('<III', 0, 1, 0)))
+        except BaseException as error:
+            self.close()
+            raise RuntimeError(f'Ruffle web startup failed: {error}\n'+'\n'.join(self._console[-20:])) from error
+
+    def _read(self, size):
+        while len(self._buffer) < size:
+            message = self.connection.recv(timeout=300)
+            self._buffer += message if isinstance(message, bytes) else message.encode()
+        data = bytes(self._buffer[:size])
+        del self._buffer[:size]
+        return data
+
+    def request(self, data):
+        self.connection.send(struct.pack('<I', len(data))+data)
+        size, = struct.unpack('<I', self._read(4))
+        if size == 0xffffffff:
+            error_size, = struct.unpack('<I', self._read(4))
+            raise RuntimeError(self._read(error_size).decode('utf-8', errors='replace'))
+        return self._read(size)
+
+    def close(self):
+        self._closed.set()
+        for step in (lambda: self.connection and self.connection.close(), lambda: self._browser and self._browser.close(),
+                     lambda: self._pw and self._pw.stop(), lambda: self._ws and self._ws.shutdown(),
+                     lambda: self._http and self._http.shutdown()):
+            try:
+                step()
+            except Exception:
+                pass
+        self.connection = self._browser = self._pw = self._ws = self._http = None
+        if self._console:
+            (self.directory/'console.log').write_text('\n'.join(self._console), encoding='utf-8')
 
 SOUND_CHANNEL = r'''
       public static var rlClockMs:Number = 0;
@@ -264,6 +365,8 @@ def main():
     parser.add_argument('--death-tail', type=float, default=4.5, help='Seconds recorded after a fall (original reset fade)')
     parser.add_argument('--goal-tail', type=float, default=6.0, help='Seconds recorded after reaching the goal')
     parser.add_argument('--restart-tail', type=float, default=1.0, help='Seconds kept after the game restarts itself')
+    parser.add_argument('--runtime', choices=('auto', 'desktop', 'web'), default='auto',
+                        help='Ruffle build; auto follows the checkpoint math (desktop UCRT or web Rust libm)')
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -272,6 +375,7 @@ def main():
     config = checkpoint_env_config(ckpt)
     model = build_model(ckpt['config']).eval()
     model.load_state_dict(ckpt['model_state_dict'])
+    runtime = getattr(config, 'math', 'desktop') if args.runtime == 'auto' else args.runtime
     movie, sound_dir = build_movie(output, args.tools)
     sounds = load_sounds(sound_dir)
     print('recording SWF built; sounds:', sorted(sounds), flush=True)
@@ -284,8 +388,11 @@ def main():
     events, actions, rows = [], [], []
     mismatch_steps, first_mismatch = 0, None
     try:
-        runner = ClopRunner(1, autoreset=False, reference=True, movie=movie,
-                            movie_sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), log_dir=output/'ruffle')
+        if runtime == 'web':
+            runner = RuffleWebRunner(movie, log_dir=output/'ruffle')
+        else:
+            runner = ClopRunner(1, autoreset=False, reference=True, movie=movie,
+                                movie_sha256=hashlib.sha256(movie.read_bytes()).hexdigest(), log_dir=output/'ruffle')
         env = make('clop', config=replace(config, max_episode_steps=config.eval_max_steps))
         obs = runner.initial[0]
         native, _ = env.reset(seed=10001)
@@ -359,7 +466,8 @@ def main():
         names[channel['name']] = names.get(channel['name'], 0)+1
     report = dict(checkpoint=str(args.checkpoint.resolve()), checkpoint_sha256=hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
         original_swf_sha256=ORIGINAL_SHA256, recording_swf_sha256=hashlib.sha256(movie.read_bytes()).hexdigest(),
-        emulator='Ruffle desktop 0.6.0 (cac5c99), the CLOP training reference', model_steps=len(actions), end=end_kind,
+        emulator=('Ruffle web 0.6.0 (cac5c99) in headless Chrome, wasm Rust libm' if runtime == 'web' else
+                  'Ruffle desktop 0.6.0 (cac5c99), Windows UCRT'), checkpoint_math=getattr(config, 'math', 'desktop'), model_steps=len(actions), end=end_kind,
         game_final=rows[-1] if rows else None, backend_lockstep=dict(backend=config.backend, **backend),
         observation_mismatch_steps=mismatch_steps, first_mismatch_step=first_mismatch,
         video_frames=frame, video_seconds=seconds, fps=FPS, sound_plays=names, audio_peak=peak, video=str(video),
