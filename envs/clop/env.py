@@ -31,9 +31,11 @@ class ClopBatch(BatchEnvironment):
             if config.backend=='direct':
                 from games.clop.direct_runtime import DirectRunner
                 runner=DirectRunner
+                options=dict(math=config.math)
             elif config.backend=='native':
                 from games.clop.native_runtime import NativeRunner
                 runner=NativeRunner
+                options=dict(math=config.math)
             elif config.backend=='direct-cuda-controls':
                 from games.clop.direct_runtime import DirectRunner
                 from games.clop.cuda_controls import CudaControls
@@ -120,7 +122,7 @@ class ClopBatch(BatchEnvironment):
         return dict(physics=('original embedded Nape in Ruffle' if self.config.backend=='ruffle' else
             'historical original-source Nape compiled to native C++, Flash numeric compatibility' if self.config.backend=='native' else
             'historical original-source Nape on CPU, Flash numeric compatibility'),
-            backend=self.config.backend,
+            backend=self.config.backend, math=self.config.math,
             gpu_environment_scope=('Horse controller only; Nape collision/constraint physics remains CPU'
                 if self.config.backend=='direct-cuda-controls' else None),game_clock_hz=60,
             flixel_elapsed_seconds_per_update=.016, physics_substeps=8, physics_dt=1/480,

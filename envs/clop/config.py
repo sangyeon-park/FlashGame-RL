@@ -13,6 +13,8 @@ class ClopConfig:
     action_repeat: int = 1
     # Native C++ Nape matches direct bit for bit (games.clop.validate_native) and is faster.
     backend: str = 'native'
+    # Ruffle desktop (Windows UCRT) or Ruffle web (wasm Rust libm) transcendental math.
+    math: str = 'desktop'
 
     @classmethod
     def from_dict(cls,values):
@@ -30,6 +32,10 @@ class ClopConfig:
             raise ValueError('CLOP supports progress reward and one update per action')
         if self.backend not in ('ruffle','direct','native','direct-cuda-controls','cuda-nape'):
             raise ValueError('CLOP backend must be ruffle, direct, native, direct-cuda-controls or cuda-nape')
+        if self.math not in ('desktop', 'web'):
+            raise ValueError('CLOP math must be desktop or web')
+        if self.math == 'web' and self.backend not in ('direct', 'native'):
+            raise ValueError('CLOP web math is available for the direct and native backends')
 
     def to_dict(self):
         return asdict(self)

@@ -18,7 +18,7 @@ class NativeRunner(PipeTransport):
     step=ClopRunner.step
     _transition=ClopRunner._transition
 
-    def __init__(self,num_envs,*,limit=18000,autoreset=True,log_dir=None):
+    def __init__(self,num_envs,*,limit=18000,autoreset=True,log_dir=None,math='desktop'):
         if os.name!='nt':raise RuntimeError('Native CLOP currently requires the validated Windows CRT math backend')
         self.num_envs,self.autoreset=num_envs,autoreset
         self.connection=self.process=None
@@ -37,8 +37,10 @@ class NativeRunner(PipeTransport):
         self.directory=Path(log_dir or tempfile.mkdtemp(prefix='clop-native-'))
         self.directory.mkdir(parents=True,exist_ok=True)
         self.log=open(self.directory/'stderr.log','wb')
+        # desktop: Ruffle desktop's Windows UCRT; web: Ruffle web's wasm Rust libm (sin/cos/acos).
+        if math not in ('desktop','web'):raise ValueError('CLOP math must be desktop or web')
         self.process=subprocess.Popen([str(executable),str(limit)],
-            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.log,bufsize=0,
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.log,bufsize=0,env=dict(os.environ,CLOP_MATH=math),
             creationflags=subprocess.CREATE_NO_WINDOW)
         try:self.initial=self._observations(self.request(struct.pack('<III',0,num_envs,int(autoreset))))
         except BaseException:
