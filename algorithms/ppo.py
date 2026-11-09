@@ -60,6 +60,12 @@ class PPOAgent(RolloutAlgorithm):
         self.last_learning_metrics = {}
         self.valid_buf = (torch.zeros(shape,dtype=torch.bool,device=self.device)
                           if config.complete_episode_rollout else None)
+        self.intrinsic = None
+        if config.intrinsic != 'none':
+            from algorithms.intrinsic import IntrinsicReward
+            self.intrinsic = IntrinsicReward(config, self.device)
+            # s' of each transition: the next rollout observation, or the final one where an episode ended.
+            self.final_obs_buf = torch.zeros_like(self.obs_buf)
 
     @torch.no_grad()
     def begin_complete_batch(self):
@@ -102,6 +108,8 @@ class PPOAgent(RolloutAlgorithm):
         self.rewards_buf[step].copy_(reward)
         self.terminated_buf[step].copy_(terminated)
         self.truncated_buf[step].copy_(truncated)
+        if self.intrinsic is not None and final_obs is not None:
+            self.final_obs_buf[step].copy_(final_obs)
         if transition_frames is None:
             self.transition_frames_buf[step].fill_(1)
         else:
@@ -113,8 +121,19 @@ class PPOAgent(RolloutAlgorithm):
         if final_obs is not None and (self.device.type != 'cpu' or self.truncated_buf[step].any()):
             self.trunc_bootstrap_values_buf[step].copy_(self.model.get_value(final_obs).flatten())
 
+    def next_observations(self, next_obs):
+        following = torch.cat([self.obs_buf[1:], next_obs[None].to(self.obs_buf)])
+        ended = (self.terminated_buf | self.truncated_buf)[..., None]
+        return torch.where(ended, self.final_obs_buf, following)
+
     @torch.no_grad()
     def compute_returns(self, next_obs):
+        if self.intrinsic is not None:
+            shape = self.rewards_buf.shape
+            self.next_obs_buf = self.next_observations(next_obs)
+            bonus = self.intrinsic.rewards(self.obs_buf.reshape(-1, self.config.observation_dim),
+                self.actions_buf.flatten(), self.next_obs_buf.reshape(-1, self.config.observation_dim))
+            self.rewards_buf += bonus.reshape(shape)
         advantages = torch.zeros_like(self.rewards_buf)
         next_value = (torch.zeros(self.config.num_envs,device=self.device) if self.valid_buf is not None
                       else self.model.get_value(next_obs).flatten())
@@ -169,7 +188,9 @@ class PPOAgent(RolloutAlgorithm):
             raise ValueError('Insufficient valid PPO transitions')
         valid_indices=indices.copy() if self.valid_buf is not None else None
         minibatch_size = config.batch_size // config.num_minibatches
-        metrics, auxiliary, grad_norms = [], [], []
+        metrics, auxiliary, grad_norms, intrinsic_metrics = [], [], [], []
+        if self.intrinsic is not None:
+            next_obs = self.next_obs_buf.reshape(-1, config.observation_dim)
         epochs = 0
         for epoch in range(config.update_epochs):
             np.random.shuffle(indices)
@@ -195,6 +216,11 @@ class PPOAgent(RolloutAlgorithm):
                                                    error_if_nonfinite=True).detach())
                 self.optimizer.step()
                 metrics.append(torch.stack((total_loss, *losses[1:], value.detach().mean())).detach())
+            if self.intrinsic is not None:
+                # The bonus network sees the same samples per epoch in fewer, larger minibatches (one
+                # update costs about as much at 512 samples as at 128 on the GPU).
+                for chunk in np.array_split(np.random.permutation(indices), max(1, len(indices)//512)):
+                    intrinsic_metrics.append(self.intrinsic.update(obs[chunk], actions[chunk], next_obs[chunk]))
             epochs = epoch+1
             # Match CleanRL's last-minibatch KL check at each epoch boundary.
             if config.target_kl is not None and losses[5].item() > config.target_kl:
@@ -225,6 +251,10 @@ class PPOAgent(RolloutAlgorithm):
             reg, real, imaginary = torch.stack(auxiliary).mean(0).cpu().tolist()
             result.update(sigreg_loss=reg, sigreg_real_loss=real,
                 sigreg_imaginary_loss=imaginary, sigreg_weighted_loss=config.sigreg_lambda*reg)
+        if intrinsic_metrics:
+            for key in intrinsic_metrics[0]:
+                result[key] = float(torch.stack([m[key] for m in intrinsic_metrics]).mean())
+            result.update({key: float(value) for key, value in self.intrinsic.last_metrics.items()})
         self.last_learning_metrics = result
         return result["total_loss"], result["mean_value"]
 

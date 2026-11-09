@@ -44,7 +44,7 @@ def evaluate_game(model, config, *, random_policy=False, seed=10001):
                 episodes=rows, scope='registered-game original-start generic discrete evaluation')
 
 
-def train(config, env_config, total_timesteps, output, device='cpu', *, memory_gate=None, resume_from=None):
+def train(config, env_config, total_timesteps, output, device='cpu', *, memory_gate=None, resume_from=None, init_from=None):
     """Reuse existing PQN/PPO mathematics without game-specific state access.
 
     Contract: fixed rollouts, discrete actions, one physical frame per decision,
@@ -99,6 +99,14 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
         if not 0<resume['global_step']<total_timesteps:raise ValueError('Resume checkpoint is outside the requested budget')
         agent.model.load_state_dict(resume['model_state_dict'],strict=True)
         agent.optimizer.load_state_dict(resume['optimizer_state_dict'])
+    init = None
+    if init_from is not None:
+        # Warm start: policy weights only; fresh optimizer, step count, schedule and evaluation history.
+        import hashlib
+        if resume is not None:raise ValueError('init_from and resume_from are exclusive')
+        init_from=Path(init_from);init=torch.load(init_from,map_location=device,weights_only=False)
+        if init['config']!=config.to_dict():raise ValueError('Warm start requires identical learner configuration')
+        agent.model.load_state_dict(init['model_state_dict'],strict=True)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     metadata = dict(config=config.to_dict(), env_config=env_config.to_dict(),
@@ -106,6 +114,9 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                     scope='registered-game generic fixed-rollout trainer')
     from runtime.model_hash import model_hash
     metadata['initial_model_sha256'] = model_hash(agent.model)
+    if init is not None:
+        metadata['init_from']=dict(checkpoint=str(init_from.resolve()),sha256=hashlib.sha256(init_from.read_bytes()).hexdigest(),
+            global_step=init['global_step'],env_config=init['env_config'],model_sha256=model_hash(agent.model),optimizer_restored=False)
     if resume is not None:
         metadata['resume']=dict(checkpoint=str(resume_from.resolve()),sha256=hashlib.sha256(resume_from.read_bytes()).hexdigest(),
             global_step=resume['global_step'],iteration=resume['iteration'],model_sha256=model_hash(agent.model),
@@ -162,6 +173,7 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
     try:
         env = make_tensor_env(env_config.game, config.num_envs, device, config=env_config, seed=config.seed)
         policy_update = getattr(env, 'update_training_policy', None)
+        on_global_step = getattr(env, 'on_global_step', None)
         if policy_update is not None:
             policy_update(agent.model, iteration=0)
         obs = env.reset(seed=config.seed)
@@ -181,6 +193,7 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                 if config.anneal_lr:
                     agent.optimizer.param_groups[0]['lr'] = config.learning_rate*(1-(iteration-1)/(total_timesteps//config.batch_size))
                 cuda_episode_records = [] if torch.device(device).type == 'cuda' else None
+                combo_records=[]
                 for t in range(config.num_steps):
                     if config.algorithm == 'pqn':
                         epsilon = linear_schedule(config.start_epsilon, config.final_epsilon, config.exploration_fraction*total_timesteps, step)
@@ -194,7 +207,11 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                     agent.record_outcomes(t, outcome.rewards, learning_terminated, outcome.truncated, outcome.final_obs)
                     obs = outcome.obs
                     step += config.num_envs
+                    if on_global_step is not None:
+                        on_global_step(step)
                     done = outcome.terminated | outcome.truncated
+                    if getattr(outcome,'combo_counts',None) is not None:
+                        combo_records.append((step,done,outcome.combo_counts,outcome.combo_bonus,outcome.episode_success))
                     if cuda_episode_records is not None:
                         # Keep fixed-size arrays on device; masked selection also
                         # synchronizes CUDA if performed inside the frame loop.
@@ -208,6 +225,14 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
                         for value in returns[done.astype(bool)]:
                             writer.add_scalar('train/episode_return',float(value),
                                 step-(config.num_steps-1-t)*config.num_envs)
+                for at,done,counts,bonus,success in combo_records:
+                    # Training-episode combo mix (sampled policy), one point per finished episode.
+                    done=done.cpu();names=getattr(env,'combo_families',None) or [str(k) for k in range(counts.shape[1])]
+                    for i in torch.nonzero(done).flatten().tolist():
+                        c=counts[i].double().cpu();p=c[c>0]/max(1.0,float(c.sum()))
+                        writer.add_scalar('combo/effective_families',float(torch.exp(-(p*p.log()).sum())) if len(p) else 0.0,at)
+                        writer.add_scalar('combo/bonus',float(bonus[i]),at);writer.add_scalar('combo/success',float(success[i]),at)
+                        for name,value in zip(names,c.tolist()):writer.add_scalar('combo/count_'+name,value,at)
                 agent.learn(agent.compute_returns(obs))
                 if track_finish_time and iteration == start_iteration+1:
                     save('latest.pt',None)

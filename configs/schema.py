@@ -119,6 +119,10 @@ class PPOConfig:
     sigreg_num_slices: int = 16
     sigreg_num_t: int = 8
     sigreg_t_max: float = 5.0
+    # Exploration bonus added to the game reward (algorithms/intrinsic.py): 'none', 'rnd', 'icm' or
+    # 'icm_ln' (ICM with LayerNorm on its features).
+    intrinsic: str = "none"
+    intrinsic_coef: float = 0.0
     observation_dim: int = 3
     action_dim: int = 3
 
@@ -127,6 +131,12 @@ class PPOConfig:
         return self.num_envs * self.num_steps
 
     def validate(self):
+        if self.intrinsic not in ("none", "rnd", "icm", "icm_ln"):
+            raise ValueError("intrinsic must be none, rnd, icm or icm_ln")
+        if (self.intrinsic != "none") != (math.isfinite(self.intrinsic_coef) and self.intrinsic_coef > 0):
+            raise ValueError("intrinsic_coef must be positive exactly when an intrinsic bonus is selected")
+        if self.intrinsic != "none" and self.complete_episode_rollout:
+            raise ValueError("intrinsic bonuses support fixed rollouts only")
         if self.algorithm != "ppo" or self.optimizer not in ("adam", "adamw", "kron"):
             raise ValueError("Invalid PPO algorithm or optimizer")
         if self.network_architecture != "shared":
