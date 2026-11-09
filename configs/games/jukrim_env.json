@@ -1,0 +1,9 @@
+{
+  "game": "jukrim",
+  "workers": 10,
+  "max_episode_steps": 5000,
+  "eval_max_steps": 5000,
+  "eval_episodes": 8,
+  "eval_policy": "sampled",
+  "seed": 1
+}

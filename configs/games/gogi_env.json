@@ -1,0 +1,9 @@
+{
+  "game": "gogi",
+  "workers": 10,
+  "max_episode_steps": 3000,
+  "eval_max_steps": 3000,
+  "eval_episodes": 8,
+  "eval_policy": "sampled",
+  "seed": 1
+}

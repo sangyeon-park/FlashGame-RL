@@ -174,6 +174,11 @@ register_game(DadGame())
 from envs.fancypants import FancyGame
 register_game(FancyGame())
 
+from envs.kflash import KFlashGame
+from games.kflash.runtime import GAMES as _KFLASH_GAMES
+for _game in _KFLASH_GAMES:
+    register_game(KFlashGame(_game))
+
 def game_spec(game):
     for spec in GAMES.values():
         if game in (spec.id, spec.gym_id, spec.id.replace('-', '_')):
