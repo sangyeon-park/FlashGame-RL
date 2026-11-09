@@ -1,0 +1,105 @@
+{
+ "variant": "original",
+ "rallies": 300000,
+ "wins": {
+  "left": 221108,
+  "right": 78839
+ },
+ "byServer": {
+  "left": {
+   "serves": 221108,
+   "serverWins": 160359
+  },
+  "right": {
+   "serves": 78839,
+   "serverWins": 18090
+  }
+ },
+ "frames": 229617187,
+ "hyperFrames": 2328709,
+ "hyperRallies": 260556,
+ "powerHitBallFrames": 49237605,
+ "longest": 15000,
+ "truncated": 53,
+ "lengthBuckets": {
+  "400-799": 110954,
+  "800-1599": 76721,
+  "200-399": 72608,
+  "1600+": 26161,
+  "100-199": 13556
+ },
+ "landingPredictions": 299947,
+ "landingWrong": 0,
+ "landingSide": {
+  "left": 78839,
+  "right": 221108
+ },
+ "boldness": {
+  "L2": [
+   59839,
+   43782
+  ],
+  "R1": [
+   59864,
+   11115
+  ],
+  "R0": [
+   59905,
+   9596
+  ],
+  "L0": [
+   59729,
+   46905
+  ],
+  "L1": [
+   60321,
+   41916
+  ],
+  "R2": [
+   60234,
+   19122
+  ],
+  "R4": [
+   59954,
+   20941
+  ],
+  "R3": [
+   59990,
+   18065
+  ],
+  "L4": [
+   59769,
+   43170
+  ],
+  "L3": [
+   60289,
+   45335
+  ]
+ },
+ "landingX": {
+  "min": 20,
+  "max": 432,
+  "beyondPlayerReachRight": 68884
+ },
+ "leftWinRate": 0.7371568977185969,
+ "serverWinRate": {
+  "left": 0.7252519130922445,
+  "right": 0.2294549651822068
+ },
+ "hyperFrameShare": 0.010141701631420126,
+ "hyperRallyShare": 0.86852,
+ "meanRallyFrames": 765.3906233333333,
+ "landingWrongShare": 0,
+ "boldnessWinRate": {
+  "L0": 0.7853,
+  "L1": 0.6949,
+  "L2": 0.7317,
+  "L3": 0.752,
+  "L4": 0.7223,
+  "R0": 0.1602,
+  "R1": 0.1857,
+  "R2": 0.3175,
+  "R3": 0.3011,
+  "R4": 0.3493
+ }
+}

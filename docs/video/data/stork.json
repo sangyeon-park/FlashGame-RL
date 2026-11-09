@@ -1,0 +1,434 @@
+{
+ "no_input": {
+  "frames": 39,
+  "metres": 0
+ },
+ "always_left": {
+  "frames": 15,
+  "metres": 0
+ },
+ "always_right": {
+  "frames": 11,
+  "metres": 0
+ },
+ "tap_table": [
+  {
+   "tap_ms": 10,
+   "frames_low": 0,
+   "p_low": 0.7,
+   "frames_high": 1,
+   "p_high": 0.3
+  },
+  {
+   "tap_ms": 16,
+   "frames_low": 0,
+   "p_low": 0.52,
+   "frames_high": 1,
+   "p_high": 0.48
+  },
+  {
+   "tap_ms": 20,
+   "frames_low": 0,
+   "p_low": 0.4,
+   "frames_high": 1,
+   "p_high": 0.6
+  },
+  {
+   "tap_ms": 30,
+   "frames_low": 0,
+   "p_low": 0.1,
+   "frames_high": 1,
+   "p_high": 0.9
+  },
+  {
+   "tap_ms": 33.34,
+   "frames_low": 1,
+   "p_low": 1.0,
+   "frames_high": 2,
+   "p_high": 0.0
+  },
+  {
+   "tap_ms": 40,
+   "frames_low": 1,
+   "p_low": 0.8,
+   "frames_high": 2,
+   "p_high": 0.2
+  },
+  {
+   "tap_ms": 50,
+   "frames_low": 1,
+   "p_low": 0.5,
+   "frames_high": 2,
+   "p_high": 0.5
+  },
+  {
+   "tap_ms": 60,
+   "frames_low": 1,
+   "p_low": 0.2,
+   "frames_high": 2,
+   "p_high": 0.8
+  },
+  {
+   "tap_ms": 66.67,
+   "frames_low": 2,
+   "p_low": 1.0,
+   "frames_high": 3,
+   "p_high": 0.0
+  },
+  {
+   "tap_ms": 80,
+   "frames_low": 2,
+   "p_low": 0.6,
+   "frames_high": 3,
+   "p_high": 0.4
+  },
+  {
+   "tap_ms": 100,
+   "frames_low": 3,
+   "p_low": 1.0,
+   "frames_high": 4,
+   "p_high": 0.0
+  },
+  {
+   "tap_ms": 120,
+   "frames_low": 3,
+   "p_low": 0.4,
+   "frames_high": 4,
+   "p_high": 0.6
+  }
+ ],
+ "difficulty": [
+  {
+   "q": 1,
+   "frame": 0,
+   "minutes": 0.0,
+   "distance_m": -0.0,
+   "walk_speed_m_per_s": 0.491,
+   "one_frame_tap_deg_per_s": 30.0,
+   "efold_ms": 577.4,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 1.5,
+   "frame": 250,
+   "minutes": 0.14,
+   "distance_m": 5.1,
+   "walk_speed_m_per_s": 0.736,
+   "one_frame_tap_deg_per_s": 45.0,
+   "efold_ms": 471.4,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 2,
+   "frame": 500,
+   "minutes": 0.28,
+   "distance_m": 12.2,
+   "walk_speed_m_per_s": 0.982,
+   "one_frame_tap_deg_per_s": 60.0,
+   "efold_ms": 408.2,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 3,
+   "frame": 1000,
+   "minutes": 0.56,
+   "distance_m": 32.7,
+   "walk_speed_m_per_s": 1.473,
+   "one_frame_tap_deg_per_s": 90.0,
+   "efold_ms": 333.3,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 5,
+   "frame": 2000,
+   "minutes": 1.11,
+   "distance_m": 98.1,
+   "walk_speed_m_per_s": 2.455,
+   "one_frame_tap_deg_per_s": 150.0,
+   "efold_ms": 258.2,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 10,
+   "frame": 4500,
+   "minutes": 2.5,
+   "distance_m": 404.8,
+   "walk_speed_m_per_s": 4.909,
+   "one_frame_tap_deg_per_s": 300.0,
+   "efold_ms": 182.6,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 20,
+   "frame": 9500,
+   "minutes": 5.28,
+   "distance_m": 1631.8,
+   "walk_speed_m_per_s": 9.818,
+   "one_frame_tap_deg_per_s": 600.0,
+   "efold_ms": 129.1,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 50,
+   "frame": 24500,
+   "minutes": 13.61,
+   "distance_m": 10222.0,
+   "walk_speed_m_per_s": 24.545,
+   "one_frame_tap_deg_per_s": 1500.0,
+   "efold_ms": 81.6,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 100,
+   "frame": 49500,
+   "minutes": 27.5,
+   "distance_m": 40902.6,
+   "walk_speed_m_per_s": 49.091,
+   "one_frame_tap_deg_per_s": 3000.0,
+   "efold_ms": 57.7,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 180,
+   "frame": 89500,
+   "minutes": 49.72,
+   "distance_m": 132537.0,
+   "walk_speed_m_per_s": 88.364,
+   "one_frame_tap_deg_per_s": 5400.0,
+   "efold_ms": 43.0,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 190,
+   "frame": 94500,
+   "minutes": 52.5,
+   "distance_m": 147673.1,
+   "walk_speed_m_per_s": 93.273,
+   "one_frame_tap_deg_per_s": 5700.0,
+   "efold_ms": 41.9,
+   "torque_share_at_edge": 0.267
+  },
+  {
+   "q": 360,
+   "frame": 179500,
+   "minutes": 99.72,
+   "distance_m": 530168.9,
+   "walk_speed_m_per_s": 176.727,
+   "one_frame_tap_deg_per_s": 10800.0,
+   "efold_ms": 30.4,
+   "torque_share_at_edge": 0.267
+  }
+ ],
+ "collapse": [
+  {
+   "q": 180.0,
+   "frame": 89500,
+   "minutes": 49.7,
+   "distance_m": 132537,
+   "next_angle": {
+    "left": -161.0,
+    "none": 19.0,
+    "right": -161.0
+   }
+  },
+  {
+   "q": 360.0,
+   "frame": 179500,
+   "minutes": 99.7,
+   "distance_m": 530169,
+   "next_angle": {
+    "left": 25.0,
+    "none": 25.0,
+    "right": 25.0
+   }
+  },
+  {
+   "q": 540.0,
+   "frame": 269500,
+   "minutes": 149.7,
+   "distance_m": 1192892,
+   "next_angle": {
+    "left": -149.0,
+    "none": 31.0,
+    "right": -149.0
+   }
+  },
+  {
+   "q": 720.0,
+   "frame": 359500,
+   "minutes": 199.7,
+   "distance_m": 2120706,
+   "next_angle": {
+    "left": 37.0,
+    "none": 37.0,
+    "right": 37.0
+   }
+  }
+ ],
+ "one_frame_error": [
+  {
+   "q": 1,
+   "seconds": 0.0,
+   "distance_m": -0.0,
+   "one_frame_error_deg": 17.3
+  },
+  {
+   "q": 2,
+   "seconds": 16.7,
+   "distance_m": 12.2,
+   "one_frame_error_deg": 24.5
+  },
+  {
+   "q": 3,
+   "seconds": 33.3,
+   "distance_m": 32.7,
+   "one_frame_error_deg": 30.0
+  },
+  {
+   "q": 5,
+   "seconds": 66.7,
+   "distance_m": 98.1,
+   "one_frame_error_deg": 38.7
+  },
+  {
+   "q": 10,
+   "seconds": 150.0,
+   "distance_m": 404.8,
+   "one_frame_error_deg": 54.8
+  },
+  {
+   "q": 15,
+   "seconds": 233.3,
+   "distance_m": 916.0,
+   "one_frame_error_deg": 67.1
+  },
+  {
+   "q": 21.33,
+   "seconds": 338.8,
+   "distance_m": 1856.6,
+   "one_frame_error_deg": 80.0
+  },
+  {
+   "q": 30,
+   "seconds": 483.3,
+   "distance_m": 3677.0,
+   "one_frame_error_deg": 94.9
+  },
+  {
+   "q": 40.33,
+   "seconds": 655.5,
+   "distance_m": 6648.8,
+   "one_frame_error_deg": 110.0
+  },
+  {
+   "q": 50,
+   "seconds": 816.7,
+   "distance_m": 10222.0,
+   "one_frame_error_deg": 122.5
+  },
+  {
+   "q": 100,
+   "seconds": 1650.0,
+   "distance_m": 40902.6,
+   "one_frame_error_deg": 173.2
+  }
+ ],
+ "human_model": [
+  {
+   "label": "frame-exact finger, no delay (control)",
+   "k": 0.2,
+   "median_m": 20707.2,
+   "p10_m": 5164.0,
+   "p90_m": 36758.8,
+   "max_m": 39438.3,
+   "latency_ms": 0,
+   "tap_ms": 33.34,
+   "tap_sigma_ms": 0,
+   "gap_ms": 33.34
+  },
+  {
+   "label": "frame-exact finger, one tap per 3 frames",
+   "k": 0.65,
+   "median_m": 8955.6,
+   "p10_m": 2182.8,
+   "p90_m": 15588.2,
+   "max_m": 15588.2,
+   "latency_ms": 0,
+   "tap_ms": 33.34,
+   "tap_sigma_ms": 0,
+   "gap_ms": 100
+  },
+  {
+   "label": "no delay, 50 ms tap +-8",
+   "k": 0.5,
+   "median_m": 1315.3,
+   "p10_m": 604.3,
+   "p90_m": 2539.5,
+   "max_m": 3254.5,
+   "latency_ms": 0,
+   "tap_ms": 50,
+   "tap_sigma_ms": 8,
+   "gap_ms": 100
+  },
+  {
+   "label": "no delay, 80 ms tap +-15",
+   "k": 0.8,
+   "median_m": 668.2,
+   "p10_m": 473.0,
+   "p90_m": 951.7,
+   "max_m": 1110.1,
+   "latency_ms": 0,
+   "tap_ms": 80,
+   "tap_sigma_ms": 15,
+   "gap_ms": 130
+  },
+  {
+   "label": "200 ms delay, frame-exact tap",
+   "k": 0.8,
+   "median_m": 6978.8,
+   "p10_m": 2326.6,
+   "p90_m": 6978.8,
+   "max_m": 6978.8,
+   "latency_ms": 200,
+   "tap_ms": 33.34,
+   "tap_sigma_ms": 0,
+   "gap_ms": 33.34
+  },
+  {
+   "label": "200 ms delay, 50 ms tap +-8",
+   "k": 0.65,
+   "median_m": 106.7,
+   "p10_m": 84.9,
+   "p90_m": 133.7,
+   "max_m": 175.9,
+   "latency_ms": 200,
+   "tap_ms": 50,
+   "tap_sigma_ms": 8,
+   "gap_ms": 100
+  },
+  {
+   "label": "200 ms delay, 80 ms tap +-15",
+   "k": 1.0,
+   "median_m": 115.6,
+   "p10_m": 64.9,
+   "p90_m": 166.1,
+   "max_m": 201.3,
+   "latency_ms": 200,
+   "tap_ms": 80,
+   "tap_sigma_ms": 15,
+   "gap_ms": 130
+  },
+  {
+   "label": "250 ms delay, 100 ms tap +-20",
+   "k": 0.8,
+   "median_m": 84.9,
+   "p10_m": 47.6,
+   "p90_m": 130.5,
+   "max_m": 153.0,
+   "latency_ms": 250,
+   "tap_ms": 100,
+   "tap_sigma_ms": 20,
+   "gap_ms": 160
+  }
+ ]
+}
