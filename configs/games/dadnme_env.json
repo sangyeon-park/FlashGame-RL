@@ -1,0 +1,10 @@
+{
+  "game": "dadnme",
+  "backend": "native",
+  "workers": 6,
+  "max_episode_steps": 20000,
+  "eval_max_steps": 20000,
+  "eval_episodes": 2,
+  "action_repeat": 2,
+  "seed": 1
+}
