@@ -9,6 +9,7 @@ A Gymnasium-compatible benchmark for learning state-based game policies, with na
 | `qwop` | Original HTML5 JavaScript / Box2D in Chrome | 253 | 16 |
 | `pikachu-volleyball` | Pinned original web JavaScript physics in Node.js | 36 | 18 |
 | `clop` | Original-source Nape on CPU (Node or bit-identical native C++); experimental complete CUDA physics | 358 | 16 |
+| `fancypants` | Original Fancy Pants World 1 AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 1127 | 18 |
 
 Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
 

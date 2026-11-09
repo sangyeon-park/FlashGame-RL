@@ -133,6 +133,20 @@ class PikachuLeftCourtDefinition(PikachuRightCourtDefinition):
 
 register_model(PikachuLeftCourtDefinition())
 
+
+class FancyCNNDefinition(ModelDefinition):
+    name='fancypants_cnn'
+    supported_algorithms=('ppo',)
+
+    def build(self,config):
+        if config.get('network_architecture','shared')!='shared':
+            raise ValueError('Fancy Pants CNN is a shared actor-critic trunk')
+        from models.fancypants import FancyCNNActorCritic
+        return FancyCNNActorCritic(config['hidden_size'],config.get('observation_dim'),config.get('action_dim',18))
+
+
+register_model(FancyCNNDefinition())
+
 def model_definition(name, algorithm):
     if name not in MODELS: raise ValueError(f'Unknown model {name!r}; choose from {tuple(MODELS)}')
     definition = MODELS[name]

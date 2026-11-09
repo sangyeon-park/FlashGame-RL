@@ -171,6 +171,9 @@ register_game(ClopGame())
 from envs.dadnme import DadGame
 register_game(DadGame())
 
+from envs.fancypants import FancyGame
+register_game(FancyGame())
+
 def game_spec(game):
     for spec in GAMES.values():
         if game in (spec.id, spec.gym_id, spec.id.replace('-', '_')):
