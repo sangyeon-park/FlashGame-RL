@@ -1,0 +1,249 @@
+[
+  {
+    "game": "walk-the-stork",
+    "version": null,
+    "algorithm": "PPO",
+    "record": "78,010 m before falling (one deterministic model-only episode from the original start)",
+    "files": [
+      {
+        "file": "checkpoints/walk-the-stork/best.pt",
+        "source": "runs/walk-the-stork/ppo_20261004_172455_888865/best.pt",
+        "bytes": 826897,
+        "sha256": "3f375d824c3b6182715bf54b918289e92cde8aca1e822a4cd0bd737635d9f9a5",
+        "global_step": 24985600,
+        "model": null,
+        "saved_game": "walk-the-stork"
+      }
+    ]
+  },
+  {
+    "game": "struggling",
+    "version": null,
+    "algorithm": "PQN",
+    "record": "clear rate 0.9375 (15/16 evaluation patterns)",
+    "files": [
+      {
+        "file": "checkpoints/struggling/best.pt",
+        "source": "runs/struggling/pqn_20261004_163538_905540/best.pt",
+        "bytes": 1339361,
+        "sha256": "126b6909ed1d71bfb189c45558b70bd05430dacba8da5408f881cebfdcdc5cca",
+        "global_step": 27852800,
+        "model": null,
+        "saved_game": "struggling"
+      }
+    ]
+  },
+  {
+    "game": "qwop",
+    "version": "html",
+    "algorithm": "PPO",
+    "record": "100 m clean finish in 41.20 s game time (seed 10001); recorded in the original game",
+    "files": [
+      {
+        "file": "checkpoints/qwop/html/best.pt",
+        "source": "runs/qwop/ppo_speed_20261016_retry_square0_s2_seed2/best_fast.pt",
+        "bytes": 4844159,
+        "sha256": "2fd38e7ea16e0bd552d7ab385ce56ca85a00b7a8ca1a454beb5eae412be64c98",
+        "global_step": 29900800,
+        "model": "mlp",
+        "saved_game": "qwop"
+      }
+    ]
+  },
+  {
+    "game": "qwop",
+    "version": "flash",
+    "algorithm": "PPO",
+    "record": "100 m clean finish in 51.13 s game time (seed 10001), original Flash physics",
+    "files": [
+      {
+        "file": "checkpoints/qwop/flash/best.pt",
+        "source": "runs/qwop-flash/ppo_html5_record_seed2_direct_scratch_20261020_112241/best_fast.pt",
+        "bytes": 4848763,
+        "sha256": "6e4265672d3604dc410b1a3918a9474b755e83eec09c758f4e996ba82418793b",
+        "global_step": 25804800,
+        "model": "mlp",
+        "saved_game": "qwop-flash"
+      }
+    ]
+  },
+  {
+    "game": "pikachu-volleyball",
+    "version": null,
+    "algorithm": "PPO (CUDA self-play, iteration 1280)",
+    "record": "won 20/20 local matches against the website models (left v5 / right v6) and 10/10 official website matches",
+    "files": [
+      {
+        "file": "checkpoints/pikachu-volleyball/best_left.pt",
+        "source": "runs/pikachu-volleyball/ppo_cuda_selfplay_10min_continue_20261024_152653/best_left.pt",
+        "bytes": 7293833,
+        "sha256": "3cbc97d939b2cea083029eb8b1e7d241fea0aec4c53af1958225e3a3ecf69a33",
+        "global_step": 5368709120,
+        "model": "pikachu_left_court",
+        "saved_game": "pikachu-volleyball"
+      },
+      {
+        "file": "checkpoints/pikachu-volleyball/best_right.pt",
+        "source": "runs/pikachu-volleyball/ppo_cuda_selfplay_10min_continue_20261024_152653/best_right.pt",
+        "bytes": 7293875,
+        "sha256": "010e8235a3af671e853f9d492e2b1f384309ebc03efe25184a18c86fa0b4b08e",
+        "global_step": 5368709120,
+        "model": "pikachu_right_court",
+        "saved_game": "pikachu-volleyball"
+      }
+    ]
+  },
+  {
+    "game": "clop",
+    "version": null,
+    "algorithm": "PPO (math=web, speed-squared reward)",
+    "record": "finishes the course in 2,400 frames (evaluation clear rate 1.0)",
+    "files": [
+      {
+        "file": "checkpoints/clop/best.pt",
+        "source": "runs/clop/ppo_web_speed2_20261031_173011/best.pt",
+        "bytes": 5484224,
+        "sha256": "1fd6ed9280f7b237170709b92a200b607bc8d004d12b8e1d08fdef11b42264be",
+        "global_step": 29491200,
+        "model": "mlp",
+        "saved_game": "clop"
+      }
+    ]
+  },
+  {
+    "game": "dadnme",
+    "version": null,
+    "algorithm": "PPO (combo_v5, horse enemy, prefix ladder)",
+    "record": "greedy 8/10 clears (203-227 s) using 8 combo families",
+    "files": [
+      {
+        "file": "checkpoints/dadnme/best.pt",
+        "source": "runs/dadnme/ppo_combo_v5_len0.5_clear30_prefix1_ladder_horse_warm_20261103_064500/best.pt",
+        "bytes": 5799488,
+        "sha256": "454c70460c083c98557d95cdafb79eea1ac4d904a905554751a03597062a0c28",
+        "global_step": 12288000,
+        "model": "mlp",
+        "saved_game": "dadnme"
+      }
+    ]
+  },
+  {
+    "game": "fancypants",
+    "version": null,
+    "algorithm": "PPO + RND (fancypants_cnn, route reward)",
+    "record": "best in-training evaluation (route progress 3.21): reaches Bonus4, World 1 not cleared",
+    "files": [
+      {
+        "file": "checkpoints/fancypants/best.pt",
+        "source": "runs/fancypants/ppo_fancypants_cnn_route_rnd_20261106_154037/best.pt",
+        "bytes": 14536120,
+        "sha256": "ec309552817f1b562ad6742a2dd9823d48d8e37bf735b543b819003112525bf4",
+        "global_step": 32768000,
+        "model": "fancypants_cnn",
+        "saved_game": "fancypants"
+      }
+    ]
+  },
+  {
+    "game": "ramen",
+    "version": null,
+    "algorithm": "PPO",
+    "record": "wins, 15,000 won",
+    "files": [
+      {
+        "file": "checkpoints/ramen/best.pt",
+        "source": "runs/ramen/ppo_20261109_012657/best.pt",
+        "bytes": 3801216,
+        "sha256": "53bb267c44ea58938d55a3b7a8c1fe76786b5c2bee9d9f75d20c891382b88ec1",
+        "global_step": 8192000,
+        "model": "mlp",
+        "saved_game": "ramen"
+      }
+    ]
+  },
+  {
+    "game": "mandu",
+    "version": null,
+    "algorithm": "PPO",
+    "record": "success rate 1.0",
+    "files": [
+      {
+        "file": "checkpoints/mandu/best.pt",
+        "source": "runs/mandu/ppo_20261109_162612/best.pt",
+        "bytes": 3653952,
+        "sha256": "bbc5ac56869d8e00915ecc052c633a20869a3baded47851f03aa670b0bee797e",
+        "global_step": 8192000,
+        "model": "mlp",
+        "saved_game": "mandu"
+      }
+    ]
+  },
+  {
+    "game": "nunbit",
+    "version": null,
+    "algorithm": "PPO",
+    "record": "success rate 1.0, mean 117,323 points",
+    "files": [
+      {
+        "file": "checkpoints/nunbit/best.pt",
+        "source": "runs/nunbit/ppo_20261109_124018/best.pt",
+        "bytes": 3850304,
+        "sha256": "f98d322271a82708eac74fda04ecad582071c6b368229eec7a43ccbd7ec1f733",
+        "global_step": 4096000,
+        "model": "mlp",
+        "saved_game": "nunbit"
+      }
+    ]
+  },
+  {
+    "game": "jukrim",
+    "version": null,
+    "algorithm": "PPO",
+    "record": "survives 10.1 s on average (reference bot 7-9 s)",
+    "files": [
+      {
+        "file": "checkpoints/jukrim/best.pt",
+        "source": "runs/jukrim/ppo_20261109_191251/best.pt",
+        "bytes": 3733568,
+        "sha256": "8445db2566c06b00312e074a85f1501b6386fcd36f8950079106cbba8f60744e",
+        "global_step": 10240000,
+        "model": "mlp",
+        "saved_game": "jukrim"
+      }
+    ]
+  },
+  {
+    "game": "gogi",
+    "version": null,
+    "algorithm": "PPO (reward v4, warm start); sampled actions",
+    "record": "clears 8/8 evaluation games with sampled actions, mean 52,798 points (argmax does not clear)",
+    "files": [
+      {
+        "file": "checkpoints/gogi/best.pt",
+        "source": "runs/gogi/ppo_warm_20261110_075832/best.pt",
+        "bytes": 4354304,
+        "sha256": "123efb2d0086b428908db879f07ad42bf9de45e0bc5f8fd9d166bb3fea6a037e",
+        "global_step": 10240000,
+        "model": "mlp",
+        "saved_game": "gogi"
+      }
+    ]
+  },
+  {
+    "game": "lemonade",
+    "version": null,
+    "algorithm": "PPO",
+    "record": "reaches the end of the story in 8/8 games (14 points)",
+    "files": [
+      {
+        "file": "checkpoints/lemonade/best.pt",
+        "source": "runs/lemonade/ppo_20261110_035247/best.pt",
+        "bytes": 3340416,
+        "sha256": "16ea3639dab9eb4c172ae76e8decc04e21e8ef1b89240120b9129262f4717c5b",
+        "global_step": 4096000,
+        "model": "mlp",
+        "saved_game": "lemonade"
+      }
+    ]
+  }
+]
