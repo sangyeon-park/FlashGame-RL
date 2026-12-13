@@ -18,6 +18,37 @@ A game with several versions keeps one game ID: choose the version with `--versi
 
 Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
 
+## Best models
+
+Each clip is the best checkpoint of that game playing the **original game** (original SWF in Ruffle, or the original web build), driven by the same actions as in the simulator. Click a clip for how the game works, its goal and the MDP.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><a href="envs/walk_the_stork/README.md"><img src="docs/media/walk-the-stork.webp" width="200" alt="Walk the Stork"><br><b>Walk the Stork</b></a><br><sub>78,010 m (PPO)</sub></td>
+    <td align="center" width="25%"><a href="envs/struggling/README.md"><img src="docs/media/struggling.webp" width="200" alt="Struggling"><br><b>Struggling</b></a><br><sub>clear rate 0.94 (PQN)</sub></td>
+    <td align="center" width="25%"><a href="envs/qwop/README.md"><img src="docs/media/qwop-html.webp" width="200" alt="QWOP (html)"><br><b>QWOP (html)</b></a><br><sub>100 m in 41.20 s</sub></td>
+    <td align="center" width="25%"><a href="envs/qwop/README.md"><img src="docs/media/qwop-flash.webp" width="200" alt="QWOP (flash)"><br><b>QWOP (flash)</b></a><br><sub>100 m in 51.13 s</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="envs/pikachu_volleyball/README.md"><img src="docs/media/pikachu-volleyball.webp" width="200" alt="Pikachu Volleyball"><br><b>Pikachu Volleyball</b></a><br><sub>20/20 vs site models (silent)</sub></td>
+    <td align="center" width="25%"><a href="envs/clop/README.md"><img src="docs/media/clop.webp" width="200" alt="CLOP"><br><b>CLOP</b></a><br><sub>finish in 40 s</sub></td>
+    <td align="center" width="25%"><a href="envs/dadnme/README.md"><img src="docs/media/dadnme.webp" width="200" alt="Dad 'n Me"><br><b>Dad 'n Me</b></a><br><sub>8/10 clears, 8 combo families</sub></td>
+    <td align="center" width="25%"><a href="envs/fancypants/README.md"><img src="docs/media/fancypants.webp" width="200" alt="Fancy Pants"><br><b>Fancy Pants</b></a><br><sub>reaches Bonus 4 (not cleared)</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="envs/kflash/README.md#슈의-라면가게--ramen"><img src="docs/media/ramen.webp" width="200" alt="슈의 라면가게"><br><b>슈의 라면가게</b></a><br><sub>win, 15,000원</sub></td>
+    <td align="center" width="25%"><a href="envs/kflash/README.md#고향만두-만들기--mandu"><img src="docs/media/mandu.webp" width="200" alt="고향만두 만들기"><br><b>고향만두 만들기</b></a><br><sub>success 1.0</sub></td>
+    <td align="center" width="25%"><a href="envs/kflash/README.md#눈빛보내기--nunbit"><img src="docs/media/nunbit.webp" width="200" alt="눈빛보내기"><br><b>눈빛보내기</b></a><br><sub>117,323 points</sub></td>
+    <td align="center" width="25%"><a href="envs/kflash/README.md#죽림고수--jukrim"><img src="docs/media/jukrim.webp" width="200" alt="죽림고수"><br><b>죽림고수</b></a><br><sub>10.1 s survival</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="envs/kflash/README.md#줌마의-고기굽기--gogi"><img src="docs/media/gogi.webp" width="200" alt="줌마의 고기굽기"><br><b>줌마의 고기굽기</b></a><br><sub>8/8 clears (sampled)</sub></td>
+    <td align="center" width="25%"><a href="envs/kflash/README.md#레모네이드-팔기--lemonade"><img src="docs/media/lemonade.webp" width="200" alt="레모네이드 팔기"><br><b>레모네이드 팔기</b></a><br><sub>story finished, 14/14</sub></td>
+  </tr>
+</table>
+
+Clips are 8-second silent excerpts; their sources are listed in [docs/media/README.md](docs/media/README.md). All environments: [envs/README.md](envs/README.md).
+
 ## Install
 
 Python 3.10+ is required. From this checkout:
@@ -193,7 +224,7 @@ Use the abstract [game, model and algorithm extension contracts](docs/EXTENDING.
 
 ## Edit state or reward
 
-Start with [envs/README.md](envs/README.md). Each game keeps `env.py`, `state.py` and `reward.py` together under `envs/<game>/`. Observation spaces and PPO/PQN input dimensions follow the state definition. QWOP's native JS reward and export helpers live in its game folder; policy input projection happens after reward calculation.
+Start with [envs/README.md](envs/README.md) and the game's own `envs/<game>/README.md`. Each game keeps `env.py`, `state.py` and `reward.py` together under `envs/<game>/`. Observation spaces and PPO/PQN input dimensions follow the state definition. QWOP's native JS reward and export helpers live in its game folder; policy input projection happens after reward calculation.
 
 ## License and game rights
 
