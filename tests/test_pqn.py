@@ -103,6 +103,7 @@ class PQNTests(unittest.TestCase):
         self.assertEqual(actual[4, 3], agent.rewards_buf[4, 3]
             + self.config.gamma * agent.trunc_bootstrap_values_buf[4, 3])
 
+    @unittest.skipUnless((resource_path('RL/reference')/'agent.py').exists(), 'local reference checkout (third_party/) is not present')
     def test_optimizer_updates_match_reference(self):
         agent = self.agent
         agent.obs_buf.copy_(torch.randn(5, 4, 3))

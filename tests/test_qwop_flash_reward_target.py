@@ -7,6 +7,8 @@ import numpy as np
 import torch
 from envs.qwop.flash.config import FlashConfig
 
+FLASH_ASSETS=Path(__file__).resolve().parents[1]/'games/qwop/flash/assets'
+
 class RewardTargetTests(unittest.TestCase):
     def test_configuration_and_checkpoint_roundtrip(self):
         from training.checkpoints import checkpoint_env_config
@@ -18,7 +20,7 @@ class RewardTargetTests(unittest.TestCase):
             with self.assertRaises(ValueError):replace(cfg,target_speed=value).validate()
         with self.assertRaises(ValueError):replace(cfg,backend='ruffle').validate()
 
-    @unittest.skipUnless((Path(__file__).parents[1]/'games/qwop/flash/assets/koffi').exists(),
+    @unittest.skipUnless((FLASH_ASSETS/'koffi').exists(),
                          'needs the locally prepared QWOP Flash native math binding')
     def test_reward_formula_clamp_and_no_state_mutation(self):
         # Give all character parts the same velocity: the exact COM speed is known.
@@ -35,6 +37,7 @@ rows.push({speed,a,b,full});}console.log(JSON.stringify(rows));"""
                 expected=row['full']*min(max(row['speed']/target,0),1)**2
                 self.assertAlmostEqual(row[name],expected,places=12)
 
+    @unittest.skipUnless((FLASH_ASSETS/'plain_physics.cjs').exists(),'Requires extracted Flash assets')
     def test_batched_autoreset_inactive_and_reward_target_propagation(self):
         from envs.qwop.flash.env import FlashBatch
         torch.set_num_threads(1)

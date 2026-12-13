@@ -1,10 +1,13 @@
 """Protect raw physics ABI, HTML5 motor units, and historical policy inputs."""
 import unittest
 from dataclasses import replace
+from pathlib import Path
 import torch
 from envs.qwop.html.state import NATIVE_FEATURES, FEATURES, encode as project
 from envs.qwop.flash.config import FlashConfig
 from envs.qwop.flash.state import encode, RAW_ENCODING, HTML5_MOTOR_ENCODING
+
+FLASH_ASSETS=Path(__file__).resolve().parents[1]/'games/qwop/flash/assets'
 
 
 class FlashEncodingTests(unittest.TestCase):
@@ -38,6 +41,7 @@ class FlashEncodingTests(unittest.TestCase):
         raw=torch.randn(4,288)
         torch.testing.assert_close(encode(raw,FEATURES,restored.policy_encoding),project(raw,FEATURES),rtol=0,atol=0)
 
+    @unittest.skipUnless((FLASH_ASSETS/'plain_physics.cjs').exists(),'Requires extracted Flash assets')
     def test_direct_world_transitions_rewards_and_final_observations_unchanged(self):
         from envs.qwop.flash.env import FlashBatch
         cfg=FlashConfig(backend='direct',workers=1,max_episode_steps=9)
