@@ -68,3 +68,9 @@ PPO/PQN reference repository/commit metadata also remain in `configs/schema.py`.
 Removing these directories from the current Git tree preserves local files and
 existing Git history. It does not rewrite old commits or shrink their historical
 objects.
+
+## README gameplay clips
+
+`docs/media/*.webp` are 8-second silent excerpts of the best checkpoints playing the original games
+(see [`docs/media/README.md`](media/README.md)). They show the original game art; the games, their art and
+sound remain the property of their authors and are not covered by this repository's MIT License.
