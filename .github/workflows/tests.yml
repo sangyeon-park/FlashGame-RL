@@ -35,7 +35,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -e ".[qwop]" opt-einsum==3.4.0
+          python -m pip install -e ".[qwop,clop]" opt-einsum==3.4.0
           # kron-torch declares triton, which has no Windows wheel; the optimizer
           # itself never imports it.
           python -m pip install --no-deps kron-torch==0.3.3
