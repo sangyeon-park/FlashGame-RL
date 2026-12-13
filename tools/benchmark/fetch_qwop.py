@@ -13,6 +13,8 @@ SOURCES = {
     "assetbundle.parcel": ("https://raw.githubusercontent.com/smanolloff/qwop-gym/01bcd0465da89796b15b5d007ad7df5bd835ff17/qwop_gym/envs/v1/game/assets/assetbundle.parcel",
         "3bee77a8d76ddc08225910d343578af3f2974e407e1faacbf3528733a7db0a83"),
 }
+# foddy.net answers Python's default "Python-urllib" agent with 403 Forbidden.
+HEADERS = {"User-Agent": "FlashGame-RL asset fetch"}
 
 
 def main():
@@ -20,7 +22,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     metadata = {}
     for name, (url, expected) in SOURCES.items():
-        with urllib.request.urlopen(url, timeout=60) as response:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as response:
             data = response.read()
         digest = hashlib.sha256(data).hexdigest()
         if expected is not None and digest != expected:
