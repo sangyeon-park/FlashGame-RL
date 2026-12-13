@@ -29,6 +29,12 @@ def main():
         setup = json.loads(sys.stdin.readline())
         total, offset, size = (setup[k] for k in ('total','offset','size'))
         memory = shared_memory.SharedMemory(name=setup['memory_name'])
+        if os.name == 'posix':
+            # Python < 3.13 registers an attached block with this process's
+            # resource tracker, which unlinks it when the worker exits
+            # (bpo-39959). The parent owns the block and unlinks it on close.
+            from multiprocessing import resource_tracker
+            resource_tracker.unregister(memory._name, 'shared_memory')
         obs_bytes = total*288*4
         metric_bytes = total*9*8
         obs = np.ndarray((total,288),dtype='<f4',buffer=memory.buf)

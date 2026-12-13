@@ -35,7 +35,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -e ".[qwop,kron]"
+          python -m pip install -e ".[qwop]" opt-einsum==3.4.0
+          # kron-torch declares triton, which has no Windows wheel; the optimizer
+          # itself never imports it.
+          python -m pip install --no-deps kron-torch==0.3.3
       # Original game files are never in Git: the runner downloads them here and
       # each download is checked against its pinned SHA-256. Files that cannot be
       # downloaded (the extracted QWOP Flash build, local reference code) make the
