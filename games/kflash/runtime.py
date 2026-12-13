@@ -24,15 +24,20 @@ GAMES = {
     'nunbit': dict(title='눈빛보내기 1', swf='nunbit/assets/Nunbit1.swf', observation_dim=96, actions=12, fps=18, max_steps=2000,
                    sync_frame=2, sha256='e2f2c0c1ddbef88f539fa9ad0b8249a516ab98a8a56698a5cb0ac078b1f2fcfa'),
     # Imports its title/result art from Hangame (ImportAssets); the page clock runs (date_mode 'clock'),
-    # timer_field: index of getTimer() in the trace line (after S<tick>), used to align the launch.
+    # timer_field: index of getTimer() in the trace line (after S<tick>), used to align the launch;
+    # launch_ticks: the launch the training environment runs (games/jukrim/game.cjs LAUNCH_TICKS).
     'jukrim': dict(title='죽림고수', swf='jukrim/assets/Jukrim.swf', observation_dim=80, actions=9, fps=30, max_steps=5000,
-                   date_mode='clock', timer_field=1,
+                   date_mode='clock', timer_field=1, launch_ticks=10,
                    remote_files={'http://images.hangame.co.kr/static/flash/flashgame/game/lang/gosu_RES.swf':
                                  'jukrim/assets/original/hangame/gosu_RES.swf'},
                    sha256='9c5d9112caca7a9f0bf6f5b1d5cdb2b3849a3bf6f5682a4d6a6af35127b16151'),
     # SWF4: the harness ticker is a timeline sprite from root frame 2 (no onEnterFrame before SWF6).
     'gogi': dict(title='줌마의 고기굽기', swf='gogi/assets/Gogi.swf', observation_dim=169, actions=21, fps=20, max_steps=3000,
                  sync_frame=2, sha256='1816b76a8cb51ab149660b493c0577b5cbc5a3adc5333e8f6cd67dd62356b36a'),
+    # SWF4 linear story: the only decision is when to press each scene's "next" button. stream_sync: a
+    # root timeline MP3 stream, so Ruffle web holds a frame now and then to follow the audio clock.
+    'lemonade': dict(title='레모네이드 팔기', swf='lemonade/assets/Lemonade.swf', observation_dim=23, actions=2, fps=12, max_steps=600,
+                     sync_frame=2, stream_sync=True, sha256='f6dd8b956c4cd5d323e540dce148ec00f9438f0035bfbbf8c1d7356d42256590'),
 }
 
 

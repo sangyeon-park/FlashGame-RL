@@ -113,6 +113,7 @@
   - 샘플링 2판(시드 10001 → 116,827점, 시드 10002 → 121,277점): 에피소드 끝까지 같다. 첫 차이는 에피소드 직후 결과 화면 전환(`onSoundComplete`, 3절).
   - 탐욕 1판(시드 10003 → 7,060점, 게임 오버): 게임 오버 화면까지 전부 같다.
   - 즉 높은 점수는 엔진만의 허점이 아니라 Ruffle에서도 같은 입력으로 똑같이 나온다.
+- **원본 영상** (`tools/benchmark/record_kflash_ruffle.py`): `measurements/nunbit_video_20261109/best_10001_s1/nunbit_original.mp4`. 2분 3초, 116,827점 성공. 에피소드 끝까지 엔진과 같고, 꼬리의 결과 화면 전환만 다르다(3절).
 - 대조하다가 찾은 결함 두 개를 고쳤다.
   - `verify_kflash_ruffle.py --checkpoint`가 매 스텝 관측을 갱신하지 않고 첫 관측만 정책에 넣었다(이전 결과는 `..._frozen_obs`로 옮겨 둠, 그 3판도 전부 같다).
   - 게임 오버 화면이 쓰는 `duplicateMovieClip`(CloneSprite 0x24)이 엔진에 없었다. 학습은 에피소드 끝에서 바로 리셋해서 닿지 않았다. Ruffle `clone_sprite`를 옮겼다.

@@ -6,7 +6,7 @@ from pathlib import Path
 from envs.interfaces import GameDefinition, GameSpec
 from .config import KFlashConfig
 
-GYM_NAMES = {'ramen': 'RamenShop', 'mandu': 'GohyangMandu', 'nunbit': 'Nunbit', 'jukrim': 'Jukrim', 'gogi': 'Gogi'}
+GYM_NAMES = {'ramen': 'RamenShop', 'mandu': 'GohyangMandu', 'nunbit': 'Nunbit', 'jukrim': 'Jukrim', 'gogi': 'Gogi', 'lemonade': 'Lemonade'}
 
 
 class KFlashGame(GameDefinition):

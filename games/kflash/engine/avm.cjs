@@ -878,7 +878,7 @@ class Activation {
           break;
         }
         case 0x17: vm.pop(); break;
-        case 0x88: vm.constantPool = ins.strings.slice(); this.constantPool = vm.constantPool; break;
+        case 0x88: vm.constantPool = ins.strings; this.constantPool = vm.constantPool; break;  // read-only: shared, not copied
         case 0x87: { const v = vm.pop(); st.push(v); this.setRegister(ins.reg, v); break; }
         case 0x99: pc = ins.target; break;
         case 0x9d: if (vm.toBool(vm.pop())) pc = ins.target; break;

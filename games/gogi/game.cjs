@@ -140,18 +140,32 @@ function observe(env, o) {
   if (i !== OBSERVATION_DIM) throw new Error(`gogi observation size ${i} != ${OBSERVATION_DIM}`);
 }
 
+// cooked: done-and-not-burnt faces (m) summed over the pieces still on the table that can still be served
+// (m <= 2: a face adds 1 each time its timeline passes the done frame, so turning a piece over and over can
+// push m past 2, and only m = 2 scores).
 function status(env) {
   const root = env.root().currentFrame;
   const tot = rootVar(env, 'tot');
-  return { score: tot, items: rootVar(env, 'item'), ended: root === FAIL_FRAME || root === CLEAR_FRAME,
+  let cooked = 0;
+  for (let s = 0; s < SLOTS; s++) { const p = piece(env, s); if (p && p.m >= 0 && p.m <= 2) cooked += p.m; }
+  return { score: tot, items: rootVar(env, 'item'), cooked, round: round(env), ended: root === FAIL_FRAME || root === CLEAR_FRAME,
     success: root === CLEAR_FRAME, progress: Math.min(1, tot / 5000) };
 }
-// Points / 500 (the clear line is 10), -1 per item lost, +5 for the clear.
+// Reward v4 (2026-11-10). v1 = points/500 - items lost + 5 clear left PPO waiting forever (a first good serve is
+// worth 0.04, a raw one -1). v2 added +1 per good serve and a cooking potential 0.2 * cooked (a face turning
+// done +0.2, burning -0.2; serving a piece removes its faces from the potential, which the serve reward
+// outweighs); PPO then served seven pieces and never judged the three burnt ones (-1 each), so the next ten
+// pieces never came. v3: an item lost costs 0.25 and every new set of ten pieces (w flips) gives +2; PPO then
+// farmed the cooking potential by turning a piece over until m = 6. v4: only servable pieces (m <= 2) count.
+// Points / 500, +1 per good serve (the score went up), -0.25 per item lost, +2 per new set, +5 for the clear,
+// plus the cooking potential.
+const SERVE = 1, COOK = 0.2, ITEM = 0.25, ROUND = 2;
 function reward(prev, cur) {
-  return (cur.score - prev.score) / 500 - Math.max(0, prev.items - cur.items) + (cur.success && !prev.success ? 5 : 0);
+  return (cur.score - prev.score) / 500 + (cur.score > prev.score ? SERVE : 0) - ITEM * Math.max(0, prev.items - cur.items)
+    + COOK * (cur.cooked - prev.cooked) + (cur.round !== prev.round && !cur.ended ? ROUND : 0) + (cur.success && !prev.success ? 5 : 0);
 }
 
 module.exports = {
-  id: 'gogi', swf: SWF, syncFrame: 2, FIELDS, SLOTS, SPOTS, PLATE, FACE, piece, pressPoint, round,
+  id: 'gogi', swf: SWF, syncFrame: 2, FIELDS, SLOTS, SPOTS, PLATE, FACE, SERVE, COOK, ITEM, ROUND, piece, pressPoint, round,
   actionNames: ACTION_NAMES, observationDim: OBSERVATION_DIM, start, act, observe, status, reward,
 };

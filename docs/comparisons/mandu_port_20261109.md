@@ -58,4 +58,7 @@ DefineText/DefineText2 텍스트 레코드, DefineFont/2/3 글리프 도형(Defi
 | 10,240,000 스텝 (마지막) | 100% | 2.00 | 32 |
 
 - 4M~8M 스텝 사이에 정답 조합(속 7가지·반죽·모양-조리법)을 찾아 그 뒤로는 모든 평가 판에서 성공 엔딩에 간다. 정답 봇은 28결정이다.
-- 정책 에피소드의 Ruffle 대조와 원본 영상은 아직 하지 않았다.
+- **정책 에피소드의 Ruffle 대조** (`measurements/mandu_policy_parity_20261109`, `best.pt`, 2026-11-09):
+  - 샘플링 2판(10001/1, 10002/2)과 탐욕 1판(10003)은 모두 32결정으로 성공 엔딩에 간다.
+  - 세 판 모두 꼬리까지 엔진과 Ruffle 기록이 전부 같다.
+- **원본 영상** (`tools/benchmark/record_kflash_ruffle.py`): `measurements/mandu_video_20261109/best_10001_s1/mandu_original.mp4`. 21초, 성공 엔딩. 녹화한 실행이 엔진과 끝까지 같다.

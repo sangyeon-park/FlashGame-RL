@@ -135,6 +135,22 @@ class FancyCNNDefinition(ModelDefinition):
 
 register_model(FancyCNNDefinition())
 
+
+class JukrimAttentionDefinition(ModelDefinition):
+    name='jukrim_attention'
+    supported_algorithms=('ppo',)
+
+    def build(self,config):
+        if config.get('network_architecture','shared')!='shared':
+            raise ValueError('Jukrim attention is a shared actor-critic trunk')
+        from models.jukrim import JukrimAttentionActorCritic
+        return JukrimAttentionActorCritic(config['hidden_size'],config.get('layer_norm',False),
+                                          config.get('observation_dim'),config.get('action_dim',9))
+
+
+register_model(JukrimAttentionDefinition())
+
+
 def model_definition(name, algorithm):
     if name not in MODELS: raise ValueError(f'Unknown model {name!r}; choose from {tuple(MODELS)}')
     definition = MODELS[name]

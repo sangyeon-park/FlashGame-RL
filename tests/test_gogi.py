@@ -74,21 +74,29 @@ class GogiGameTests(unittest.TestCase):
 const { KFlashEnv } = require('./games/kflash/env_core.cjs');
 const g = require('./games/gogi/game.cjs'), b = require('./games/gogi/bot.cjs');
 const env = new KFlashEnv(g, { seed: 1, maxSteps: 5000 });
+let serves = 0, rounds = 0, prev = env.last.score, prevRound = env.last.round;
+const step = env.step.bind(env);
+env.step = a => { const res = step(a); if (env.last.score > prev) serves++; if (env.last.round !== prevRound && !env.last.ended) rounds++;
+  prev = env.last.score; prevRound = env.last.round; return res; };
 const r = b.playEpisode(env, {});
 const raw = new KFlashEnv(g, { seed: 2, maxSteps: 5000 });
 let lost = 0;
 for (let s = 0; s < 3; s++) { const res = raw.step(1 + g.SLOTS + s); lost += res.reward; }
 const layouts = [1, 2].map(seed => { const e = new KFlashEnv(g, { seed }); const p = g.piece(e, 0); return [p.x, p.y]; });
-console.log(JSON.stringify({ bot: r.status, ret: r.ret, rawItems: raw.last.items, rawScore: raw.last.score, lost, layouts }));
+console.log(JSON.stringify({ bot: r.status, ret: r.ret, serves, rounds, cook: g.COOK, serve: g.SERVE, item: g.ITEM, roundBonus: g.ROUND, rawItems: raw.last.items, rawScore: raw.last.score, lost, layouts }));
 """))
         bot = out['bot']
         self.assertTrue(bot['ended'] and bot['success'])
         self.assertGreaterEqual(bot['score'], 5000)
         self.assertEqual(bot['items'], 5)
-        self.assertAlmostEqual(out['ret'], bot['score'] / 500 + 5, places=6)
+        # Reward v3: points/500 + 1 per good serve + 2 per new set of ten + 5 for the clear + the cooking potential left.
+        self.assertGreater(out['serves'], 0)
+        self.assertGreater(out['rounds'], 0)
+        self.assertAlmostEqual(out['ret'], bot['score'] / 500 + out['serve'] * out['serves'] + out['roundBonus'] * out['rounds'] + 5
+                               + out['cook'] * bot['cooked'], places=4)
         # Serving raw meat: no points, one item per piece, the combo reset.
         self.assertEqual((out['rawItems'], out['rawScore']), (2, 0))
-        self.assertAlmostEqual(out['lost'], -3, places=6)
+        self.assertAlmostEqual(out['lost'], -3 * out['item'], places=6)
         self.assertNotEqual(out['layouts'][0], out['layouts'][1])
 
     def test_registered_dimensions_match_the_game_module(self):

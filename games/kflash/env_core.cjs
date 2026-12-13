@@ -36,7 +36,9 @@ class KFlashEnv {
     const { swf, size } = loadSwf(this.game.swf);
     this.seed = seed >>> 0 || 1;
     this.player = new Player(swf, { seed: rngSeed(this.seed), swfBytes: size, clockMs: this.seed,
-      loadImport: this.game.loadImport || null, launchTicks: this.game.launchTicks || 0, dateMode: this.game.dateMode || 'pinned' });
+      // KFLASH_LAUNCH_TICKS overrides the game's launch (Ruffle ticks before the first frame) so that an
+      // episode can be regenerated for the launch a Ruffle web run actually took (verify_kflash_ruffle).
+      loadImport: this.game.loadImport || null, launchTicks: process.env.KFLASH_LAUNCH_TICKS ? Number(process.env.KFLASH_LAUNCH_TICKS) : (this.game.launchTicks || 0), dateMode: this.game.dateMode || 'pinned' });
     this.frames = 0;
     this.syncFrame = null;   // first frame whose root frame reaches game.syncFrame (see run_engine.cjs)
     this.steps = 0;

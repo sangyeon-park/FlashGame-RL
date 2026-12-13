@@ -98,7 +98,10 @@ function observe(env, o) {
   const pos = pd && peek(env, pd.obj, 'pos'), old = pd && peek(env, pd.obj, 'oldpos');
   const px = pos ? peek(env, pos, 'x') : 0, py = pos ? peek(env, pos, 'y') : 0;
   const vx = old ? px - peek(env, old, 'x') : 0, vy = old ? py - peek(env, old, 'y') : 0;
-  o[i++] = px / RING; o[i++] = py / RING; o[i++] = vx / 5; o[i++] = vy / 5;
+  // At the ring's edge the game parks oldpos thousands of px away (pos stays put), so the raw
+  // difference is not a speed there; the player's own speed is 5 px per frame, so keep it in [-2, 2].
+  const speed = v => Math.max(-2, Math.min(2, v / 5));
+  o[i++] = px / RING; o[i++] = py / RING; o[i++] = speed(vx); o[i++] = speed(vy);
   o[i++] = Math.min(env.playFrames || 0, 3000) / 3000;
   o[i++] = (peek(env, peek(env, env.player.vm.globals, 'GAME'), 'level') || 0) / 10;
   const as = arrows(env, pd).map(a => ({ ...a, d: Math.hypot(a.x - px, a.y - py) })).sort((a, b) => a.d - b.d);
