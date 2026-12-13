@@ -2,6 +2,7 @@
 
 from runtime.paths import PROJECT_ROOT, resource_path
 import json
+import time
 from pathlib import Path
 import queue
 import threading
@@ -52,7 +53,17 @@ class ChromeRuntime:
                     if driver is not None and driver.name().lower() in ('node.exe','node'):
                         self._owned_processes.append(driver)
                     profile = next(a.split('=',1)[1] for a in arguments if a.startswith('--user-data-dir='))
-                    port = int((Path(profile)/'DevToolsActivePort').read_text().splitlines()[0])
+                    # Chrome writes this file after it starts listening; on a slow
+                    # machine it can still be missing (or half written) here.
+                    port_file, deadline = Path(profile)/'DevToolsActivePort', time.monotonic()+30
+                    while True:
+                        try:
+                            port = int(port_file.read_text().splitlines()[0])
+                            break
+                        except (OSError, ValueError, IndexError):
+                            if time.monotonic() > deadline:
+                                raise
+                            time.sleep(.05)
                     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
                     with opener.open(f'http://127.0.0.1:{port}/json/list',timeout=15) as response:
                         targets = json.load(response)
