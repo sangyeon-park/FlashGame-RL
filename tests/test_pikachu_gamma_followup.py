@@ -3,6 +3,7 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+import importlib.util
 import unittest
 from unittest import mock
 
@@ -98,6 +99,7 @@ class FollowupGateTests(unittest.TestCase):
         write(path, pointer)
         return group, path
 
+    @unittest.skipUnless(importlib.util.find_spec('win32job'), 'pywin32 is required (Windows-only launcher path)')
     def test_worker_dispatches_once_and_refuses_second_worker(self):
         group, pointer = self.queued_pointer()
         def dispatch(_): write(group/'dispatch.json', dict(launcher_pid=123))
@@ -108,6 +110,7 @@ class FollowupGateTests(unittest.TestCase):
             with self.assertRaises(FileExistsError): worker(pointer)
             launch.assert_called_once_with(pointer)
 
+    @unittest.skipUnless(importlib.util.find_spec('win32job'), 'pywin32 is required (Windows-only launcher path)')
     def test_cancellation_exits_without_dispatch(self):
         group, pointer = self.queued_pointer()
         write(group/'cancel_queued.json', dict(reason='test cancellation'))

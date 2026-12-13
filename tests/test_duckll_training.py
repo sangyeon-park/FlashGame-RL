@@ -10,6 +10,15 @@ from envs.pikachu_volleyball.config import PikachuConfig
 from games.pikachu_volleyball.runtime import NodeSimulator
 
 
+class NodeSimulator(NodeSimulator):
+    """Replies with observations as nested lists, so assertEqual can compare whole replies."""
+    def call(self, **message):
+        result = super().call(**message)
+        if isinstance(result, dict) and 'observations' in result:
+            result['observations'] = result['observations'].tolist()
+        return result
+
+
 class DuckLLTrainingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls): torch.set_num_threads(1)

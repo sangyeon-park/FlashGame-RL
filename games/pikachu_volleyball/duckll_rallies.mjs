@@ -1,6 +1,6 @@
 // Training rallies use the same pinned engine and bot configuration as evaluation.
 import {MatchBatch} from './duckll_matches.mjs';
-import {randomizeBallStart} from './simulator.mjs';
+import {randomizeBallStart,reply} from './simulator.mjs';
 import readline from 'node:readline';
 
 console.log=()=>{};
@@ -35,7 +35,7 @@ for await(const line of readline.createInterface({input:process.stdin,crlfDelay:
    result=batch.result();
   } else if(m.op==='step') result=batch.step(m.actions);
   else throw Error('Unknown DuckLL rally command');
-  process.stdout.write(JSON.stringify({result})+'\n');
+  reply(result);
  } catch(error) {
   process.stdout.write(JSON.stringify({error:String(error.stack||error)})+'\n');
  }

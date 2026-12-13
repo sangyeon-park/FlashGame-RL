@@ -44,6 +44,30 @@ export function observation(row, side) {
     b.xVelocity,b.yVelocity,+b.isPowerHit];
 }
 
+// Replies carry observations as base64 float64 instead of JSON number text:
+// same values bit for bit, far less to format here and to parse in Python.
+export function packObservations(rows) {
+  const first = rows.find(row => row);
+  const paired = Array.isArray(first[0]);
+  const width = paired ? first[0].length : first.length;
+  const shape = paired ? [rows.length, first.length, width] : [rows.length, width];
+  const per = paired ? first.length*width : width;
+  const out = new Float64Array(rows.length*per).fill(NaN);  // NaN marks a row never reset
+  for (let i=0;i<rows.length;i++) {
+    const row = rows[i];
+    if (!row) continue;
+    if (paired) for (let s=0;s<row.length;s++) out.set(row[s], i*per+s*width);
+    else out.set(row, i*per);
+  }
+  return {f64: Buffer.from(out.buffer).toString('base64'), shape};
+}
+export function reply(result) {
+  if (Array.isArray(result)) result = packObservations(result);
+  else if (result && Array.isArray(result.observations))
+    result = {...result, observations: packObservations(result.observations)};
+  process.stdout.write(JSON.stringify({result})+'\n');
+}
+
 export class Simulator {
   constructor(count, options) {
     this.options = options;
@@ -119,7 +143,7 @@ async function main() {
     else if(message.op === 'step') result=simulator.step(message.actions);
     else if(message.op === 'close') {process.stdout.write('{"ok":true}\n');break;}
     else throw Error('Unknown command');
-    process.stdout.write(JSON.stringify({result})+'\n');
+    reply(result);
   } catch(error) {
     process.stdout.write(JSON.stringify({error:String(error.stack || error)})+'\n');
   }

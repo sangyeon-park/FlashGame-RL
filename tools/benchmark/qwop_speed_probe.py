@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from envs.qwop.env import VectorQWOPEnv
+from envs.qwop.html.env import VectorQWOPEnv
 from models.registry import build_model
 from training.checkpoints import checkpoint_env_config
 

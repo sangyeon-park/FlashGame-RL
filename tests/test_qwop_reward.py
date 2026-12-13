@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 import torch
 from configs.schema import EnvConfig
-from envs.qwop.env import VectorQWOPEnv
+from envs.qwop.html.env import VectorQWOPEnv
 
 
 class RewardTests(unittest.TestCase):
@@ -51,7 +51,7 @@ class RewardTests(unittest.TestCase):
                 self.assertAlmostEqual(value,expected,places=9)
 
     def test_new_reward_changes_returns_without_changing_physics(self):
-        from envs.qwop.backends import VectorChromeQWOPEnv
+        from envs.qwop.html.backends import VectorChromeQWOPEnv
         settings=json.loads((resource_path('RL/qwop_env.json')).read_text())
         new=replace(EnvConfig(**settings),qwop_reward_mode='progress',qwop_workers=1,qwop_worker_mode='thread',max_episode_steps=80,
             death_reward=-20.,qwop_time_penalty=.03,qwop_success_reward=50.,qwop_progress_cap=100.)
@@ -121,7 +121,7 @@ class RewardTests(unittest.TestCase):
                 torch.testing.assert_close(returns[0],outcome.rewards.to(torch.float32),rtol=0,atol=0)
 
     def test_completion_mode_keeps_physics_and_native_terminal_flags(self):
-        from envs.qwop.backends import VectorChromeQWOPEnv
+        from envs.qwop.html.backends import VectorChromeQWOPEnv
         old=replace(EnvConfig(**json.loads((resource_path('RL/qwop_env.json')).read_text())),
                     qwop_reward_mode='progress',qwop_workers=1,qwop_worker_mode='thread',max_episode_steps=37)
         new=replace(old,qwop_reward_mode='completion_time',qwop_potential_scale=1.)

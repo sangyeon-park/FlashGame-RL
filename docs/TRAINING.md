@@ -4,7 +4,7 @@ PowerShell에서 프로젝트의 기존 Conda 환경을 활성화한다.
 
 ```powershell
 conda activate walk-the-stork
-Set-Location D:\RL-walk-the-stork
+Set-Location <repo>
 ```
 
 다음은 QWOP `run` task의 PQN 학습 명령이다. 최근 실험의 hidden size 512와
@@ -25,6 +25,15 @@ python -u -m training.train --game qwop --task run --algorithm pqn --model mlp `
 4096개 전이 단위로 업데이트하므로 실제 예산은 29,999,104 step이다.
 `--eval-interval 100`은 **rollout 100회**, 즉 409,600 step마다 평가한다는 뜻이다.
 QWOP repeat1에서는 step 하나가 물리 프레임 하나다.
+
+QWOP은 한 게임에 두 version이 있다. 위 명령은 기본 version `html`(원본 HTML5)이다.
+원본 Flash version은 `--version flash`로 고르며, 결과는 `runs/qwop/flash/` 아래에 저장된다.
+
+```powershell
+python -u -m training.train --game qwop --version flash --algorithm ppo --total-timesteps 29999104
+```
+
+설정·보상·검증 범위는 [QWOP flash 환경 문서](mdp/qwop_flash.md)에 있다.
 
 직전 완료 실험의 설정을 다시 쓰려면 위 명령의 세 값을
 `--hidden-size 256 --learning-rate 0.00025 --gamma 0.99`로 변경한다.
@@ -65,7 +74,7 @@ TensorBoard는 다른 PowerShell 창에서 실행한다.
 
 ```powershell
 conda activate walk-the-stork
-Set-Location D:\RL-walk-the-stork
+Set-Location <repo>
 python -m tensorboard.main --logdir runs/qwop --port 6006
 ```
 
@@ -110,4 +119,4 @@ gamma는 환경 step마다 적용되는 계수다. step의 실제 시간 간격�
 - `best_fast.pt`: 평가 에피소드가 모두 정상 착지까지 성공한 모델 중 평균 완주 시간이 최소인 모델. 실패·timeout·단순 100m 통과는 제외하며, 시간은 종료 프레임 / 30Hz다. 동점은 기존 모델을 유지한다. 성공 모델이 없으면 파일을 만들지 않는다.
 - `best_fast.json`: 선정 기준, 완주 시간, 평가 결과와 학습 step. 보상과 학습 loss는 바꾸지 않는다.
 
-PPO/PQN/SAC/FlashSAC/FastTD3의 새 학습은 평가 시 두 기준을 독립적으로 저장한다. 실행 중인 이전 버전 PQN에는 `experiments.qwop.after_training` 감시 프로그램을 붙여 남아 있는 `best.pt`, 이후의 `latest.pt`와 최종 checkpoint에서 추가 저장할 수 있다. 이미 덮어쓴 과거 모델은 복구할 수 없다. 이 감시 프로그램은 manifest에 지정된 PQN이 정상 완료하고 프로세스가 종료된 후에만 지정된 PPO 명령을 한 번 실행하며, 실패나 중단 시 PPO를 시작하지 않는다.
+PPO/PQN/SAC/FlashSAC/FastTD3의 새 학습은 평가 시 두 기준을 독립적으로 저장한다. 실행 중인 이전 버전 PQN에는 `experiments.qwop.html.after_training` 감시 프로그램을 붙여 남아 있는 `best.pt`, 이후의 `latest.pt`와 최종 checkpoint에서 추가 저장할 수 있다. 이미 덮어쓴 과거 모델은 복구할 수 없다. 이 감시 프로그램은 manifest에 지정된 PQN이 정상 완료하고 프로세스가 종료된 후에만 지정된 PPO 명령을 한 번 실행하며, 실패나 중단 시 PPO를 시작하지 않는다.

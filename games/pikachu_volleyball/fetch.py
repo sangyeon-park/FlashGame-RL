@@ -47,6 +47,16 @@ def main():
         if hashlib.sha256(content).hexdigest() != entry['sha256']:
             raise RuntimeError(f'Upstream hash mismatch for {name}')
         (folder / name).write_bytes(content)
+    # Display-only art for the optional browser player / recorder; never used by training.
+    for name, entry in manifest.get('display_assets', {}).items():
+        target = Path(__file__).parent / 'human_play' / name
+        if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == entry['sha256']:
+            continue
+        with urllib.request.urlopen(entry['url'], timeout=30) as response:
+            content = response.read()
+        if hashlib.sha256(content).hexdigest() != entry['sha256']:
+            raise RuntimeError(f'Upstream hash mismatch for {name}')
+        target.write_bytes(content)
     duckll = json.loads(DUCKLL_MANIFEST.read_text(encoding='utf-8'))
     folder = ASSETS / 'duckll_upstream'
     folder.mkdir(parents=True, exist_ok=True)

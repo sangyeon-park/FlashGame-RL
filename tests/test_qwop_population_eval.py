@@ -8,9 +8,9 @@ import numpy as np
 import torch
 from configs.schema import EnvConfig
 from models.heads import ActorCritic
-from experiments.qwop.search_core import pack_actor
-from experiments.qwop.population_eval import evaluate_population, screening_metrics, verify_exported_candidate
-from envs.qwop.env import is_better_qwop_evaluation
+from experiments.qwop.html.search_core import pack_actor
+from experiments.qwop.html.population_eval import evaluate_population, screening_metrics, verify_exported_candidate
+from envs.qwop.html.env import is_better_qwop_evaluation
 
 
 class FakePopulationEnv:

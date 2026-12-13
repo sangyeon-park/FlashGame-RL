@@ -269,7 +269,7 @@ class EnvConfig:
 
     def validate_training_objective(self, config):
         if self.game=='qwop':
-            from envs.qwop.state import observation_dim, is_native_layout
+            from envs.qwop.html.state import observation_dim, is_native_layout
             if config.algorithm in ('sac','flashsac_discrete','fasttd3_keys') and observation_dim(self.qwop_observation_features)!=config.observation_dim:
                 raise ValueError('Replay preset dimensions differ from state.py; provide a compatible model/config or use PPO/PQN')
             if not is_native_layout(self.qwop_observation_features) and getattr(config,'qwop_completion_q_bounds',False):
@@ -396,7 +396,7 @@ class EnvConfig:
         if self.qwop_reward_mode != 'humanoid+time':
             result.pop('qwop_humanoid_time_cost')
         if self.game == 'qwop':
-            from envs.qwop.state import feature_names
+            from envs.qwop.html.state import feature_names
             result['qwop_observation_features'] = list(feature_names(features=self.qwop_observation_features))
         else:
             result.pop('qwop_observation_features')

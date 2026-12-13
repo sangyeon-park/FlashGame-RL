@@ -21,10 +21,22 @@ transition parity is not a claim of identical top-level-seed training traces.
 
 `duckll_generated.cuh` is generated from the pinned DuckLL physics source;
 its source commit/hash are in the header and `tools/benchmark/generate_duckll_cuda.py`.
-The small browser player also retains `sprite_sheet.json` and `sprite_sheet.png`
-from the pinned gorisanson commit under `games/pikachu_volleyball/human_play/`.
-Unlike the downloaded JavaScript modules, these two display assets are included
-in the Git tree and wheel; their origin is documented in that directory's README.
+The small browser player uses `sprite_sheet.json` (frame coordinates, retained in
+Git) and `sprite_sheet.png` from the pinned gorisanson commit under
+`games/pikachu_volleyball/human_play/`. The image is original game art, so it is
+not redistributed: `flashgame-rl fetch-pikachu` downloads it and checks the
+SHA-256 recorded under `display_assets` in the provenance manifest.
+
+The Walk the Stork and Struggling simulators are Python re-implementations and
+need no game movie at run time. Their original SWF files are not redistributed
+either; `provenance.json` in each asset folder records the SHA-256 of the movie
+the simulator was derived from. Tools that replay inside the real game
+(`tools/benchmark/play_game.py`, `tools/video_analysis/swf_headers.py`) expect a
+locally supplied copy at `games/walk_the_stork/assets/bird.swf` and
+`games/struggling/assets/struggling.swf`. No decompiled game script is kept in
+Git: `play_game.py` exports the two clip scripts it needs from the local SWF
+with JPEXS FFDec (`FFDEC_HOME`, or `.proof-deps/ffdec`) and patches them in a
+temporary folder.
 
 Evaluation also downloads DuckLL's `physics.js`, `rand.js` and UI preset source
 at commit `21e32c13becec2a55fe24082d8720667b894cd76` (engine 8.0), recorded in

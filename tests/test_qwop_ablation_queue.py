@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from experiments.qwop.ablation_queue import validate_plan,verify_completion,run
+from experiments.qwop.html.ablation_queue import validate_plan,verify_completion,run
 
 class AblationQueueTests(unittest.TestCase):
     def setUp(self):

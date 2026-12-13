@@ -10,10 +10,10 @@ from unittest import mock
 import torch
 
 from models.heads import ActorCritic
-from experiments.qwop.transfer import actor_digest, fit_value_head, completed_source, initialize_model, td_statistics, validate_value_reuse
+from experiments.qwop.html.transfer import actor_digest, fit_value_head, completed_source, initialize_model, td_statistics, validate_value_reuse
 from configs.schema import PPOConfig, EnvConfig
 from algorithms.ppo import PPOAgent
-from envs.qwop.env import BEST_CRITERION
+from envs.qwop.html.env import BEST_CRITERION
 
 
 class TransferTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class TransferTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             (root/'results.json').write_text(json.dumps(dict(state='failed',global_step=10,total_timesteps=20)))
-            with mock.patch('experiments.qwop.transfer.torch.load') as load:
+            with mock.patch('experiments.qwop.html.transfer.torch.load') as load:
                 with self.assertRaisesRegex(ValueError,'never interrupted'):completed_source(root/'interrupted.pt')
                 with self.assertRaisesRegex(ValueError,'did not complete'):completed_source(root/'best.pt')
                 load.assert_not_called()

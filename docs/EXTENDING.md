@@ -91,7 +91,7 @@ python -m training.evaluate runs/extension-counter/pqn_demo/final.pt --plugin ex
 
 이 실행 예제는 reset·계약·확장 경로를 확인하기 위한 작은 가상 게임이며 세 benchmark 게임에 추가된 성능 비교 대상은 아니다. 명시적 output 디렉터리는 새 경로를 사용한다.
 
-generic runner는 고정 rollout, decision당 1프레임, PPO/PQN을 지원한다. 모델 구조와 해결된 설정 출력, TensorBoard, 진단, 주기 평가·best/latest/final checkpoint·소스 hash·실패 상태를 저장한다. best 기준은 평가가 반환한 `selection_score`이며, 없으면 평균 return을 사용한다. 동률은 기존 것을 유지한다. 일반적인 resume, variable-duration rollout, complete-episode pilot은 지원하지 않는다. 예외적으로 `qwop-flash`는 PPO 설정과 task가 같은 update 경계 checkpoint에서 backend를 이전할 수 있다. 모델·optimizer·진행 횟수를 복원하지만 환경은 새 episode로 시작하며, 이전 checkpoint에 RNG 상태가 없으면 그 상태도 복원하지 않는다. 기존 세 게임의 전문 runner와 PQN/PPO resume 범위는 유지한다.
+generic runner는 고정 rollout, decision당 1프레임, PPO/PQN을 지원한다. 모델 구조와 해결된 설정 출력, TensorBoard, 진단, 주기 평가·best/latest/final checkpoint·소스 hash·실패 상태를 저장한다. best 기준은 평가가 반환한 `selection_score`이며, 없으면 평균 return을 사용한다. 동률은 기존 것을 유지한다. 일반적인 resume, variable-duration rollout, complete-episode pilot은 지원하지 않는다. 예외적으로 QWOP `flash` version(`qwop/flash`)은 PPO 설정과 task가 같은 update 경계 checkpoint에서 backend를 이전할 수 있다. 모델·optimizer·진행 횟수를 복원하지만 환경은 새 episode로 시작하며, 이전 checkpoint에 RNG 상태가 없으면 그 상태도 복원하지 않는다. 기존 세 게임의 전문 runner와 PQN/PPO resume 범위는 유지한다.
 
 선택적 `update_training_policy(model, iteration)` hook은 첫 reset 전(iteration=0)과
 각 학습 update 후에 호출한다. self-play 게임은 이 hook에서 frozen 상대 정책을

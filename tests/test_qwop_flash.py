@@ -8,20 +8,20 @@ import tempfile
 import unittest
 import numpy as np
 import torch
-from envs.qwop_flash.config import FlashConfig
+from envs.qwop.flash.config import FlashConfig
 
 
 class FlashConfigTests(unittest.TestCase):
     def test_record_input_schema_and_algorithm_support(self):
         from envs.registry import resolve_config,game_definition
         from algorithms.registry import validate_combination
-        config=resolve_config('qwop-flash')
-        self.assertEqual(game_definition('qwop-flash').dimensions(config),(253,16))
-        validate_combination('ppo','qwop-flash')
+        config=resolve_config('qwop', version='flash')
+        self.assertEqual(game_definition('qwop', version='flash').dimensions(config),(253,16))
+        validate_combination('ppo','qwop/flash')
         with self.assertRaises(ValueError):FlashConfig(target_speed=4).validate()
 
 
-@unittest.skipUnless(os.name=='nt' and Path('games/qwop_flash/assets/training.swf').exists(),
+@unittest.skipUnless(os.name=='nt' and Path('games/qwop/flash/assets/training.swf').exists(),
                      'Requires locally downloaded Flash assets and Windows Ruffle')
 class FlashIntegrationTests(unittest.TestCase):
     @classmethod
@@ -29,7 +29,7 @@ class FlashIntegrationTests(unittest.TestCase):
 
     def test_fall_preserves_final_observation_and_autoresets(self):
         from envs.registry import make_tensor_env
-        env=make_tensor_env('qwop-flash',2,config=FlashConfig(workers=1))
+        env=make_tensor_env('qwop',2,version='flash',config=FlashConfig(workers=1))
         try:
             initial=env.reset()
             for frame in range(1,80):
@@ -46,7 +46,7 @@ class FlashIntegrationTests(unittest.TestCase):
 
     def test_task_timeout_and_inactive_row(self):
         from envs.registry import make_tensor_env
-        env=make_tensor_env('qwop-flash',2,config=FlashConfig(workers=1,max_episode_steps=3),autoreset=False)
+        env=make_tensor_env('qwop',2,version='flash',config=FlashConfig(workers=1,max_episode_steps=3),autoreset=False)
         try:
             initial=env.reset()
             for _ in range(3):result=env.step(torch.tensor([0,4]),active_mask=[True,False])
@@ -77,7 +77,7 @@ class FlashIntegrationTests(unittest.TestCase):
                 checkpoint=torch.load(output/(name+'.pt'),weights_only=False)
                 model=build_model(checkpoint['config'])
                 model.load_state_dict(checkpoint['model_state_dict'],strict=True)
-                self.assertEqual(checkpoint_env_config(checkpoint).game,'qwop-flash')
+                self.assertEqual(checkpoint_env_config(checkpoint).game,'qwop/flash')
                 self.assertTrue(all(torch.isfinite(p).all() for p in model.parameters()))
             self.assertIn('initial_model_sha256',json.loads((output/'config.json').read_text()))
 

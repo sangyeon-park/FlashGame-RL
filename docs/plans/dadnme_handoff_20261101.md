@@ -123,7 +123,7 @@
 
 ### 1. 지금 실행 중인 학습 — 이전 PPO/PQN 캠페인과 구분
 
-- manifest: `D:\RL-walk-the-stork\measurements\dadnme_combo_v2_20261101_202916\manifest.json`
+- manifest: `measurements\dadnme_combo_v2_20261101_202916\manifest.json`
 - 그룹 폴더: `measurements/dadnme_combo_v2_20261101_202916/`
 - 출력 폴더: `runs/dadnme/ppo_combo_v2_20261101_202916/`
 - 같은 그룹의 `queue_status.json`, `child.json`, `ppo.stdout.log`, `ppo.stderr.log`, `supervisor.stdout.log`, `supervisor.stderr.log` 확인.
@@ -181,10 +181,10 @@
 - 같은 학습용SWF SHA256 `7c53c5df5da6908d402b3b31f361fd6e96ce5ed621f8b9ce13232df3183788d0`.
 - 이전PPO와같은목표29,999,104전이,128환경,rollout32,6native분할워커,학습률1e-4,512MLP,gamma0.99,learner시드2. 환경물리는CPU native,신경망은CUDA.
 - 평가시드10001/10002,최대20,000결정,1000업데이트마다평가. PPO만학습.
-- Python: `C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe`.
-- Node/환경변수FLASHGAME_NODE: `C:\Users\tkddu\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe`.
+- Python: `python`.
+- Node/환경변수FLASHGAME_NODE: 로컬에 설치한 `node` 실행 파일 경로.
 - compiler: `.proof-deps/clop-native/w64devkit/w64devkit/bin/g++.exe`. native_runtime.prepare가소스mtime에따라program/DLL을재생성한다. 실행중같은DLL교체/원본코드변경은피할것.
-- Windows PowerShell,루트D:\RL-walk-the-stork. 한국어문서는Python에서UTF-8로명시해읽을것(cp949기본값오류주의).
+- Windows PowerShell,루트<repo>. 한국어문서는Python에서UTF-8로명시해읽을것(cp949기본값오류주의).
 - Git변경은전부미커밋. 이전포팅부터많은파일이untracked인상태이며이번작업만이라고오인하거나삭제하지말것.
 
 ### 6. 앞선 조사/결과와 중요한 게임 파일 차이
@@ -375,8 +375,8 @@ C++ 엔진 (`native/`):
 
 경로는 다음과 같습니다.
 
-- Node: `C:\Users\tkddu\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe`. 실행할 때 `FLASHGAME_NODE`를 이 경로로 설정합니다.
-- Python: `C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe`.
+- Node: 로컬에 설치한 `node` 실행 파일 경로. 실행할 때 `FLASHGAME_NODE`를 이 경로로 설정합니다.
+- Python: `python`.
 
 절차:
 

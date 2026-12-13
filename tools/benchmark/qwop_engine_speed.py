@@ -111,7 +111,7 @@ def api_case(label, n, workers, actions, args):
             import torch
             torch.set_num_threads(1)
             from envs.registry import resolve_config
-            from envs.qwop.env import VectorQWOPEnv
+            from envs.qwop.html.env import VectorQWOPEnv
             config = resolve_config('qwop', task='run', qwop_workers=workers,
                 qwop_worker_mode='process' if workers > 1 else 'thread', qwop_backend=label)
             env = VectorQWOPEnv(n, config, 'cpu')
@@ -173,7 +173,7 @@ def core_case(label, actions, args):
         run(actions[:1000])
         elapsed, resets = run(actions[1000:])
     else:
-        from envs.qwop.env import VectorQWOPEnv
+        from envs.qwop.html.env import VectorQWOPEnv
         from envs.registry import resolve_config
         env = VectorQWOPEnv(1, resolve_config('qwop', task='run', qwop_backend='chrome',
             qwop_workers=1, qwop_worker_mode='thread'), 'cpu')

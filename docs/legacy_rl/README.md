@@ -447,8 +447,8 @@ python -m pip install --no-deps -r RL/requirements-kron.txt
 
 PowerShell에서 학습을 시작한다. 출력 폴더는 실행마다 새 이름을 사용해야 한다.
 ```powershell
-Set-Location 'D:\RL-walk-the-stork'
-$pqnPython = 'C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe'
+Set-Location <repo>
+$pqnPython = 'python'
 $pqnRun = 'RL/results/walk-the-stork/pqn_' + (Get-Date -Format 'yyyyMMdd_HHmmss')
 & $pqnPython -m RL.train_pqn --total-timesteps 23998464 --output $pqnRun
 ```
@@ -484,7 +484,7 @@ batch/minibatch 크기, 알고리즘별 하이퍼파라미터, SIGReg, 로그 �
 다른 PowerShell 창에서 TensorBoard를 실행하고 http://localhost:6006 을 연다.
 
 ```powershell
-& 'C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe' -m tensorboard.main --logdir 'D:\RL-walk-the-stork\RL\results' --port 6006
+python -m tensorboard.main --logdir 'RL\results' --port 6006
 ```
 
 이벤트 파일은 실행 폴더의 `tensorboard/`에 저장한다. X축은 모든 환경의 누적 전이 수다.
@@ -523,7 +523,7 @@ PyTorch를 준비하고 `RL/requirements.txt` 의존성을 설치한다.
 학습 곡선은 matplotlib가 설치된 기존 환경으로 생성할 수 있다.
 
 ```powershell
-& 'C:\Users\tkddu\miniconda3\Scripts\conda.exe' run -n walk-the-stork --no-capture-output python -m RL.plot_results RL/results/walk-the-stork/RUN_NAME
+conda run -n walk-the-stork --no-capture-output python -m RL.plot_results RL/results/walk-the-stork/RUN_NAME
 ```
 
 작업 디렉터리는 이 저장소의 루트다. 학습 의존성은 torch, numpy, tensorboard, tqdm이다.
@@ -649,8 +649,8 @@ entropy로 구현했다. 부호의 평균이나 평균 활성화의 부호로 �
 `emulator/ruffle.exe`가 필요하다. 학습을 실행하는 명령이 아니다.
 
 ```powershell
-Set-Location 'D:\RL-walk-the-stork'
-$pqnPython = 'C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe'
+Set-Location <repo>
+$pqnPython = 'python'
 $playOutput = 'measurements/pqn_gameplay/' + (Get-Date -Format 'yyyyMMdd_HHmmss_fff')
 & $pqnPython -m RL.play_game RL/results/walk-the-stork/pqn_20261003_011058_056/best.pt --output $playOutput --auto-start --buffer-steps 64
 ```

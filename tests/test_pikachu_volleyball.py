@@ -1,4 +1,5 @@
 """Physics parity, episode boundaries, side conditioning and real PPO plumbing."""
+from runtime.paths import node_executable
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -72,7 +73,7 @@ class PikachuTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         torch.set_num_threads(1)
-        if not shutil.which('node'): raise unittest.SkipTest('Node.js not installed')
+        if not node_executable(): raise unittest.SkipTest('Node.js not installed')
         try: verify_assets()
         except FileNotFoundError as error: raise unittest.SkipTest(str(error))
 
@@ -117,7 +118,7 @@ class PikachuTests(unittest.TestCase):
         finally:env.close()
 
     def test_upstream_parity_for_both_serves_and_held_power_keys(self):
-        result = subprocess.run(['node',str(ROOT/'tests/reference/pikachu_wrapper_parity.mjs')],
+        result = subprocess.run([node_executable() or 'node',str(ROOT/'tests/reference/pikachu_wrapper_parity.mjs')],
             capture_output=True,text=True,timeout=30)
         self.assertEqual(result.returncode,0,result.stderr)
         report=json.loads(result.stdout)

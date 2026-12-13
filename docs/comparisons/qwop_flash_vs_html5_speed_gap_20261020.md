@@ -48,7 +48,7 @@
 
 ## 실제 원본 동역학 차이
 
-1. **명령 적용 시점.** `games/qwop_flash/fast_scene.cjs`는 `world.Step(.04,5)` 후 `controller(action)`을 실행한다. `games/qwop/runtimes/adapter.js`의 HTML5 `updateGame`은 key→motor target 설정 후 `world.step(.04,5,5)`를 실행한다. 쌍둥이 원본 초기 상태에 첫 Q와 W를 각각 넣었을 때 Flash의 첫 112개 body 관측은 완전히 같았고, HTML5는 최대 차이 .27559를 보였다. 관측에 새 motor target이 보이는 것과 실제 몸이 그 명령으로 이미 움직인 것은 다르다. Flash에는 명목 1/30초의 명령 반응 지연이 있다.
+1. **명령 적용 시점.** `games/qwop/flash/fast_scene.cjs`는 `world.Step(.04,5)` 후 `controller(action)`을 실행한다. `games/qwop/html/runtimes/adapter.js`의 HTML5 `updateGame`은 key→motor target 설정 후 `world.step(.04,5,5)`를 실행한다. 쌍둥이 원본 초기 상태에 첫 Q와 W를 각각 넣었을 때 Flash의 첫 112개 body 관측은 완전히 같았고, HTML5는 최대 차이 .27559를 보였다. 관측에 새 motor target이 보이는 것과 실제 몸이 그 명령으로 이미 움직인 것은 다르다. Flash에는 명목 1/30초의 명령 반응 지연이 있다.
 2. **머리 자세 보정.** Flash는 `-400*(headAngle+.2)`, HTML5는 `-4*(headAngle+.2)`다. 실제 최고 정책 궤적의 해당 보정 토크 절댓값 평균은 Flash 약 72.53, HTML5 약 .677이다. Flash의 머리 상태/몸통과 상호작용이 다를 수 있다. 수치만으로 전진 속도 감소량을 계산할 수는 없다.
 3. **같거나 유사한 항목.** 중력 10, 어깨 motor target ±2, 고관절·무릎 ±2.5, torque cap 1000/6000/3000, 발 마찰 1.5와 다른 신체 마찰 .2는 일치한다. 총 신체 질량은 Flash가 HTML5의 99.528%로 약 .472% 작다. 관성·도형·관절 기준과 원본 Box2D 구현은 완전히 같지 않다. 단순히 Flash 모터 최대속도/최대토크가 24% 작다는 설명은 맞지 않는다.
 

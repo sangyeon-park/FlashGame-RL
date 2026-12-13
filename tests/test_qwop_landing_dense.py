@@ -5,7 +5,7 @@ from pathlib import Path
 from dataclasses import replace
 import torch
 from configs.schema import EnvConfig, PQNConfig
-from envs.qwop.reward import landing_distance as bounded_distance, landing_frame_reward as frame_reward, landing_episode_return as episode_return
+from envs.qwop.html.reward import landing_distance as bounded_distance, landing_frame_reward as frame_reward, landing_episode_return as episode_return
 
 class LandingDenseTests(unittest.TestCase):
     def setUp(self):
@@ -28,7 +28,7 @@ class LandingDenseTests(unittest.TestCase):
                 for gamma in [1.,.999,.99]:
                     g=(r*gamma**torch.arange(t,dtype=torch.float64)).sum().item()/190
                     self.assertTrue(-1-1e-9<=g<=1+1e-9)
-        from envs.qwop.reward import landing_finish_potential as finish_potential
+        from envs.qwop.html.reward import landing_finish_potential as finish_potential
         self.assertEqual(finish_potential(torch.tensor([150.])).item(),170.)
         self.assertAlmostEqual(episode_return(torch.tensor([0.]),torch.tensor([7500]),torch.tensor([False])).item(),-80/190,places=6)
     def test_configuration(self):
@@ -37,7 +37,7 @@ class LandingDenseTests(unittest.TestCase):
             with self.assertRaises(ValueError):replace(self.e,**{field:value}).validate()
         self.assertTrue(self.e.learning_terminated(torch.tensor(False),torch.tensor(True)).item())
     def test_native_parity_and_reported_endpoint(self):
-        from envs.qwop.env import VectorQWOPEnv
+        from envs.qwop.html.env import VectorQWOPEnv
         a=VectorQWOPEnv(3,replace(self.e,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         b=VectorQWOPEnv(3,replace(self.e,qwop_reward_mode='completion_time',qwop_workers=2),'cpu')
         self.addCleanup(a.close);self.addCleanup(b.close)
@@ -55,8 +55,8 @@ class LandingDenseTests(unittest.TestCase):
                 torch.testing.assert_close(x.episode_returns[done],target,rtol=0,atol=1e-6);count+=int(done.sum())
         self.assertGreater(count,0)
     def test_timeout_and_autoreset(self):
-        from envs.qwop.env import VectorQWOPEnv
-        from envs.qwop.tasks import LandingDenseEnv
+        from envs.qwop.html.env import VectorQWOPEnv
+        from envs.qwop.html.tasks import LandingDenseEnv
         base=VectorQWOPEnv(2,replace(self.e,qwop_reward_mode='completion_time',max_episode_steps=8,eval_max_steps=8,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         env=LandingDenseEnv(base,self.e);self.addCleanup(env.close);initial=env.reset().clone()
         for episode in range(2):

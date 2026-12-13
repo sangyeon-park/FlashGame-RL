@@ -63,7 +63,7 @@
     "duckll_vs_original_action_trace_frames": 640,
     "rallies": 16
   },
-  "configuration": "D:\\RL-walk-the-stork\\configs\\games\\pikachu_volleyball_env.json",
+  "configuration": "configs\\games\\pikachu_volleyball_env.json",
   "notes": [
     "Training opponent pool unchanged; DuckLL is evaluation-only.",
     "Previous builtin-AI timing estimates do not include the DuckLL 260-match suite."

@@ -4,6 +4,7 @@ The host builds/uploads an initial object graph. After that, collision, fluid,
 constraint iterations, integration, callbacks and Horse controls run on CUDA.
 The instruction interpreter is a correctness baseline, not a fast native port.
 """
+from runtime.paths import node_executable
 from functools import lru_cache
 import json
 import hashlib
@@ -23,7 +24,7 @@ ARRAY_BASE=1<<19
 
 def prepare_gpu(folder=None, *, limit=18000):
     folder=Path(folder or HERE/'assets/gpu_program').resolve()
-    subprocess.run([shutil.which('node') or 'node',str(HERE/'gpu_export.cjs'),str(folder),str(limit)],check=True,cwd=HERE.parents[1],creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    subprocess.run([node_executable() or 'node',str(HERE/'gpu_export.cjs'),str(folder),str(limit)],check=True,cwd=HERE.parents[1],creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     return folder
 
 

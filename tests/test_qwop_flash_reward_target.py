@@ -1,10 +1,11 @@
 """Changing the reward target cannot change original Flash dynamics."""
+from runtime.paths import node_executable
 from dataclasses import replace
 from pathlib import Path
 import json,subprocess,unittest
 import numpy as np
 import torch
-from envs.qwop_flash.config import FlashConfig
+from envs.qwop.flash.config import FlashConfig
 
 class RewardTargetTests(unittest.TestCase):
     def test_configuration_and_checkpoint_roundtrip(self):
@@ -17,23 +18,25 @@ class RewardTargetTests(unittest.TestCase):
             with self.assertRaises(ValueError):replace(cfg,target_speed=value).validate()
         with self.assertRaises(ValueError):replace(cfg,backend='ruffle').validate()
 
+    @unittest.skipUnless((Path(__file__).parents[1]/'games/qwop/flash/assets/koffi').exists(),
+                         'needs the locally prepared QWOP Flash native math binding')
     def test_reward_formula_clamp_and_no_state_mutation(self):
         # Give all character parts the same velocity: the exact COM speed is known.
-        program="""const {FlashScene}=require('./games/qwop_flash/fast_scene.cjs');
+        program="""const {FlashScene}=require('./games/qwop/flash/fast_scene.cjs');
 const s=new FlashScene(),names=['cbody','chead','cluarm','clcalf','clfoot','clfarm','clthigh','cruarm','crcalf','crfoot','crfarm','crthigh'];
 let rows=[];for(const speed of [-1,0,1.5,2.5,2.75,3,4]){
 for(const name of names)s.byName[name].m_linearVelocity.x=speed/.12;
 const before=JSON.stringify(s.observation());const a=s.reward(),b=s.reward(2.5),full=s.reward(.01);
 if(before!==JSON.stringify(s.observation()))throw Error('Reward changed physics');
 rows.push({speed,a,b,full});}console.log(JSON.stringify(rows));"""
-        rows=json.loads(subprocess.check_output(['node','-e',program],text=True))
+        rows=json.loads(subprocess.check_output([node_executable() or 'node','-e',program],text=True))
         for row in rows:
             for name,target in [('a',3),('b',2.5)]:
                 expected=row['full']*min(max(row['speed']/target,0),1)**2
                 self.assertAlmostEqual(row[name],expected,places=12)
 
     def test_batched_autoreset_inactive_and_reward_target_propagation(self):
-        from envs.qwop_flash.env import FlashBatch
+        from envs.qwop.flash.env import FlashBatch
         torch.set_num_threads(1)
         cfg=FlashConfig(backend='direct',workers=2,max_episode_steps=64)
         old=FlashBatch(cfg,3,'cpu');new=FlashBatch(replace(cfg,target_speed=2.5),3,'cpu')

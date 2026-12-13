@@ -1,6 +1,6 @@
 # 현재 프로젝트 구조와 재구성 기준
 
-조사 기준: 2026-10-12, `D:\RL-walk-the-stork`의 실제 파일과 소스 내용.
+조사 기준: 2026-10-12, `<repo>`의 실제 파일과 소스 내용.
 
 이 프로젝트는 현재 **① 초기 화면 기반 DDPG/PD, ② 황새 모델 기반 제어와 정확 생존 인증 연구, ③ 황새·고군분투·QWOP 강화학습, ④ 실험 운영과 증거 보존**이 한 작업 폴더에 누적된 형태다. 다음 개편에서는 이 네 영역의 경계를 먼저 정하는 편이 좋다.
 
@@ -10,10 +10,10 @@
 
 | 자료 | 내용 |
 |---|---|
-| [FILE_CATALOG.md](FILE_CATALOG.md) | 파일별 설명, 역할 분류, 최상위 함수·클래스와 줄 번호, 내부 import, CLI 옵션, 데이터 경로, 재배치 후보 |
+| `FILE_CATALOG.md` (Git 제외, 재생성 가능) | 파일별 설명, 역할 분류, 최상위 함수·클래스와 줄 번호, 내부 import, CLI 옵션, 데이터 경로, 재배치 후보 |
 | [FOLDER_INDEX.md](FOLDER_INDEX.md) | `measurements`, 학습 결과, 참고 소스, 자산, `tmp` 등의 주요 하위 폴더 전수 목록과 용량 |
-| [DOCUMENT_INDEX.md](DOCUMENT_INDEX.md) | 읽은 문서의 경로·제목과 핵심 프로젝트 문서의 장 구성 |
-| [file_inventory.json](file_inventory.json) | 모든 조사 파일의 경로·크기·분류·읽기 여부, 읽은 텍스트의 해시, Python 정적 import 연결 |
+| `DOCUMENT_INDEX.md` (Git 제외, 재생성 가능) | 읽은 문서의 경로·제목과 핵심 프로젝트 문서의 장 구성 |
+| `file_inventory.json` (Git 제외, 재생성 가능) | 모든 조사 파일의 경로·크기·분류·읽기 여부, 읽은 텍스트의 해시, Python 정적 import 연결 |
 | [project_inventory.py](../../tools/project_inventory.py) | 재조사 가능한 표준 라이브러리 기반 분석 스크립트 |
 
 조사 목록은 **12,829개 파일**이다. 새 분석 스크립트 1개를 포함하며, 기존 파일은 12,828개다. 이 분석 문서가 들어 있는 `docs/architecture/`는 자체 재귀 집계를 피하려고 목록에서 제외한다. 용량은 파일 논리 크기의 합이며 약 **237.56GB**다.
@@ -156,7 +156,7 @@ flowchart LR
 | q=1080 표현 | `compact_q1080_reachability.py`, `search_q1080_suffix_strips.py`, `verify_q1080_intersection.py`, `verify_q1080_four_strips.py` | 특정 중심의 도달 표현과 안전 띠 검증 |
 | 무인 확장 운영 | `run_certified_cycle_expansion.py`, `unattended_survival_expansion.py`, `survival_expansion.ps1` | 유한 인증 주기를 잇고 실행 상태·재개점·중지 상태를 관리 |
 
-관련 파일의 전체 이름과 정의는 [FILE_CATALOG.md](FILE_CATALOG.md)에 있다. `certified_`는 기능 영역이지 결과가 모두 같은 범위로 증명됐다는 표시가 아니다.
+관련 파일의 전체 이름과 정의는 로컬에서 재생성한 `FILE_CATALOG.md`에 있다. `certified_`는 기능 영역이지 결과가 모두 같은 범위로 증명됐다는 표시가 아니다.
 
 `PROJECT_HISTORY.md`는 현재 97개 장까지 누적되어 있다. 루트 `README.md`는 더 이른 유한 경로 요약을 포함하므로 최신 연구 안내의 단일 기준으로 쓰기 어렵다. 기록·수식 모델·실제 엔진·상태 주입·원래 시작점 연결·유한 인증·무한 귀납의 구분은 문서 개편 후에도 유지해야 한다.
 

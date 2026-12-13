@@ -1,7 +1,7 @@
 'use strict';
 const path=require('path');
 let koffi;
-for(const location of ['./assets/koffi','./assets/node_runtime/node_modules/koffi','../qwop_flash/assets/koffi']){
+for(const location of ['./assets/koffi','./assets/node_runtime/node_modules/koffi','../qwop/flash/assets/koffi']){
  try{koffi=require(location);break;}catch(error){if(error.code!=='MODULE_NOT_FOUND')throw error;}
 }
 if(!koffi)throw Error('Missing pinned Koffi: python -m games.clop.prepare_direct');

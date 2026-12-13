@@ -7,7 +7,7 @@ from runtime.paths import resource_path
 
 
 def make_handler():
-    source = resource_path('games/qwop/assets/QWOP.min.js').read_text(encoding='utf-8')
+    source = resource_path('games/qwop/html/assets/QWOP.min.js').read_text(encoding='utf-8')
     # Wait for the native start input instead of accumulating pre-start torque.
     boot = '''globalThis.registry=i;
       const nativeUpdate=i.Main.prototype.update;
@@ -63,9 +63,9 @@ def make_handler():
         '/': (html, 'text/html; charset=utf-8'),
         '/game': (game_html, 'text/html; charset=utf-8'),
         '/QWOP.min.js': (source.encode('utf-8'), 'text/javascript'),
-        '/play_timer.js': (resource_path('games/qwop/runtimes/play_timer.js').read_bytes(), 'text/javascript'),
+        '/play_timer.js': (resource_path('games/qwop/html/runtimes/play_timer.js').read_bytes(), 'text/javascript'),
         '/howler.js': (resource_path('RL/measurements/qwop_timing_20261005/howler.js').read_bytes(), 'text/javascript'),
-        '/assets/assetbundle.parcel': (resource_path('games/qwop/assets/assetbundle.parcel').read_bytes(), 'application/octet-stream'),
+        '/assets/assetbundle.parcel': (resource_path('games/qwop/html/assets/assetbundle.parcel').read_bytes(), 'application/octet-stream'),
         '/config.json': (b'{}', 'application/json'),
     }
 

@@ -64,7 +64,7 @@ class TaskEditingTests(unittest.TestCase):
             finally: env.close()
 
     def test_qwop_projection_does_not_change_rewards_or_terminal_observation(self):
-        from envs.qwop import state
+        from envs.qwop.html import state
         config=resolve_config('qwop',task='completion_time',qwop_completion_horizon=3,max_episode_steps=3,
                               eval_max_steps=3,qwop_workers=1,qwop_worker_mode='thread')
         baseline=flashgame_rl.make_tensor_env('qwop',1,config=replace(config,qwop_observation_features=state.NATIVE_FEATURES),autoreset=False)
@@ -90,7 +90,7 @@ class TaskEditingTests(unittest.TestCase):
             finally: vector.close()
 
     def test_qwop_derived_features_and_scaling_have_one_editing_location(self):
-        from envs.qwop import state
+        from envs.qwop.html import state
         native=torch.zeros(2,288);native[:,5]=3.;native[:,6]=4.
         def derive(x): return {'torso.speed':(x[:,5].square()+x[:,6].square()).sqrt()}
         with mock.patch.object(state,'FEATURES',('torso.speed','QDown')), mock.patch.object(state,'SCALES',{'torso.speed':2.}), mock.patch.object(state,'derived_features',side_effect=derive):
@@ -99,9 +99,9 @@ class TaskEditingTests(unittest.TestCase):
             self.assertEqual(state.observation_dim(),2)
 
     def test_existing_wrapper_exports_resolve_to_central_reward_formulas(self):
-        from envs.qwop import reward
-        from envs.qwop.reward import completion_distance_episode_target as episode_target
-        from envs.qwop.reward import bounded_frame_reward as frame_reward
+        from envs.qwop.html import reward
+        from envs.qwop.html.reward import completion_distance_episode_target as episode_target
+        from envs.qwop.html.reward import bounded_frame_reward as frame_reward
         self.assertIs(episode_target,reward.completion_distance_episode_target)
         self.assertIs(frame_reward,reward.bounded_frame_reward)
         with mock.patch.object(reward,'BOUNDED_CLEAN_BONUS',170.):

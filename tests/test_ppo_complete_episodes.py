@@ -131,13 +131,13 @@ class CompleteEpisodeTests(unittest.TestCase):
 
     def test_training_stops_after_actual_frame_target_and_completed_transfer_allows_bounded_overshoot(self):
         from training.trainers.on_policy import train
-        from experiments.qwop.transfer import completed_source
-        from envs.qwop.env import BEST_CRITERION
+        from experiments.qwop.html.transfer import completed_source
+        from envs.qwop.html.env import BEST_CRITERION
         metrics=dict(frames=6.,safe_frames=6.,q=6.,score=6.,ep_return=.5,clear_rate=1.,
             best_criterion=BEST_CRITERION,finish_time_seconds=.2,time_100m_seconds=.1,
             terminated=True,truncated=False,evaluation_episodes=1)
         with tempfile.TemporaryDirectory() as temp,contextlib.redirect_stdout(io.StringIO()),\
-                mock.patch('envs.qwop.env.VectorQWOPEnv',FirstEpisodeEnv),\
+                mock.patch('envs.qwop.html.env.VectorQWOPEnv',FirstEpisodeEnv),\
                 mock.patch('envs.registry.BuiltinGame.dimensions',return_value=(3,3)),\
                 mock.patch('training.trainers.on_policy.evaluate',return_value=metrics),\
                 mock.patch('training.trainers.on_policy.evaluate_random_baseline',return_value=dict(evaluation_episodes=1,ep_return=-1.)):

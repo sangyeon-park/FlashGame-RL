@@ -12,6 +12,12 @@ MODULE_MAP = json.loads((Path(__file__).parent/'module_map.json').read_text(enco
 RESOURCE_MAP = json.loads((Path(__file__).parent/'resource_map.json').read_text(encoding='utf-8'))
 
 
+def node_executable():
+    """Node.js from FLASHGAME_NODE or PATH, or None; the single lookup shared by runtimes, tools and tests."""
+    import os, shutil
+    return os.environ.get('FLASHGAME_NODE') or shutil.which('node')
+
+
 def resource_path(relative):
     relative = str(relative).replace('\\','/').strip('/')
     if relative=='RL/RL':relative='RL'
@@ -26,7 +32,7 @@ def resource_path(relative):
         if module in MODULE_MAP:
             return PROJECT_ROOT/(MODULE_MAP[module].replace('.','/')+'.py')
     for old,new in (
-        ('RL/results','runs'), ('RL/assets/qwop','games/qwop/assets'),
+        ('RL/results','runs'), ('RL/assets/qwop','games/qwop/html/assets'),
         ('RL/assets/struggling','games/struggling/assets/struggling'),
         ('RL/reference','third_party'), ('autopilot_scripts','games/walk_the_stork/assets/autopilot_scripts'),
     ):

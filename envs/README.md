@@ -12,17 +12,20 @@ envs/
 │   ├── state.py        # 모델 입력 항목 / 순서 / 정규화
 │   └── reward.py       # 보상 계산
 ├── struggling/         # 같은 세 파일
-└── qwop/
-    ├── env.py          # backend / task 조합
-    ├── state.py        # 모델 입력
-    ├── reward.py       # Python 보상 / legacy value bounds
-    ├── tasks.py        # 모든 보상 task의 episode 관리 / action repeat
-    ├── backends.py     # Chrome / process / embedded / Node 배치 어댑터
-    ├── native_state.js # 엔진 export (고정 통신 규격)
-    └── reward.js       # 엔진에서 실행하는 native 보상
+└── qwop/               # 한 게임, 두 version (--game qwop --version html|flash)
+    ├── html/           # 기본 version: 원본 HTML5 (game ID qwop)
+    │   ├── env.py          # backend / task 조합
+    │   ├── state.py        # 모델 입력
+    │   ├── reward.py       # Python 보상 / legacy value bounds
+    │   ├── tasks.py        # 모든 보상 task의 episode 관리 / action repeat
+    │   ├── backends.py     # Chrome / process / embedded / Node 배치 어댑터
+    │   ├── native_state.js # 엔진 export (고정 통신 규격)
+    │   └── reward.js       # 엔진에서 실행하는 native 보상
+    └── flash/          # 원본 SWF (Ruffle / direct; 내부 ID qwop/flash)
+        ├── config.py, env.py, state.py, evaluate.py
 ```
 
-각 패키지의 `__init__.py`는 import와 배포에 필요한 파일이다. 기존의 별도 `tasks/`, `qwop_backends/`, `resources/` 폴더는 없앴다. JS 게임 실행 어댑터와 Node engine은 [games/qwop/runtimes](../games/qwop/runtimes)에 있다.
+각 패키지의 `__init__.py`는 import와 배포에 필요한 파일이다. 기존의 별도 `tasks/`, `qwop_backends/`, `resources/` 폴더는 없앴다. JS 게임 실행 어댑터와 Node engine은 [games/qwop/html/runtimes](../games/qwop/html/runtimes)에 있다.
 
 공통 세 파일은 게임이 늘어도 늘어나지 않는다. `env.py`, `state.py`, `reward.py`는 수정 목적이 다르므로 분리한다. QWOP의 추가 파일은 원본 JS 실행과 여러 기존 task에 필요한 것으로, 다른 게임에 복제할 템플릿이 아니다. 새 게임의 factory와 배치 환경은 `env.py`에서 `GameDefinition` / `BatchEnvironment`를 구현하고 `register_game()`으로 등록한다. [확장 예제](../docs/EXTENDING.md)를 참고한다.
 
@@ -32,8 +35,8 @@ envs/
 |---|---|---|---|
 | 황새 걷기 | [walk_the_stork/state.py](walk_the_stork/state.py) | [walk_the_stork/reward.py](walk_the_stork/reward.py) | [physics.py](../games/walk_the_stork/simulator/physics.py) |
 | 고군분투 | [struggling/state.py](struggling/state.py) | [struggling/reward.py](struggling/reward.py) | [engine.py](../games/struggling/simulator/engine.py) |
-| QWOP | [qwop/state.py](qwop/state.py) | [qwop/reward.py](qwop/reward.py); native task는 [reward.js](qwop/reward.js) | 원본 JS/Box2D와 [game adapter](../games/qwop/runtimes/adapter.js) |
-| QWOP-LYiHub | 원본 C++ `TrainingEnv::observation` | 원본 C++ `RewardState::calculate` | 고정 원본 DLL과 [배치 어댑터](qwop_lyihub/env.py); [환경 문서](../docs/mdp/qwop_lyihub.md) |
+| QWOP (`html`) | [qwop/html/state.py](qwop/html/state.py) | [qwop/html/reward.py](qwop/html/reward.py); native task는 [reward.js](qwop/html/reward.js) | 원본 JS/Box2D와 [game adapter](../games/qwop/html/runtimes/adapter.js) |
+| QWOP (`flash`) | [qwop/flash/state.py](qwop/flash/state.py) (html과 같은 253차원) | html run 보상과 같은 모양 ([config.py](qwop/flash/config.py)) | 원본 SWF를 Ruffle 또는 direct로 실행; [환경 문서](../docs/mdp/qwop_flash.md) |
 | 피카츄배구 | [pikachu_volleyball/state.py](pikachu_volleyball/state.py) | [pikachu_volleyball/reward.py](pikachu_volleyball/reward.py) | 고정 원본 JS와 [simulator.mjs](../games/pikachu_volleyball/simulator.mjs) |
 
 피카츄배구의 설정은 `pikachu_volleyball/config.py`, 고정 상대 풀은
@@ -81,7 +84,7 @@ def derived_features(native):
 # FEATURES에 'torso.speed'도 넣는다.
 ```
 
-QWOP은 **원본 엔진 export 288차원 → 보상 task → 모델 state 인코딩 253차원** 순서다. reward는 모델 입력과 별도로 원본 엔진 상태를 읽으므로 모델 state 순서를 바꿔도 reward 계산이 함께 바뀌지 않는다. Chrome·Node·embedded는 같은 [native_state.js](qwop/native_state.js)로 엔진 값을 export한다. 기본 모델 입력에서는 키 4개, 몸체 각도의 sin/cos 28개, 평평한 바닥 타일 x 3개를 제외한다. 일반적인 입력 선택/스케일 수정은 Python state.py에서 한다. 신규 checkpoint는 선택한 입력 이름/순서를 저장하며, 기존 288차원 checkpoint의 평가·resume는 원래 배열을 사용한다. native_state.js의 288필드 규격을 바꾸는 작업은 통신 ABI 변경이므로 별도 runtime 수정이 필요하다.
+QWOP은 **원본 엔진 export 288차원 → 보상 task → 모델 state 인코딩 253차원** 순서다. reward는 모델 입력과 별도로 원본 엔진 상태를 읽으므로 모델 state 순서를 바꿔도 reward 계산이 함께 바뀌지 않는다. Chrome·Node·embedded는 같은 [native_state.js](qwop/html/native_state.js)로 엔진 값을 export한다. 기본 모델 입력에서는 키 4개, 몸체 각도의 sin/cos 28개, 평평한 바닥 타일 x 3개를 제외한다. 일반적인 입력 선택/스케일 수정은 Python state.py에서 한다. 신규 checkpoint는 선택한 입력 이름/순서를 저장하며, 기존 288차원 checkpoint의 평가·resume는 원래 배열을 사용한다. native_state.js의 288필드 규격을 바꾸는 작업은 통신 ABI 변경이므로 별도 runtime 수정이 필요하다.
 
 현재 replay preset(SAC/Flash/TD3)은 선택한 관측 차원(기본 253)을 사용하며 배치·모델 크기 제한은 유지한다. legacy bounded-Q 출력은 원본 288차원 배열을 요구한다. 입력 차원을 새로 설계할 때는 우선 PPO/PQN을 사용하거나 호환 model/config를 함께 제공한다. 맞지 않는 preset은 학습 전에 거부한다.
 

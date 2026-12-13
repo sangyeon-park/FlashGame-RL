@@ -25,11 +25,11 @@ MAP = {
     'flash_distribution': 'models.flash_distribution',
     'env': 'envs.walk_the_stork', 'physics': 'games.walk_the_stork.simulator.physics',
     'struggling': 'envs.struggling', 'struggling_score': 'games.struggling.simulator.score',
-    'qwop': 'envs.qwop', 'qwop_source': 'games.qwop.simulator.source',
+    'qwop': 'envs.qwop.html', 'qwop_source': 'games.qwop.html.simulator.source',
     'qwop_chrome': 'envs.qwop_backends.chrome', 'qwop_fast': 'envs.qwop_backends.embedded',
-    'qwop_chrome_runtime': 'games.qwop.runtimes.chrome',
+    'qwop_chrome_runtime': 'games.qwop.html.runtimes.chrome',
     'qwop_multiprocess': 'envs.qwop_backends.multiprocess',
-    'qwop_process_runner': 'games.qwop.runtimes.process',
+    'qwop_process_runner': 'games.qwop.html.runtimes.process',
     'optimizers': 'training.optimizers', 'plasticity': 'training.metrics',
     'sigreg': 'training.regularization', 'tensorboard_logging': 'training.logging',
     'training_summary': 'training.summary', 'ppo_diagnostics': 'training.diagnostics',
@@ -42,16 +42,16 @@ MAP = {
     'qwop_bounded_progress': 'envs.tasks.qwop_bounded_progress',
     'qwop_landing_dense': 'envs.tasks.qwop_landing_dense',
     'resource_audit': 'runtime.audit', 'git_query_guard': 'runtime.git_guard',
-    'qwop_ablation': 'experiments.qwop.ablation', 'qwop_pqn_study': 'experiments.qwop.pqn',
+    'qwop_ablation': 'experiments.qwop.html.ablation', 'qwop_pqn_study': 'experiments.qwop.html.pqn',
     'qwop_sac': 'training.trainers.sac', 'qwop_fast_offpolicy': 'training.trainers.off_policy',
-    'qwop_study_launch': 'runtime.study', 'qwop_sequential_queue': 'experiments.qwop.queue',
-    'qwop_search_core': 'experiments.qwop.search_core',
-    'qwop_parameter_search': 'experiments.qwop.parameter_search',
-    'qwop_population_eval': 'experiments.qwop.population_eval',
-    'qwop_transfer': 'experiments.qwop.transfer',
-    'qwop_campaign_report': 'experiments.qwop.report',
-    'qwop_policy_divergence': 'experiments.qwop.policy_divergence',
-    'qwop_td3_diagnostic': 'experiments.qwop.td3_diagnostic',
+    'qwop_study_launch': 'runtime.study', 'qwop_sequential_queue': 'experiments.qwop.html.queue',
+    'qwop_search_core': 'experiments.qwop.html.search_core',
+    'qwop_parameter_search': 'experiments.qwop.html.parameter_search',
+    'qwop_population_eval': 'experiments.qwop.html.population_eval',
+    'qwop_transfer': 'experiments.qwop.html.transfer',
+    'qwop_campaign_report': 'experiments.qwop.html.report',
+    'qwop_policy_divergence': 'experiments.qwop.html.policy_divergence',
+    'qwop_td3_diagnostic': 'experiments.qwop.html.td3_diagnostic',
 }
 for name in ('benchmark_devices', 'benchmark_pqn', 'benchmark_struggling', 'analyze_game_timing',
              'play_game', 'verify_game', 'probe_struggling', 'verify_struggling', 'replay_struggling',
@@ -62,8 +62,8 @@ JS_MAP = {
     'qwop_fast.js': 'envs/resources/qwop_adapter.js',
     'qwop_reward.js': 'envs/resources/qwop_reward.js',
     'qwop_engine.cjs': 'envs/resources/qwop_engine.cjs',
-    'qwop_worker.js': 'games/qwop/runtimes/worker.js',
-    'qwop_worker_pool.js': 'games/qwop/runtimes/worker_pool.js',
+    'qwop_worker.js': 'games/qwop/html/runtimes/worker.js',
+    'qwop_worker_pool.js': 'games/qwop/html/runtimes/worker_pool.js',
     'qwop_scheduled_entry.ps1': 'runtime/qwop_scheduled_entry.ps1',
     'pqn_bridge.as': 'games/walk_the_stork/assets/pqn_bridge.as',
 }
@@ -187,7 +187,7 @@ def scaffold():
     for filename,target in JS_MAP.items():
         write(target, (originals/filename).read_text(encoding='utf-8-sig'))
     for path in (ROOT/'RL/assets/qwop').iterdir():
-        dest=ROOT/'games/qwop/assets'/path.name
+        dest=ROOT/'games/qwop/html/assets'/path.name
         dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(path,dest)
     for filename in ('struggling.json','struggling_score.json'):
         dest=ROOT/'games/struggling/assets'/filename
@@ -204,8 +204,8 @@ def scaffold():
         write('docs/legacy_rl/'+path.name,path.read_text(encoding='utf-8-sig'))
     write('configs/requirements-kron.txt',(originals/'requirements-kron.txt').read_text())
     for folder in ('flashgame_rl','games','envs','models','algorithms','training','runtime','configs','experiments','tests','tools/benchmark',
-                   'envs/tasks','envs/qwop_backends','algorithms/buffers','training/trainers','experiments/qwop',
-                   'games/walk_the_stork/simulator','games/struggling/simulator','games/qwop/simulator','games/qwop/runtimes'):
+                   'envs/tasks','envs/qwop_backends','algorithms/buffers','training/trainers','experiments/qwop/html',
+                   'games/walk_the_stork/simulator','games/struggling/simulator','games/qwop/html/simulator','games/qwop/html/runtimes'):
         directory=ROOT/folder
         directory.mkdir(parents=True,exist_ok=True)
         for p in [directory,*list(directory.parents)]:

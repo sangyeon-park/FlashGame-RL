@@ -2,14 +2,19 @@
 
 A Gymnasium-compatible benchmark for learning state-based game policies, with native batched simulators and a common training/evaluation interface.
 
-| Game ID | Game source | Observation | Actions |
-|---|---|---:|---:|
-| `walk-the-stork` | Flash SWF-derived physics | 3 | 3 |
-| `struggling` | Flash SWF-derived normal mode | 167 | 2 |
-| `qwop` | Original HTML5 JavaScript / Box2D in Chrome | 253 | 16 |
-| `pikachu-volleyball` | Pinned original web JavaScript physics in Node.js | 36 | 18 |
-| `clop` | Original-source Nape on CPU (Node or bit-identical native C++); experimental complete CUDA physics | 358 | 16 |
-| `fancypants` | Original Fancy Pants World 1 AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 1127 | 18 |
+| Game ID | Version | Game source | Observation | Actions |
+|---|---|---|---:|---:|
+| `walk-the-stork` | | Flash SWF-derived physics | 3 | 3 |
+| `struggling` | | Flash SWF-derived normal mode | 167 | 2 |
+| `qwop` | `html` (default) | Original HTML5 JavaScript / Box2D in Chrome | 253 | 16 |
+| `qwop` | `flash` | Original Flash SWF ActionScript Box2D in Ruffle, or its extracted physics run directly in Node | 253 | 16 |
+| `pikachu-volleyball` | | Pinned original web JavaScript physics in Node.js | 36 | 18 |
+| `clop` | | Original-source Nape on CPU (Node or bit-identical native C++); experimental complete CUDA physics | 358 | 16 |
+| `dadnme` | | Original Dad 'n Me AVM1 bytecode on a headless engine (Node, native C++ or CUDA; frame-exact vs Ruffle web) | 256 | 36 |
+| `fancypants` | | Original Fancy Pants World 1 AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 1127 | 18 |
+| `ramen`, `mandu`, `nunbit`, `jukrim`, `gogi`, `lemonade` | | Six Korean Flash games on a shared AVM1 engine (frame-exact vs Ruffle web) | 23-169 | 2-21 |
+
+A game with several versions keeps one game ID: choose the version with `--version` on the command line (`flashgame-rl train --game qwop --version flash ...`), `version=` in `make`/`make_vector`/`make_tensor_env`/`resolve_config`, or `gym.make("FlashGameRL/QWOP-v0", version="flash")`. The default version keeps the plain ID; another version is stored as `<game>/<version>` (for example `qwop/flash`) in configs, checkpoints and the default run folder `runs/qwop/flash/`. Checkpoints saved under the former ID `qwop-flash` still load. The best trained model of each game is kept in [`checkpoints/`](checkpoints/README.md).
 
 Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
 
@@ -26,7 +31,7 @@ flashgame-rl fetch-pikachu
 flashgame-rl fetch-clop
 ```
 
-QWOP uses an installed Chrome by default. The QWOP extra provides Playwright, websocket-client and the optional embedded backend. Original downloaded QWOP assets are verified by SHA-256 and are not redistributed in the wheel. Local SWF assets are retained under games. Optional extras are `kron`, `engine` and `plots`.
+QWOP uses an installed Chrome by default. The QWOP extra provides Playwright, websocket-client and the optional embedded backend. Original downloaded QWOP assets are verified by SHA-256 and are not redistributed in the wheel. The Walk the Stork and Struggling simulators are Python re-implementations and need no game movie; original SWF files and Pikachu sprite art are not redistributed (see docs/SOURCES.md). Optional extras are `kron`, `engine` and `plots`.
 
 The existing local Conda environment remains `walk-the-stork`; the project and distribution name is FlashGame-RL. Activating that environment exposes `flashgame-rl`. `python -m flashgame_rl` provides the same commands.
 
@@ -155,7 +160,7 @@ PQN/PPO resume uses saved settings and keeps the same run directory. Incompatibl
 
 ## Project layout
 
-- `games/`: original assets, provenance, simulator physics and lightweight game runtimes.
+- `games/`: asset provenance (original game files are fetched or supplied locally), simulator physics and lightweight game runtimes.
 - `envs/`: observation/action/reward/task definitions and Gymnasium/tensor adapters.
 - `models/`: neural networks and feature/policy/value/Q heads.
 - `algorithms/`: rollout/replay, return targets, losses and update equations.
@@ -167,7 +172,7 @@ PQN/PPO resume uses saved settings and keeps the same run directory. Incompatibl
 
 Existing research data remains in measurements. Legacy run paths are maintained through a directory junction. Old RL commands are retired. Read the [migration and checkpoint notes](docs/MIGRATION.md) and [API/extension guide](docs/API.md). Historical archive files are available only in local checkouts that retained them.
 
-Git tracks source, documentation, tests, small validation summaries and asset provenance. Runs, checkpoints, TensorBoard events, measurements, generated verification packages/backups and archived local emulator binaries are excluded. Download QWOP assets with `flashgame-rl fetch-qwop` after cloning.
+Git tracks source, documentation, tests, small validation summaries, asset provenance and the best model of each game in [`checkpoints/`](checkpoints/README.md). Other runs and checkpoints, TensorBoard events, measurements, generated verification packages/backups and archived local emulator binaries are excluded. Download QWOP assets with `flashgame-rl fetch-qwop` after cloning.
 
 ## Validation
 
@@ -189,3 +194,9 @@ Use the abstract [game, model and algorithm extension contracts](docs/EXTENDING.
 ## Edit state or reward
 
 Start with [envs/README.md](envs/README.md). Each game keeps `env.py`, `state.py` and `reward.py` together under `envs/<game>/`. Observation spaces and PPO/PQN input dimensions follow the state definition. QWOP's native JS reward and export helpers live in its game folder; policy input projection happens after reward calculation.
+
+## License and game rights
+
+The code in this repository is released under the [MIT License](LICENSE). Bundled or adapted third-party code keeps its own license; see [source attribution](docs/SOURCES.md) and `algorithms/licenses/`.
+
+The games themselves (QWOP, CLOP, Walk the Stork, Struggling, Pikachu Volleyball, Dad 'n Me, Fancy Pants Adventures and the Korean Flash games) belong to their respective authors and publishers. This project is an unaffiliated research benchmark: it does not redistribute original game movies, scripts or art. Assets are downloaded from their public sources by the `fetch-*` commands or must be supplied locally, and the MIT License does not apply to them.

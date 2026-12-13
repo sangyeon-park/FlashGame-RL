@@ -8,7 +8,7 @@ from runtime.paths import resource_path
 from envs.interfaces import GameDefinition, GameSpec, BatchEnvironment
 from envs.walk_the_stork.state import observation_dim as stork_dimension
 from envs.struggling.state import observation_dim as struggling_dimension
-from envs.qwop.state import observation_dim as qwop_dimension
+from envs.qwop.html.state import observation_dim as qwop_dimension
 
 # === Builtin factory and batch bridge ===
 class BuiltinGame(GameDefinition):
@@ -41,7 +41,7 @@ class BuiltinGame(GameDefinition):
 
     def dimensions(self, config):
         from importlib import import_module
-        state = import_module('envs.'+self.spec.id.replace('-', '_')+'.state')
+        state = import_module(task_package(self.spec.id)+'.state')
         dim = state.observation_dim(config.qwop_observation_features) if self.spec.id=='qwop' else state.observation_dim()
         return dim, self.spec.action_dim
 
@@ -73,7 +73,7 @@ class BuiltinBatch(BatchEnvironment):
             from envs.struggling.env import VectorStrugglingEnv
             self.raw = VectorStrugglingEnv(num_envs, config, device, seed=seed)
         else:
-            from envs.qwop.env import VectorQWOPEnv
+            from envs.qwop.html.env import VectorQWOPEnv
             self.raw = VectorQWOPEnv(num_envs, config, device)
             if hasattr(self.raw, 'set_autoreset'): self.raw.set_autoreset(autoreset)
 
@@ -134,36 +134,54 @@ GAMES: dict[str, GameSpec] = {}
 
 GAME_DEFINITIONS: dict[str, GameDefinition] = {}
 
+# game -> {version: registered ID}; the first registered version is the default.
+VERSIONS: dict[str, dict[str, str]] = {}
+
+# IDs used before QWOP's html/flash builds became versions of one game (old checkpoints).
+LEGACY_IDS = {'qwop-flash': 'qwop/flash', 'qwop_flash': 'qwop/flash'}
+
 def register_game(definition: GameDefinition):
     if not isinstance(definition, GameDefinition):
         raise TypeError('register_game expects a GameDefinition instance')
     spec = definition.spec
     if not isinstance(spec, GameSpec) or min(spec.observation_dim, spec.action_dim) < 1:
         raise ValueError('GameSpec must declare positive dimensions')
-    if spec.id in GAMES or any(s.gym_id == spec.gym_id or s.id.replace('-', '_') == spec.id.replace('-', '_') for s in GAMES.values()):
+    versions = VERSIONS.get(spec.game)
+    if versions is None:
+        expected = spec.game
+    else:
+        if spec.version is None or spec.version in versions:
+            raise ValueError(f'Game {spec.game!r} needs a new, named version; registered: {tuple(versions)}')
+        expected = f'{spec.game}/{spec.version}'
+    if spec.id != expected:
+        raise ValueError(f'Game ID {spec.id!r} must be {expected!r}')
+    base = GAMES.get(spec.game)
+    if spec.id in GAMES or any((s.gym_id == spec.gym_id and s.game != spec.game) or s.id.replace('-', '_') == spec.id.replace('-', '_') for s in GAMES.values()):
         raise ValueError(f'Game already registered: {spec.id} / {spec.gym_id}')
-    from gymnasium.envs.registration import register, registry
-    if spec.gym_id in registry:
-        raise ValueError(f'Gymnasium ID already registered: {spec.gym_id}')
-    register(id=spec.gym_id, entry_point='envs.registry:make', vector_entry_point='envs.registry:make_vector', kwargs={'game': spec.id})
+    if base is not None and spec.gym_id != base.gym_id:
+        raise ValueError(f'Versions of {spec.game!r} share the Gymnasium ID {base.gym_id!r}')
+    if base is None:
+        from gymnasium.envs.registration import register, registry
+        if spec.gym_id in registry:
+            raise ValueError(f'Gymnasium ID already registered: {spec.gym_id}')
+        # gym.make(<gym_id>, version=...) selects a version through make().
+        register(id=spec.gym_id, entry_point='envs.registry:make', vector_entry_point='envs.registry:make_vector', kwargs={'game': spec.id})
+    VERSIONS.setdefault(spec.game, {})[spec.version or 'default'] = spec.id
     GAMES[spec.id] = spec
     GAME_DEFINITIONS[spec.id] = definition
 
 for _spec in (
     GameSpec('walk-the-stork', 'FlashGameRL/WalkTheStork-v0', stork_dimension(), 3, 'swf'),
     GameSpec('struggling', 'FlashGameRL/Struggling-v0', struggling_dimension(), 2, 'swf'),
-    GameSpec('qwop', 'FlashGameRL/QWOP-v0', qwop_dimension(), 16, 'html5'),
+    GameSpec('qwop', 'FlashGameRL/QWOP-v0', qwop_dimension(), 16, 'html5', version='html'),
 ):
     register_game(BuiltinGame(_spec))
 
 from envs.pikachu_volleyball import PikachuGame
 register_game(PikachuGame())
 
-from envs.qwop_flash import QWOPFlashGame
+from envs.qwop.flash import QWOPFlashGame
 register_game(QWOPFlashGame())
-
-from envs.qwop_lyihub import QWOPLYiHubGame
-register_game(QWOPLYiHubGame())
 
 from envs.clop import ClopGame
 register_game(ClopGame())
@@ -179,34 +197,59 @@ from games.kflash.runtime import GAMES as _KFLASH_GAMES
 for _game in _KFLASH_GAMES:
     register_game(KFlashGame(_game))
 
-def game_spec(game):
+def game_versions(game):
+    """Version names of a game, default first (('default',) for a single-version game)."""
+    return tuple(VERSIONS[game_spec(game).game])
+
+def game_spec(game, version=None):
+    """Spec of a game ID (``qwop``, ``qwop/flash``, Gymnasium ID), optionally choosing a version."""
+    game = LEGACY_IDS.get(game, game)
+    found = None
     for spec in GAMES.values():
-        if game in (spec.id, spec.gym_id, spec.id.replace('-', '_')):
-            return spec
-    raise ValueError(f'Unknown game {game!r}; choose from {tuple(GAMES)}')
+        if game in (spec.id, spec.gym_id, spec.id.replace('-', '_')) and (found is None or spec.id == spec.game):
+            found = spec
+    if found is None and isinstance(game, str) and '/' in game:
+        name, named = game.split('/', 1)
+        if name in VERSIONS and named in VERSIONS[name]:
+            found = GAMES[VERSIONS[name][named]]
+    if found is None:
+        raise ValueError(f'Unknown game {game!r}; choose from {tuple(VERSIONS)}')
+    if version is None:
+        return found
+    versions = VERSIONS[found.game]
+    if version not in versions:
+        raise ValueError(f'Unknown version {version!r} of {found.game!r}; choose from {tuple(versions)}')
+    if '/' in str(game) and versions[version] != found.id:
+        raise ValueError(f'{game!r} already names version {found.version or "default"!r}')
+    return GAMES[versions[version]]
 
-def game_definition(game):
-    return GAME_DEFINITIONS[game_spec(game).id]
+def task_package(game, version=None):
+    """Python package holding a game version's state.py/reward.py, e.g. ``envs.qwop.html``."""
+    spec = game_spec(game, version)
+    return 'envs.' + spec.game.replace('-', '_') + ('.' + spec.version if spec.version else '')
 
-def resolve_config(game, config=None, *, task=None, **overrides):
-    definition = game_definition(game)
+def game_definition(game, version=None):
+    return GAME_DEFINITIONS[game_spec(game, version).id]
+
+def resolve_config(game, config=None, *, version=None, task=None, **overrides):
+    definition = game_definition(game, version)
     resolved = definition.resolve_config(config, task=task, **overrides)
     if resolved.game != definition.spec.id:
         raise ValueError('Resolved config.game must match the registered game ID')
     resolved.validate()
     return resolved
 
-def make_tensor_env(game, num_envs=1, device='cpu', *, config=None, seed=None, task=None, autoreset=True, **overrides):
+def make_tensor_env(game, num_envs=1, device='cpu', *, config=None, version=None, seed=None, task=None, autoreset=True, **overrides):
     if type(num_envs) is not int or num_envs < 1: raise ValueError('num_envs must be a positive integer')
     from envs.adapters import TensorEnv
-    return TensorEnv(resolve_config(game, config, task=task, **overrides), num_envs, device, seed=seed, autoreset=autoreset)
+    return TensorEnv(resolve_config(game, config, version=version, task=task, **overrides), num_envs, device, seed=seed, autoreset=autoreset)
 
-def make(game, *, config=None, task=None, render_mode=None, **overrides):
+def make(game, *, config=None, version=None, task=None, render_mode=None, **overrides):
     from envs.adapters import GameEnv
     if render_mode is not None: raise ValueError('State-based environments support render_mode=None only')
-    return GameEnv(resolve_config(game, config, task=task, **overrides))
+    return GameEnv(resolve_config(game, config, version=version, task=task, **overrides))
 
-def make_vector(game, num_envs=1, *, config=None, device='cpu', seed=None, task=None, **overrides):
+def make_vector(game, num_envs=1, *, config=None, version=None, device='cpu', seed=None, task=None, **overrides):
     from envs.adapters import GameVectorEnv
-    return GameVectorEnv(make_tensor_env(game, num_envs, device, config=config, seed=seed, task=task, **overrides))
+    return GameVectorEnv(make_tensor_env(game, num_envs, device, config=config, version=version, seed=seed, task=task, **overrides))
 

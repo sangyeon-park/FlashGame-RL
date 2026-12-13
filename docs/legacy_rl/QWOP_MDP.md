@@ -381,7 +381,7 @@ compact 관측의 strict Markov 검증과 장기 학습 성능도 별도 과제�
 같은 행동을 두 backend에 적용하면 초기의 미세한 solver 상태 차이가 장기적으로 증폭된다.
 따라서 위의 915 frame 검사를 장기 정책 전이의 동등성 근거로 사용하면 안 된다.
 당시에는 정확한 차이 원인을 분리하지 못했다. 재현 도구는 `RL/audit_qwop_best_browser.py`,
-영상·접촉 로그·보고서는 `D:/RL-training-results/qwop/best_native_audit_20261008/REPORT.md`에 있다.
+영상·접촉 로그·보고서는 `<local-results>/qwop/best_native_audit_20261008/REPORT.md`에 있다.
 
 후속 원인 추적에서 두 차이를 찾았다. 같은 입력의 4번째 물리 frame부터 같은 각도의
 `Math.sin`/`Math.cos` 결과가 Chrome와 MiniRacer 사이에서 달랐다. 또한 렌더링 제거 시
@@ -402,7 +402,7 @@ float64 관측 오차가 0이었다. 218개 시점에서 비교한 신체/관절
 원래 시작점부터의 완주가 아니다. 이는 검사한 궤적의 일치이고 모든 상태의 동등성 증명은 아니다.
 수정된 환경의 기존 best 재평가는 원본의 PyTorch 제어 검사와 같은 117.62m/미완주였다.
 float64 차분 재현 도구는 `measurements/qwop_fidelity_20261008/validate.py`,
-근거는 `D:/RL-training-results/qwop/fidelity_20261008/`에 보존했다.
+근거는 `<local-results>/qwop/fidelity_20261008/`에 보존했다.
 
 ## 2026-10-09 Chrome worker 병렬화
 

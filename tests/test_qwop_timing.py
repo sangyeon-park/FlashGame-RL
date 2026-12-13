@@ -10,7 +10,7 @@ from unittest.mock import patch
 import torch
 
 from configs.schema import EnvConfig
-from envs.qwop.env import BEST_CRITERION, is_better_qwop_evaluation
+from envs.qwop.html.env import BEST_CRITERION, is_better_qwop_evaluation
 from training.evaluators.qwop import evaluate_qwop
 
 

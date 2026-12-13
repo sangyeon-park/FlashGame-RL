@@ -15,8 +15,8 @@ from pathlib import Path
 import torch
 from playwright.sync_api import sync_playwright
 
-from envs.qwop import state as qwop_state
-from games.qwop.runtimes import adapter_source
+from envs.qwop.html import state as qwop_state
+from games.qwop.html.runtimes import adapter_source
 from models.mlp import build_model
 from runtime.paths import resource_path
 from training.checkpoints import checkpoint_env_config
@@ -331,10 +331,10 @@ def main():
             page.add_init_script(AUDIO_TAP)
             page.goto(f'http://localhost:{server.server_port}/',wait_until='domcontentloaded')
             page.wait_for_function('globalThis.app?._game?.doneLoading',timeout=60000)
-            page.evaluate(resource_path('envs/qwop/native_state.js').read_text(encoding='utf8')+'\n'+parts_text+'\n globalThis.captureParts=PARTS;globalThis.captureJoints=JOINTS;void 0;')
+            page.evaluate(resource_path('envs/qwop/html/native_state.js').read_text(encoding='utf8')+'\n'+parts_text+'\n globalThis.captureParts=PARTS;globalThis.captureJoints=JOINTS;void 0;')
             indices=[qwop_state.NATIVE_FEATURES.index(n) for n in env.qwop_observation_features]
             names=page.evaluate('({parts:captureParts,joints:captureJoints})')
-            page.evaluate(resource_path('games/qwop/runtimes/play_timer.js').read_text(encoding='utf8'))
+            page.evaluate(resource_path('games/qwop/html/runtimes/play_timer.js').read_text(encoding='utf8'))
             media=page.evaluate(CONTROLLER,dict(**names,indices=indices,maxFrames=args.max_frames,layers=layers,inference=args.inference,masks=masks,startMode=args.start_mode,protocol=args.protocol,resetControl=args.reset_control,resetCount=args.reset_count))
             timer_initial=page.evaluate('recordGame.playTimer.snapshot()')
             assert not timer_initial['started'] and timer_initial['realSeconds']==0, 'Timer started before input'
@@ -400,7 +400,7 @@ def main():
                         inference_backend=args.inference,torch_validation=validation,start_method=state.get('startMethod'),
                         play_timer=dict(initial=timer_initial,final=timer_final,
                             frozen_after_end=timer_final==timer_later,
-                            source_sha256=hashlib.sha256(resource_path('games/qwop/runtimes/play_timer.js').read_bytes()).hexdigest()),
+                            source_sha256=hashlib.sha256(resource_path('games/qwop/html/runtimes/play_timer.js').read_bytes()).hexdigest()),
                         qualification='Original renderer/audio. Hold O to native death, release O, native R restart(s). reset_count=2 includes one preparatory reset with one no-key update, captured before the second real R input. Default reset-control observes new bodies and applies the model action before the final reset update advances physics. R callback is dispatched at a native update boundary so this first controlled step is rendered/captured once. Every model action is checked against Torch. Intro, O death, R restart(s) and model result are continuous. No collision-ID changes, physics-state/clock injection, action replay, forced mute or synthetic audio.')
             (args.output/'report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
             (args.output/'trajectory.json').write_text(json.dumps(state['rows']),encoding='utf8')

@@ -16,7 +16,7 @@ import sys
 import time
 import uuid
 
-from experiments.qwop.ablation import preflight, preview, read, sample, pressured, supervisor, write
+from experiments.qwop.html.ablation import preflight, preview, read, sample, pressured, supervisor, write
 from runtime.git_guard import GitQueryGuard
 
 
@@ -31,23 +31,20 @@ def pipeline(path):
     if manifest.get('pikachu_duckll_mastery'):
         from experiments.pikachu.mastery import pipeline as mastery_pipeline
         return mastery_pipeline(manifest)
-    if manifest.get('qwop_lyihub_study'):
-        from experiments.qwop_lyihub.study import pipeline as lyihub_pipeline
-        return lyihub_pipeline(manifest)
     if manifest.get('qwop_flash_transfer'):
-        from experiments.qwop_flash.transfer import pipeline as transfer_pipeline
+        from experiments.qwop.flash.transfer import pipeline as transfer_pipeline
         return transfer_pipeline(manifest)
     if manifest.get('qwop_flash_study'):
-        from experiments.qwop_flash.study import pipeline as flash_pipeline
+        from experiments.qwop.flash.study import pipeline as flash_pipeline
         return flash_pipeline(manifest)
     if manifest.get('generic_rollout'):
         from runtime.rollout_study import pipeline as rollout_pipeline
         return rollout_pipeline(manifest)
     if manifest.get('speed_study'):
-        from experiments.qwop.speed_campaign import pipeline as speed_pipeline
+        from experiments.qwop.html.speed_campaign import pipeline as speed_pipeline
         return speed_pipeline(manifest)
     if manifest.get('pqn_config'):
-        from experiments.qwop.pqn import pipeline as pqn_pipeline
+        from experiments.qwop.html.pqn import pipeline as pqn_pipeline
         return pqn_pipeline(manifest)
     if manifest.get('fast_offpolicy_config'):
         from training.trainers.off_policy import pipeline as fast_pipeline
@@ -56,10 +53,10 @@ def pipeline(path):
         from training.trainers.sac import pipeline as sac_pipeline
         return sac_pipeline(manifest)
     if manifest.get('search_config'):
-        from experiments.qwop.parameter_search import pipeline as search_pipeline
+        from experiments.qwop.html.parameter_search import pipeline as search_pipeline
         return search_pipeline(manifest)
     if manifest.get('value_calibration'):
-        from experiments.qwop.transfer import calibrate
+        from experiments.qwop.html.transfer import calibrate
         calibrate(manifest)
     preview(manifest)
     preflight(manifest)

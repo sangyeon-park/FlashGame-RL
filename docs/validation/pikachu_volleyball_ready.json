@@ -74,7 +74,7 @@
     "scope": "Includes temporary discarded PPO integration updates, physical parity, actual 15-point matches, canonical observations/actions, original starts and checkpoint ABI"
   },
   "preflight": {
-    "report": "D:\\RL-walk-the-stork\\measurements\\pikachu_preflight_20261017_125942_052373\\report.json",
+    "report": "measurements\\pikachu_preflight_20261017_125942_052373\\report.json",
     "optimizer_steps": 0,
     "training_started": false,
     "node_process_closed": true,
@@ -117,7 +117,7 @@
     "configs/games/pikachu_volleyball_env.json": "fc99b4c86e45182798ca3f0843e6b9e2bf424f73342f98deefb19b0d046a5250"
   },
   "legacy_validation_snapshot": "docs/validation/pikachu_volleyball_absolute_legacy_ready.json",
-  "configuration": "D:\\RL-walk-the-stork\\configs\\games\\pikachu_volleyball_env.json",
+  "configuration": "configs\\games\\pikachu_volleyball_env.json",
   "notes": [
     "Default reset uses original positions and velocities; initial_jitter=false.",
     "Learner court / serve balancing and historical opponent sampling are retained.",

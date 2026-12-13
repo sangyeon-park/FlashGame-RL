@@ -45,7 +45,13 @@ from models.mlp import build_model
 from runtime.paths import PROJECT_ROOT
 from training.checkpoints import checkpoint_env_config
 
-FFMPEG = Path(r'C:\Program Files\BlueStacks_msi5\ffmpeg.exe')
+def _ffmpeg():
+    """ffmpeg from the FFMPEG environment variable or PATH; no machine-specific default."""
+    import os, shutil
+    return Path(os.environ.get('FFMPEG') or shutil.which('ffmpeg') or 'ffmpeg')
+
+
+FFMPEG = _ffmpeg()
 FPS, STEP_MS, MAX_ACCUMULATION = 30, 16, 2000/30-1   # FlxGame(…, 60, 30): _step=uint(1000/60)
 WIDTH, HEIGHT, RATE = 640, 480, 44100
 RUFFLE_WEB = PROJECT_ROOT/'.proof-deps/ruffle-web-0.6.0/pkg/package'

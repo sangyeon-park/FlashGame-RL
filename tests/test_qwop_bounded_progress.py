@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 import torch
 from configs.schema import EnvConfig, PQNConfig
-from envs.qwop.reward import bounded_distance as bounded_distance, bounded_frame_reward as frame_reward, bounded_episode_return as episode_return
+from envs.qwop.html.reward import bounded_distance as bounded_distance, bounded_frame_reward as frame_reward, bounded_episode_return as episode_return
 
 
 class BoundedProgressTests(unittest.TestCase):
@@ -51,7 +51,7 @@ class BoundedProgressTests(unittest.TestCase):
         self.assertTrue(self.config.learning_terminated(torch.tensor(False),torch.tensor(True)).item())
 
     def test_native_parity_autoreset_mask_and_timeout(self):
-        from envs.qwop.env import VectorQWOPEnv
+        from envs.qwop.html.env import VectorQWOPEnv
         wrapped=VectorQWOPEnv(3,replace(self.config,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         base=VectorQWOPEnv(3,replace(self.config,qwop_reward_mode='completion_time',qwop_workers=2),'cpu')
         self.addCleanup(wrapped.close);self.addCleanup(base.close)
@@ -74,8 +74,8 @@ class BoundedProgressTests(unittest.TestCase):
         self.assertGreater(ended,0)
 
     def test_actual_timeout_bootstrap_and_original_start_autoreset(self):
-        from envs.qwop.env import VectorQWOPEnv
-        from envs.qwop.tasks import BoundedProgressEnv
+        from envs.qwop.html.env import VectorQWOPEnv
+        from envs.qwop.html.tasks import BoundedProgressEnv
         base=VectorQWOPEnv(2,replace(self.config,qwop_reward_mode='completion_time',
             max_episode_steps=8,eval_max_steps=8,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         wrapped=BoundedProgressEnv(base,self.config)
@@ -119,7 +119,7 @@ class BoundedProgressTests(unittest.TestCase):
             self.assertEqual(checkpoint['env_config']['qwop_bounded_learning_scale'],170.)
 
     def test_learning_scale_only_changes_rewards_not_native_or_reports(self):
-        from envs.qwop.env import VectorQWOPEnv
+        from envs.qwop.html.env import VectorQWOPEnv
         control=VectorQWOPEnv(3,replace(self.config,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         scaled=VectorQWOPEnv(3,replace(self.config,qwop_workers=1,qwop_worker_mode='thread',
                                     qwop_bounded_learning_scale=170.),'cpu')

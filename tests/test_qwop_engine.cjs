@@ -1,6 +1,6 @@
 // Runtime tests of the original engine with the headless display services.
 const assert = require('assert/strict');
-const E = require('../games/qwop/runtimes/engine.cjs');
+const E = require('../games/qwop/html/runtimes/engine.cjs');
 const start = E.observation(E.createGame(), 0, 7500);
 assert.equal(start.length, 288);
 const game = E.createGame();

@@ -198,6 +198,8 @@ class PPOAgent(RolloutAlgorithm):
                          if self.valid_buf is not None else
                          (indices[start:start+minibatch_size] for start in range(0,config.batch_size,minibatch_size)))
             for mb in minibatches:
+                # One index tensor per minibatch; a NumPy index is re-uploaded for every buffer it indexes.
+                mb = torch.as_tensor(mb, dtype=torch.long, device=obs.device)
                 if self.sigreg is None:
                     _, logprob, entropy, value = self.model.get_action_and_value(obs[mb], actions[mb])
                 else:

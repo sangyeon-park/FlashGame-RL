@@ -15,10 +15,10 @@ from unittest.mock import Mock, patch
 
 import torch
 
-import experiments.qwop.ablation as monitor
+import experiments.qwop.html.ablation as monitor
 import runtime.memory as memory
 from configs.schema import EnvConfig, PPOConfig
-from games.qwop.runtimes.chrome import ChromeRuntime
+from games.qwop.html.runtimes.chrome import ChromeRuntime
 from training.trainers.on_policy import train
 
 
@@ -63,7 +63,7 @@ class ResourceSafetyTests(unittest.TestCase):
 
     def test_preflight_pressure_stops_before_creating_browser_worlds(self):
         with patch.object(monitor,'sample',return_value=pressure(1200)), \
-             patch('envs.qwop.env.VectorQWOPEnv') as environment:
+             patch('envs.qwop.html.env.VectorQWOPEnv') as environment:
             with self.assertRaisesRegex(RuntimeError,'Memory pressure during preflight'):
                 monitor.preflight(dict(jobs=[{}]))
         environment.assert_not_called()
@@ -99,7 +99,7 @@ class ResourceSafetyTests(unittest.TestCase):
         config=PPOConfig(num_envs=2,num_steps=2,num_minibatches=2,hidden_size=8)
         env=EnvConfig(.01,-5.,'divide_100','float64',3,3,1,game='qwop',qwop_backend='chrome')
         with tempfile.TemporaryDirectory() as directory, \
-             patch('envs.qwop.env.VectorQWOPEnv',FakeQWOPEnv), \
+             patch('envs.qwop.html.env.VectorQWOPEnv',FakeQWOPEnv), \
              patch('training.trainers.on_policy.evaluate_random_baseline',side_effect=RuntimeError('baseline failed')), \
              contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(RuntimeError,'baseline failed'):
@@ -115,7 +115,7 @@ class ResourceSafetyTests(unittest.TestCase):
         root=Mock();root.is_running.side_effect=[True,False]
         child=Mock();child.is_running.return_value=True
         root.children.return_value=[child];runtime._owned_processes=[root]
-        with patch('games.qwop.runtimes.chrome.psutil.wait_procs',return_value=([],[])):
+        with patch('games.qwop.html.runtimes.chrome.psutil.wait_procs',return_value=([],[])):
             runtime.close();runtime.close()
         root.terminate.assert_not_called()
         child.terminate.assert_called_once()

@@ -15,7 +15,8 @@ JOINTS = ['neck','leftShoulder','leftElbow','leftHip','leftKnee','leftAnkle',
 
 def observation_schema(game):
     from importlib import import_module
-    state=import_module('envs.'+game.replace('-', '_')+'.state')
+    from envs.registry import task_package
+    state=import_module(task_package(game)+'.state')
     return list(state.FEATURES) if game=='walk-the-stork' else list(state.feature_names())
 
 def raw_state(game, env):
@@ -56,8 +57,8 @@ def main():
             assert len(schema) == env.observation_dim
             paths = {'walk-the-stork':['games/walk_the_stork/simulator/physics.py','envs/walk_the_stork/env.py','envs/walk_the_stork/state.py','envs/walk_the_stork/reward.py'],
                      'struggling':['games/struggling/simulator/engine.py','envs/struggling/env.py','envs/struggling/state.py','envs/struggling/reward.py'],
-                     'qwop':['games/qwop/runtimes/adapter.js','envs/qwop/native_state.js','envs/qwop/state.py','envs/qwop/reward.py','envs/qwop/reward.js',
-                             'games/qwop/assets/QWOP.min.js','games/qwop/assets/assetbundle.parcel']}[game]
+                     'qwop':['games/qwop/html/runtimes/adapter.js','envs/qwop/html/native_state.js','envs/qwop/html/state.py','envs/qwop/html/reward.py','envs/qwop/html/reward.js',
+                             'games/qwop/html/assets/QWOP.min.js','games/qwop/html/assets/assetbundle.parcel']}[game]
             report = dict(game=game,seed=27,scope='actual local simulator trace from original reset; no real-screen playback',
                           config=config.to_dict(),observation_schema=schema,transitions=rows,
                           source_sha256={path:hashlib.sha256((PROJECT_ROOT/path).read_bytes()).hexdigest() for path in paths})

@@ -7,7 +7,7 @@ import struct
 import subprocess
 import tempfile
 
-from games.qwop_flash.fast_runtime import DirectRunner as PipeTransport
+from games.qwop.flash.fast_runtime import DirectRunner as PipeTransport
 from .runtime import ClopRunner
 from .build import ROOT
 

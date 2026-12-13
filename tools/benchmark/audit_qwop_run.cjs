@@ -1,8 +1,8 @@
 // Original-engine geometry, force units and counterfactual reward audit.
 'use strict';
 const assert=require('assert/strict');
-const E=require('../../games/qwop/runtimes/engine.cjs');
-const reward=require('../../envs/qwop/reward.js');
+const E=require('../../games/qwop/html/runtimes/engine.cjs');
+const reward=require('../../envs/qwop/html/reward.js');
 const near=(a,b)=>assert(Math.abs(a-b)<1e-11,`${a} != ${b}`);
 const product=f=>f.height*f.upright*f.control*f.move;
 // Fixed expected tolerance values, including the margins and saturation.

@@ -13,5 +13,12 @@
       "sha256": "fe21a078cefd83f67a3dbd6654782a41262b5ea163c550333ae054b069d91bec",
       "bytes": 1152
     }
+  },
+  "display_assets": {
+    "sprite_sheet.png": {
+      "url": "https://raw.githubusercontent.com/gorisanson/pikachu-volleyball/6bc096ad9e25137ae27eb536a6eac1d056be7506/src/resources/assets/images/sprite_sheet.png",
+      "sha256": "eadd6aeb83cb44567dbdbe723671e7d3bf8c556faf382a27d3a8fa4c087ffbf7",
+      "bytes": 107223
+    }
   }
 }

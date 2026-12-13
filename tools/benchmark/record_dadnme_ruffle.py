@@ -23,7 +23,13 @@ import numpy as np
 from games.dadnme.ruffle_trace import RUFFLE_WEB
 from games.dadnme.runtime import ROOT
 
-FFMPEG=Path(r'C:/Program Files/BlueStacks_msi5/ffmpeg.exe')
+def _ffmpeg():
+    """ffmpeg from the FFMPEG environment variable or PATH; no machine-specific default."""
+    import os, shutil
+    return Path(os.environ.get('FFMPEG') or shutil.which('ffmpeg') or 'ffmpeg')
+
+
+FFMPEG = _ffmpeg()
 FPS=45
 
 

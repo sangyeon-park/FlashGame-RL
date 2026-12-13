@@ -65,7 +65,7 @@ def checkpoint_env_config(checkpoint):
         allowed = {field.name for field in fields(EnvConfig)}
         values = {key: value for key, value in values.items() if key in allowed}
     if values.get('game') == 'qwop' and values.get('qwop_observation_features') is None:
-        from envs.qwop.state import NATIVE_FEATURES, feature_names, observation_dim
+        from envs.qwop.html.state import NATIVE_FEATURES, feature_names, observation_dim
         dimension = checkpoint['config'].get('observation_dim', 288)
         if dimension == 288:
             values['qwop_observation_features'] = NATIVE_FEATURES

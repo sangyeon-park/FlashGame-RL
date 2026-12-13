@@ -60,11 +60,11 @@ Flash 게임도 원본에서 추출한 상태 전이 코드를 직접 실행하�
 로컬 FFDec/Ruffle과 기존 원본 추출물이 필요하다. 생성 자산은 Git에서 제외한다.
 
 ```powershell
-python -m games.qwop_flash.build
-python -m games.qwop_flash.extract_geometry
-python -m games.qwop_flash.transpile_physics
-python -m games.qwop_flash.validate_fast --output measurements/NEW_DIRECT_VALIDATION
-python -m games.qwop_flash.benchmark_fast --output measurements/NEW_DIRECT_BENCHMARK
+python -m games.qwop.flash.build
+python -m games.qwop.flash.extract_geometry
+python -m games.qwop.flash.transpile_physics
+python -m games.qwop.flash.validate_fast --output measurements/NEW_DIRECT_VALIDATION
+python -m games.qwop.flash.benchmark_fast --output measurements/NEW_DIRECT_BENCHMARK
 ```
 
-소스: `games/qwop_flash/fast_scene.cjs`, `transpile_physics.py`, `geometry_probe.as`, `extract_geometry.py`, `validate_fast.py`, `benchmark_fast.py`.
+소스: `games/qwop/flash/fast_scene.cjs`, `transpile_physics.py`, `geometry_probe.as`, `extract_geometry.py`, `validate_fast.py`, `benchmark_fast.py`.

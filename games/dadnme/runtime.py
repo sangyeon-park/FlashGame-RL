@@ -8,7 +8,7 @@ import tempfile
 
 import numpy as np
 
-from games.qwop_flash.fast_runtime import DirectRunner as PipeTransport
+from games.qwop.flash.fast_runtime import DirectRunner as PipeTransport
 
 ROOT = Path(__file__).resolve().parent
 OBSERVATION_DIM = 256

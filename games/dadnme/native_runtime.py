@@ -165,12 +165,18 @@ class NativeDadRunner:
         final = np.empty_like(obs); stats = np.empty((self.num_envs, len(STATS)), np.float32)
         combo_stats = np.empty((self.num_envs, self.combo_stats_dim), np.float32) if self.combo else None
         directions = (0,8,24,16,48,32,36,4,12)
+        # Row pointers by address arithmetic: ndarray.ctypes.data_as costs several microseconds per call.
+        pointer = C.POINTER(C.c_float)
+        final_base, final_stride = final.ctypes.data, final.strides[0]
+        stats_base, stats_stride = stats.ctypes.data, stats.strides[0]
+        combo_base, combo_stride = (combo_stats.ctypes.data, combo_stats.strides[0]) if self.combo else (0, 0)
         for i, action in enumerate(actions):
-            self._check(self.dll.dad_step(self.handles[i], int(action), int(active[i]), fp(final[i]), fp(stats[i])), i)
+            self._check(self.dll.dad_step(self.handles[i], int(action), int(active[i]),
+                C.cast(final_base+i*final_stride, pointer), C.cast(stats_base+i*stats_stride, pointer)), i)
             frames = int(stats[i,10]); mask = directions[action//4] | int(action%4)
             self.logs[i].extend([mask]*(frames-self.frame_counts[i])); self.frame_counts[i] = frames
             if self.combo:
-                self.dll.dad_combo_stats(self.handles[i], fp(combo_stats[i]))
+                self.dll.dad_combo_stats(self.handles[i], C.cast(combo_base+i*combo_stride, pointer))
             obs[i] = final[i]
             if active[i] and (stats[i,1] or stats[i,2]) and self.autoreset:
                 self._reset_one(i, 0, obs[i])

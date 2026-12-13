@@ -24,7 +24,7 @@ import torch
 from torch.utils.tensorboard import SummaryWriter
 from configs.schema import EnvConfig
 from algorithms.off_policy import FastConfig, FastReplay, build_fast_agent, build_fast_actor, collect_events
-from envs.qwop.env import VectorQWOPEnv, is_better_qwop_evaluation
+from envs.qwop.html.env import VectorQWOPEnv, is_better_qwop_evaluation
 from training.evaluators.qwop import evaluate_qwop
 from runtime.memory import MemoryGate, read, write
 from training.trainers.sac import actor_hash
@@ -231,8 +231,8 @@ def pipeline(manifest):
     torch.set_num_threads(1);torch.cuda.set_per_process_memory_fraction(.6)
     device=torch.device(manifest['jobs'][0]['device']);group=Path(manifest['group']);output=Path(manifest['jobs'][0]['output'])
     gate=MemoryGate(output/'run_support/memory_gate.json');gate.wait()
-    from games.qwop.runtimes.chrome import ChromeRuntime
-    from envs.qwop.backends import VectorProcessQWOPEnv
+    from games.qwop.html.runtimes.chrome import ChromeRuntime
+    from envs.qwop.html.backends import VectorProcessQWOPEnv
     old_eval=ChromeRuntime.eval;old_dispatch=VectorProcessQWOPEnv._dispatch
     def guarded_eval(runtime,code):gate.wait();return old_eval(runtime,code)
     def guarded_dispatch(runtime,command):gate.wait();return old_dispatch(runtime,command)

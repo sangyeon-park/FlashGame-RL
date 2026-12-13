@@ -4,7 +4,7 @@
 
 ## HTML5에서 확인한 처리
 
-`envs/qwop/native_state.js`는 `m_motorSpeed/10`을 export한다. `envs/qwop/state.py`의 추가 `SCALES`는 비어 있다. HTML5 원본 `games/qwop/assets/QWOP.min.js` 제어기는 Q일 때 팔꿈치 target -10, W일 때 +10을 설정하고 Q/W가 없을 때 팔꿈치를 다시 0으로 만들지는 않는다. 따라서 팔꿈치의 이전 명령 캐시가 남을 수 있다. Flash spring은 비활성 모터에도 ±1e6을 써서 /10 후 ±100,000이 들어왔던 것이 문제였다.
+`envs/qwop/html/native_state.js`는 `m_motorSpeed/10`을 export한다. `envs/qwop/html/state.py`의 추가 `SCALES`는 비어 있다. HTML5 원본 `games/qwop/html/assets/QWOP.min.js` 제어기는 Q일 때 팔꿈치 target -10, W일 때 +10을 설정하고 Q/W가 없을 때 팔꿈치를 다시 0으로 만들지는 않는다. 따라서 팔꿈치의 이전 명령 캐시가 남을 수 있다. Flash spring은 비활성 모터에도 ±1e6을 써서 /10 후 ±100,000이 들어왔던 것이 문제였다.
 
 동일한 random action 배열로 수집한 각 엔진 512개 상태에서 확인한 범위:
 
@@ -34,7 +34,7 @@
 새 설정 예:
 
 ```python
-from envs.qwop_flash.config import FlashConfig
+from envs.qwop.flash.config import FlashConfig
 config = FlashConfig(backend='direct')
 assert config.policy_encoding == 'html5_motor_scale_v1'
 ```
@@ -56,4 +56,4 @@ assert config.policy_encoding == 'html5_motor_scale_v1'
 
 원래 frozen 학습 소스와 direct physics/worker/math/geometry/bridge 및 HTML5 공통 export·인코딩의 10개 파일 SHA256이 모두 일치했다. 기존 Flash 모델 파일 해시도 그대로다.
 
-구현: `envs/qwop_flash/state.py`, 설정: `envs/qwop_flash/config.py`, 회귀 검사: `tests/test_qwop_flash_encoding.py`. 수치·해시·채널 범위는 `measurements/qwop_flash_encoding_20261020/validation.json`, 재현 스크립트는 같은 폴더의 `validate.py`에 있다. 이번 작업에서 새 학습은 시작하지 않았다.
+구현: `envs/qwop/flash/state.py`, 설정: `envs/qwop/flash/config.py`, 회귀 검사: `tests/test_qwop_flash_encoding.py`. 수치·해시·채널 범위는 `measurements/qwop_flash_encoding_20261020/validation.json`, 재현 스크립트는 같은 폴더의 `validate.py`에 있다. 이번 작업에서 새 학습은 시작하지 않았다.

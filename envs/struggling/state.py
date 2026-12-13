@@ -35,6 +35,18 @@ def feature_names():
 def observation_dim():
     return len(feature_names())
 
+_ONE_HOT = None
+
+def _one_hot_tables():
+    """Identity tables for the one-hot groups, built once instead of on every step."""
+    global _ONE_HOT
+    if _ONE_HOT is None:
+        import numpy as np
+        _ONE_HOT = tuple(np.eye(n) for n in (3, 4, 5))
+        for table in _ONE_HOT:
+            table.setflags(write=False)
+    return _ONE_HOT
+
 # === 3. Calculations and normalization; no reward/reset/physics ===
 def encode(s):
     import numpy as np
@@ -47,14 +59,15 @@ def encode(s):
         'count/LIMITS[level]': s.count/LIMITS[s.level], 'nextway/150': s.nextway/150.,
         'button': s.button, 'click': s.click, 'rotation/180': s.rotation/180.,
     }
-    blocks = np.concatenate((np.eye(5)[s.block_types][..., 1:],
+    eye3, eye4, eye5 = _one_hot_tables()
+    blocks = np.concatenate((eye5[s.block_types][..., 1:],
                              ((s.block_x-200.)/150.)[..., None]), axis=2)
     groups = {
         'scalars': (np.stack(tuple(scalars[name] for name in SCALARS), axis=1) if SCALARS else np.empty((s.num_envs,0))),
-        'mode': np.eye(5)[s.mode], 'character': np.eye(4)[s.character],
-        'rope': np.eye(3)[s.rope], 'pose': np.eye(5)[s.pose],
+        'mode': eye5[s.mode], 'character': eye4[s.character],
+        'rope': eye3[s.rope], 'pose': eye5[s.pose],
         'blocks': blocks.reshape(s.num_envs, -1),
-        'queue': np.eye(5)[s.queue][..., 1:].reshape(s.num_envs, -1),
+        'queue': eye5[s.queue][..., 1:].reshape(s.num_envs, -1),
         'queue_length': (s.queue_length/QUEUE_SIZE)[:, None],
     }
     obs = np.concatenate(tuple(groups[name] for name in GROUPS), axis=1).astype(np.float32)

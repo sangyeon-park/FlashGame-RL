@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 import torch
 from envs.registry import resolve_config
-from envs.qwop.env import VectorQWOPEnv, RUN_BEST_CRITERION
+from envs.qwop.html.env import VectorQWOPEnv, RUN_BEST_CRITERION
 from training.evaluators.qwop import evaluate_qwop
 
 

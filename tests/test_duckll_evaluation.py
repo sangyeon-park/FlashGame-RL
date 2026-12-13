@@ -1,4 +1,5 @@
 """Pin the exact presets and verify full-match scoring, RNG and model selection."""
+from runtime.paths import node_executable
 import json
 from pathlib import Path
 import re
@@ -16,6 +17,15 @@ from games.pikachu_volleyball.fetch import ASSETS,verify_duckll_assets
 from games.pikachu_volleyball.runtime import NodeSimulator
 
 
+class NodeSimulator(NodeSimulator):
+    """Replies with observations as nested lists, so assertEqual can compare whole replies."""
+    def call(self, **message):
+        result = super().call(**message)
+        if isinstance(result, dict) and 'observations' in result:
+            result['observations'] = result['observations'].tolist()
+        return result
+
+
 class Noop(torch.nn.Module):
     def forward(self,x):return torch.zeros((len(x),18),device=x.device)
 
@@ -24,7 +34,7 @@ class DuckLLTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         torch.set_num_threads(1)
-        if not shutil.which('node'):raise unittest.SkipTest('Node not installed')
+        if not node_executable():raise unittest.SkipTest('Node not installed')
         try:verify_duckll_assets()
         except FileNotFoundError as error:raise unittest.SkipTest(str(error))
 
@@ -55,7 +65,7 @@ class DuckLLTests(unittest.TestCase):
 
     def test_duckll_world_physics_matches_original_for_non_bot_action_traces(self):
         root=Path(__file__).resolve().parents[1]
-        result=subprocess.run(['node',str(root/'tests/reference/duckll_eval_parity.mjs')],
+        result=subprocess.run([node_executable() or 'node',str(root/'tests/reference/duckll_eval_parity.mjs')],
                                capture_output=True,text=True,timeout=30)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(json.loads(result.stdout),dict(parity=True,frames=640,rallies=16))

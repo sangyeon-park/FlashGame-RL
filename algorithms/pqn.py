@@ -94,7 +94,9 @@ class PQNAgent(RolloutAlgorithm):
         for _ in range(config.update_epochs):
             np.random.shuffle(indices)
             for start in range(0, config.batch_size, minibatch_size):
-                minibatch = indices[start:start + minibatch_size]
+                # One index tensor per minibatch; a NumPy index is re-uploaded for every buffer it indexes.
+                minibatch = torch.as_tensor(indices[start:start + minibatch_size], dtype=torch.long,
+                                            device=batch_obs.device)
                 if self.sigreg is None:
                     q_values = self.model(batch_obs[minibatch])
                 else:

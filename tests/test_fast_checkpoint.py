@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from training.fast_checkpoint import fast_finish_time, save_fast_checkpoint
 import torch
-from experiments.qwop.after_training import capture_checkpoint
+from experiments.qwop.html.after_training import capture_checkpoint
 
 
 class FastCheckpointTests(unittest.TestCase):

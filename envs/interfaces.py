@@ -9,12 +9,23 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class GameSpec:
+    """One registered game version.
+
+    A game with several versions registers one spec per version: the first is the
+    default and keeps the plain game ID; every other version has the ID
+    ``<game>/<version>`` (also its ``config.game``) and shares the game's Gymnasium ID.
+    """
     id: str
     gym_id: str
     observation_dim: int
     action_dim: int
     format: str
     render_fps: int = 30
+    version: str | None = None
+
+    @property
+    def game(self):
+        return self.id.split('/', 1)[0]
 
 class BatchEnvironment(ABC):
     """Shared physics/task behind scalar, vector and tensor APIs.

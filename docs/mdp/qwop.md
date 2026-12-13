@@ -1,10 +1,10 @@
 # QWOP: 원본 엔진 상태, 네 개의 키, 달리기 보상
 
-**수정 위치:** 관측은 [state.py](../../envs/qwop/state.py), 기본 run 보상은 [reward.js](../../envs/qwop/reward.js)의 `RUN TASK` 구역, H·V·제어 margin은 [qwop_env.json](../../configs/games/qwop_env.json). 기존 Python task는 [reward.py](../../envs/qwop/reward.py)에서 수정한다. [편집 예시](../../envs/README.md)도 참고한다.
+**수정 위치:** 관측은 [state.py](../../envs/qwop/html/state.py), 기본 run 보상은 [reward.js](../../envs/qwop/html/reward.js)의 `RUN TASK` 구역, H·V·제어 margin은 [qwop_env.json](../../configs/games/qwop_env.json). 기존 Python task는 [reward.py](../../envs/qwop/html/reward.py)에서 수정한다. [편집 예시](../../envs/README.md)도 참고한다.
 
 환경 ID는 `qwop`, Gymnasium ID는 `FlashGameRL/QWOP-v0`다. 이 비교 게임은 로컬에 보존한 HTML5 JavaScript와 Box2D를 실행한다. 기본 backend는 **Chrome**, 기본 task는 **run**, 제한은 **7500프레임**이다. Python 모델을 CUDA에서 실행해도 QWOP의 물리는 Chrome의 CPU world에서 계산한다.
 
-주요 코드: [game update](../../games/qwop/runtimes/adapter.js), [원본 관측 export](../../envs/qwop/native_state.js), [native frame reward](../../envs/qwop/reward.js), [task별 보상 수식](../../envs/qwop/reward.py), [환경/백엔드 선택](../../envs/qwop/env.py), [기본 설정](../../configs/games/qwop_env.json).
+주요 코드: [game update](../../games/qwop/html/runtimes/adapter.js), [원본 관측 export](../../envs/qwop/html/native_state.js), [native frame reward](../../envs/qwop/html/reward.js), [task별 보상 수식](../../envs/qwop/html/reward.py), [환경/백엔드 선택](../../envs/qwop/html/env.py), [기본 설정](../../configs/games/qwop_env.json).
 
 ## 1. Simulator MDP와 학습 관측을 구분하기
 
@@ -211,7 +211,7 @@ J와 `sum γ^t*r_t`는 γ=1에서 같은 목표를 표현한다. 현재 PPO/PQN 
 | completion_priority | Δachieved-.02+100·clean-50·failure, cap100, clean terminal achieved=100 | 학습 합/200 |
 
 
-completion_distance/bounded_progress/landing_dense/completion_priority은 현재 Chrome repeat1과 7500 horizon 등을 요구한다. task 선택만 바꾼 뒤 임의로 모든 옵션을 조합하면 validator가 거부할 수 있다. [task 코드](../../envs/qwop/tasks.py)와 [설정 validator](../../configs/schema.py)에 정확한 제약이 있다.
+completion_distance/bounded_progress/landing_dense/completion_priority은 현재 Chrome repeat1과 7500 horizon 등을 요구한다. task 선택만 바꾼 뒤 임의로 모든 옵션을 조합하면 validator가 거부할 수 있다. [task 코드](../../envs/qwop/html/tasks.py)와 [설정 validator](../../configs/schema.py)에 정확한 제약이 있다.
 
 ## 8. 실제 초기 상태의 여섯 프레임
 
@@ -247,7 +247,7 @@ obs, reward, terminated, truncated, info = env.step(5)  # Q+O
 env.close()
 ```
 
-이 문서의 수치는 모델 환경의 transition 기록이며 원본 화면에서 정책을 실행한 성공 기록은 아니다. 자산 식별자는 [provenance](../../games/qwop/assets/provenance.json), 이전 backend/원본 대조 범위는 [이관 검증](../migration/IMPLEMENTATION.md)을 참조한다.
+이 문서의 수치는 모델 환경의 transition 기록이며 원본 화면에서 정책을 실행한 성공 기록은 아니다. 자산 식별자는 [provenance](../../games/qwop/html/assets/provenance.json), 이전 backend/원본 대조 범위는 [이관 검증](../migration/IMPLEMENTATION.md)을 참조한다.
 
 
 ## humanoid와 humanoid+time

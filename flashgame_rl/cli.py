@@ -14,10 +14,20 @@ def main():
     load_cli_plugins()
     remaining=sys.argv[1:]
     if args.command=='list':
-        from envs.registry import GAMES
+        from envs.registry import GAMES, VERSIONS
         from algorithms.registry import ALGORITHM_DEFINITIONS
         from models.registry import MODELS
-        print(json.dumps(dict(games={name:vars(spec) for name,spec in GAMES.items()},
+        games={}
+        for game,versions in VERSIONS.items():
+            entry=dict(vars(GAMES[game]))
+            if len(versions)>1 or 'default' not in versions:
+                entry=dict(id=game,gym_id=entry['gym_id'],default_version=next(iter(versions)))
+                entry['versions']={version:{k:v for k,v in vars(GAMES[key]).items() if k not in ('gym_id','version')}|dict(id=key)
+                                   for version,key in versions.items()}
+            else:
+                entry.pop('version',None)
+            games[game]=entry
+        print(json.dumps(dict(games=games,
                               algorithms={name:tuple(game for game in GAMES if definition.supports(game)) for name,definition in ALGORITHM_DEFINITIONS.items()},models={name:definition.supported_algorithms for name,definition in MODELS.items()}),indent=2))
         return
     sys.argv=[sys.argv[0],*remaining]

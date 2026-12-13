@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from configs.schema import EnvConfig
-from envs.qwop.backends import VectorChromeQWOPEnv
+from envs.qwop.html.backends import VectorChromeQWOPEnv
 
 CONFIG=EnvConfig(**json.loads((resource_path('RL/qwop_completion_time_env.json')).read_text()))
 

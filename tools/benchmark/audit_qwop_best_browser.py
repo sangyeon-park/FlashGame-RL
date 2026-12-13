@@ -76,7 +76,7 @@ def main():
     torch.set_num_threads(1)
     checkpoint = torch.load(args.checkpoint, map_location='cpu', weights_only=False)
     from training.checkpoints import checkpoint_env_config
-    from envs.qwop import state as qwop_state
+    from envs.qwop.html import state as qwop_state
     saved_env = checkpoint_env_config(checkpoint)
     action_key_masks = tuple(range(16))
     observation_indices = [qwop_state.NATIVE_FEATURES.index(name)
@@ -116,7 +116,7 @@ def main():
 
     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    from games.qwop.runtimes import adapter_source
+    from games.qwop.html.runtimes import adapter_source
     fast = adapter_source()
     parts = fast[fast.index('const PARTS='):fast.index('const body=')]
     observer = fast[fast.index('function observe('):fast.index('let games,')]
@@ -135,7 +135,7 @@ def main():
             page.wait_for_function('globalThis.app?._game?.doneLoading', timeout=30000)
             page.wait_for_timeout(1000)
             page.evaluate('indices => {globalThis.policyObservationIndices=indices;}', observation_indices)
-            native_observer = resource_path('envs/qwop/native_state.js').read_text(encoding='utf-8')
+            native_observer = resource_path('envs/qwop/html/native_state.js').read_text(encoding='utf-8')
             page.evaluate(native_observer+'\n'+parts+observer+'''
               globalThis.g=app._game;
               globalThis.bodyNames=PARTS;globalThis.jointNames=JOINTS;
@@ -290,7 +290,7 @@ def main():
                 browser.close()
                 return
             if args.reference:
-                from envs.qwop.env import VectorQWOPEnv
+                from envs.qwop.html.env import VectorQWOPEnv
                 from configs.schema import EnvConfig
                 reference = VectorQWOPEnv(1, replace(saved_env,
                     qwop_backend=args.reference_backend), 'cpu')

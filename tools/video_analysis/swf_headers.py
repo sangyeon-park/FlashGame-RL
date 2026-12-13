@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FILES = {
     "walk_the_stork (original)": "games/walk_the_stork/assets/original_bird.swf",
     "struggling": "games/struggling/assets/struggling.swf",
-    "qwop_flash": "games/qwop_flash/assets/athletics.swf",
+    "qwop_flash": "games/qwop/flash/assets/athletics.swf",
     "clop": "games/clop/assets/CLOP.swf",
     "dadnme": "games/dadnme/assets/DadNMe.swf",
     "fancypants": "games/fancypants/assets/FancyPants.swf",

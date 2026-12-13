@@ -1,4 +1,5 @@
 """One owned Node process per batch; one IPC exchange per joint frame."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,16 @@ import shutil
 import subprocess
 import threading
 
+import numpy as np
+
 from games.pikachu_volleyball.fetch import verify_assets
+
+
+def _unpack(value):
+    """Turn a packed observation block (base64 little-endian float64) into an array."""
+    if isinstance(value, dict) and 'f64' in value:
+        return np.frombuffer(base64.b64decode(value['f64']), dtype='<f8').reshape(value['shape'])
+    return value
 
 
 class NodeSimulator:
@@ -58,7 +68,10 @@ class NodeSimulator:
         response = json.loads(line)
         if 'error' in response:
             raise RuntimeError(response['error'])
-        return response.get('result', response)
+        result = _unpack(response.get('result', response))
+        if isinstance(result, dict) and 'observations' in result:
+            result['observations'] = _unpack(result['observations'])
+        return result
 
     def close(self):
         if self.closed:

@@ -8,6 +8,14 @@ version = "0.1.0"
 description = "Gymnasium games with native batched reinforcement learning"
 readme = "README.md"
 requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Sangyeon Park"}]
+keywords = ["reinforcement-learning", "gymnasium", "flash-games", "benchmark"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = ["gymnasium>=1.1,<2", "numpy>=1.24", "torch>=2.0", "tensorboard", "tqdm", "psutil"]
 
 [project.optional-dependencies]
@@ -16,6 +24,9 @@ clop = ["pywin32; sys_platform == 'win32'"]
 kron = ["kron-torch==0.3.3", "opt-einsum==3.4.0"]
 engine = ["pywin32; sys_platform == 'win32'", "opencv-python", "mss", "pyautogui"]
 plots = ["matplotlib", "pandas"]
+
+[project.urls]
+Repository = "https://github.com/sangyeon-park/FlashGame-RL"
 
 [project.scripts]
 flashgame-rl = "flashgame_rl.cli:main"
@@ -26,15 +37,15 @@ include-package-data = false
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["flashgame_rl*", "games*", "envs*", "models*", "algorithms*", "training*", "runtime*", "configs*", "experiments*", "tools.benchmark*"]
-exclude = ["archive*", "RL*", "runs*", "measurements*", "tests*", "docs*", "games.qwop_lyihub.vendor*", "games.qwop_flash.assets*", "games.clop.assets*", "games.dadnme.assets*", "games.fancypants.assets*", "games.ramen.assets*", "games.mandu.assets*", "games.nunbit.assets*", "games.jukrim.assets*", "games.gogi.assets*", "games.pikachu_volleyball.assets.upstream*", "games.pikachu_volleyball.assets.duckll_upstream*"]
+exclude = ["archive*", "RL*", "runs*", "measurements*", "tests*", "docs*", "games.qwop.flash.assets*", "games.clop.assets*", "games.dadnme.assets*", "games.fancypants.assets*", "games.ramen.assets*", "games.mandu.assets*", "games.nunbit.assets*", "games.jukrim.assets*", "games.gogi.assets*", "games.lemonade.assets*", "games.pikachu_volleyball.assets.upstream*", "games.pikachu_volleyball.assets.duckll_upstream*"]
 
 [tool.setuptools.package-data]
 runtime = ["*.json", "*.ps1"]
 configs = ["games/*.json", "algorithms/*.json", "*.txt"]
-"envs.qwop" = ["*.js"]
-"games.qwop.runtimes" = ["*.js", "*.cjs"]
-"games.qwop" = ["assets/provenance.json"]
-"games.qwop_flash" = ["*.as", "*.cjs"]
+"envs.qwop.html" = ["*.js"]
+"games.qwop.html.runtimes" = ["*.js", "*.cjs"]
+"games.qwop.html" = ["assets/provenance.json"]
+"games.qwop.flash" = ["*.as", "*.cjs"]
 "games.clop" = ["*.as", "*.cjs", "*.cu", "native/*.txt", "native/*.cpp", "native/*.h", "native/*.py", "native/*.cjs"]
 "games.dadnme" = ["*.cjs", "native/*.cjs", "native/*.h", "native/*.cpp", "native/*.cu"]
 "games.fancypants" = ["*.cjs", "engine/*.cjs"]
@@ -44,9 +55,9 @@ configs = ["games/*.json", "algorithms/*.json", "*.txt"]
 "games.nunbit" = ["*.cjs"]
 "games.jukrim" = ["*.cjs"]
 "games.gogi" = ["*.cjs"]
-"games.qwop_lyihub" = ["provenance.json"]
+"games.lemonade" = ["*.cjs"]
 "games.struggling" = ["assets/*.json"]
 "games.pikachu_volleyball" = ["*.mjs", "*.cu", "*.cuh", "package.json", "assets/*.json"]
-"games.pikachu_volleyball.human_play" = ["*.mjs", "*.html", "*.json", "*.png"]
-"games.walk_the_stork" = ["assets/*.as", "assets/autopilot_scripts/**/*.as"]
+"games.pikachu_volleyball.human_play" = ["*.mjs", "*.html", "*.json"]
+"games.walk_the_stork" = ["assets/*.as"]
 algorithms = ["licenses/*"]

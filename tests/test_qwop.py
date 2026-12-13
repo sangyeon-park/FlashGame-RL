@@ -1,5 +1,6 @@
 """Cross-language environment integration checks, using downloaded real assets."""
 
+from runtime.paths import node_executable
 from runtime.paths import PROJECT_ROOT, resource_path
 
 import json
@@ -11,13 +12,13 @@ from pathlib import Path
 import torch
 
 from configs.schema import EnvConfig
-from envs.qwop.env import VectorQWOPEnv
+from envs.qwop.html.env import VectorQWOPEnv
 from training.evaluators.qwop import evaluate_qwop
 
 ROOT = PROJECT_ROOT
 
 
-@unittest.skipUnless(shutil.which('node') and (resource_path('RL/assets/qwop/assetbundle.parcel')).exists(),
+@unittest.skipUnless(node_executable() and (resource_path('RL/assets/qwop/assetbundle.parcel')).exists(),
                      'Download QWOP assets and install Node.js')
 class QWOPTests(unittest.TestCase):
     def setUp(self):

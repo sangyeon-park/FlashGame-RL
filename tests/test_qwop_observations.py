@@ -9,7 +9,7 @@ from unittest import mock
 import torch
 import flashgame_rl
 from envs.registry import resolve_config, game_definition
-from envs.qwop import state
+from envs.qwop.html import state
 from training.checkpoints import checkpoint_env_config
 from models.registry import build_model
 from configs.schema import PQNConfig, PPOConfig

@@ -1,4 +1,5 @@
 """Experimental movement factor; default reward and physical contracts stay intact."""
+from runtime.paths import node_executable
 import json
 import contextlib
 import io
@@ -10,7 +11,7 @@ from pathlib import Path
 import torch
 from configs.schema import EnvConfig
 from envs.registry import resolve_config
-from envs.qwop.env import VectorQWOPEnv
+from envs.qwop.html.env import VectorQWOPEnv
 from runtime.paths import PROJECT_ROOT
 
 
@@ -43,7 +44,7 @@ class SpeedRewardTests(unittest.TestCase):
             with self.assertRaises(ValueError):replace(cfg,qwop_run_speed_baseline=value).validate()
         with self.assertRaises(ValueError):replace(cfg,qwop_reward_mode='run').validate()
         script="""
-        const assert=require('assert/strict'),r=require('./envs/qwop/reward.js');
+        const assert=require('assert/strict'),r=require('./envs/qwop/html/reward.js');
         for(const v of [-1,0,.5,1.5,2.5,3,4]){
           const x=Math.max(0,Math.min(v/3,1));
           const f=r.factors(2,1,1,v,{mode:'humanoid+speed',run_target_speed:3,run_speed_baseline:1/6});
@@ -51,11 +52,11 @@ class SpeedRewardTests(unittest.TestCase):
           assert.equal(r.factors(2,1,1,v,{mode:'humanoid+speed',run_target_speed:3}).move,.02+.98*x*x);
         }
         """
-        subprocess.run(['node','-e',script],cwd=PROJECT_ROOT,check=True)
+        subprocess.run([node_executable() or 'node','-e',script],cwd=PROJECT_ROOT,check=True)
 
     def test_move_values_and_unchanged_default(self):
         script="""
-        const assert=require('assert/strict'),r=require('./envs/qwop/reward.js');
+        const assert=require('assert/strict'),r=require('./envs/qwop/html/reward.js');
         for(const [v,expected] of [[-1,.02],[0,.02],[1.5,.265],[3,1],[4,1]]){
           const f=r.factors(2,1,1,v,{mode:'humanoid+speed',run_target_speed:3});
           assert(Math.abs(f.move-expected)<1e-12);
@@ -65,7 +66,7 @@ class SpeedRewardTests(unittest.TestCase):
         }
         console.log('ok');
         """
-        p=subprocess.run(['node','-e',script],cwd=PROJECT_ROOT,capture_output=True,text=True,check=True)
+        p=subprocess.run([node_executable() or 'node','-e',script],cwd=PROJECT_ROOT,capture_output=True,text=True,check=True)
         self.assertEqual(p.stdout.strip(),'ok')
 
     def test_all_backends_same_reward_and_physics(self):

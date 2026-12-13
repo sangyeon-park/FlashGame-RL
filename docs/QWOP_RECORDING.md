@@ -3,7 +3,7 @@
 직접 키보드로 플레이하려면 프로젝트 폴더에서 아래 명령을 실행한다. 기본 브라우저가 열리며 같은 게임 내부 타이머를 표시한다. 시작 화면을 클릭한 후 Q/W/O/P로 조작하고 R로 재시작한다. 종료 화면에서는 Space로도 재시작할 수 있다. 터미널을 열어 둬야 하며 Ctrl+C로 로컬 서버를 종료한다. 모델·학습·녹화는 실행하지 않는다.
 
 ```powershell
-& 'C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe' -m tools.benchmark.play_qwop
+python -m tools.benchmark.play_qwop
 ```
 
 직접 플레이도 시작 입력 전에는 첫 물리 update를 보류해 사전 토크 누적을 피한다. 원본 키 입력과 시작·종료·reset 동작을 사용한다.
@@ -16,7 +16,7 @@
 
 게임 오른쪽 아래에 native Luxe UI 타이머를 표시한다. 시작 입력부터 종료 화면의 첫 postrender까지 `performance.now()`로 측정한 실제 경과 시간을 `41.167`처럼 초 단위 숫자와 소수 셋째 자리만 표시한다. `time`/`sim` 라벨과 게임 시간 행은 표시하지 않는다. 반투명 검정 배경은 90×30px, 중심 (585,379)로 고정한다. 숫자가 바뀌어도 상자의 크기와 위치를 다시 계산하지 않는다. 준비·시작 화면 대기와 결과 화면 대기는 제외하며 플레이 중 일시정지·브라우저 지연은 포함한다. 밀리초는 표시 단위이며 화면 갱신은 렌더 프레임 단위다. 종료 시 타이머를 고정하고 원본 reset 입력으로 재시작하면 초기화한다. 원본 결과창의 시간 표시는 그대로 보존한다. 원본 `scoreTime`(30Hz 게임 시간)은 평가 기록 비교용 메타데이터에만 남긴다.
 
-구현은 `games/qwop/runtimes/play_timer.js`에 있으며 원본 Luxe renderer의 전용 UI layer/canvas 안에 그린다. 바닥이나 결과 화면에 가려지지 않도록 마지막에 렌더링한다. DOM 위젯이나 녹화 후 자막이 아니며, 원본 자산 파일·물리·관측·보상·종료 판정을 변경하지 않는다. 기본 native 녹화 도구가 이 표시 모듈을 설치한다.
+구현은 `games/qwop/html/runtimes/play_timer.js`에 있으며 원본 Luxe renderer의 전용 UI layer/canvas 안에 그린다. 바닥이나 결과 화면에 가려지지 않도록 마지막에 렌더링한다. DOM 위젯이나 녹화 후 자막이 아니며, 원본 자산 파일·물리·관측·보상·종료 판정을 변경하지 않는다. 기본 native 녹화 도구가 이 표시 모듈을 설치한다.
 
 사용자가 2026-10-16 지정한 기준이다. 앞으로 QWOP 플레이 영상은 다음을 기본으로 한다.
 
@@ -35,9 +35,9 @@
 매 물리 프레임의 postrender 캡처 수, 추론 지연으로 건너뛴 업데이트, 브라우저 오류, 음성 트랙 및 실제 디코딩한 음성의 RMS를 검사한다. 저장된 최고 기록과 이번 원본 재생 기록이 다르면 각각 표시한다. 초는 30Hz 물리 프레임 기준 게임 시간과 실제 실행 시간을 구분한다. 원본 게임 결과창의 시간 표시식은 변경하지 않는다.
 
 ```powershell
-& 'C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe' -u -m tools.benchmark.record_qwop_native `
-  --checkpoint 'D:\RL-walk-the-stork\runs\qwop\RUN_NAME\best_fast.pt' `
-  --output 'D:\RL-walk-the-stork\measurements\RECORDING_NAME'
+python -u -m tools.benchmark.record_qwop_native `
+  --checkpoint 'runs\qwop\RUN_NAME\best_fast.pt' `
+  --output 'measurements\RECORDING_NAME'
 ```
 
 출력 폴더는 새 경로를 사용한다. `report.json`, `predictions.json`, `trajectory.json`, `warmup_trajectory.json`, 시작·O 사망·최종 결과 스크린샷과 소리가 포함된 MP4/WebM을 함께 보존한다. 사망 준비 단계와 모델 단계의 캡처 수를 별도로 검사한다. 이전 `audit_qwop_best_browser --frame-video` 방식의 무음 제어 재생은 물리 검증용이며 위 조건의 기본 영상과 구분한다.
@@ -51,9 +51,9 @@
 이 고정 준비 절차에서 두 번째 재시작은 장애물/다리의 ID 상대 순서를 첫 클릭과 같게 만들었다. 최종 주행의 1,236개 행동이 첫 클릭과 전부 같고, 첫 전이 이후 253차원 관측과 거리·종료 기록도 정확히 같았다. 소리가 포함된 실제 녹화 결과는 게임 시간 41.2초, 화면 실제 시간 41.164초였다. 이는 해당 체크포인트/준비 절차에서 검증한 결과이며 임의의 이전 플레이 이력이나 모든 모델에 대한 보장은 아니다. 기본값은 기존의 한 번 재시작이며 수동 플레이 도구도 바꾸지 않는다.
 
 ```powershell
-& 'C:\Users\tkddu\miniconda3\envs\walk-the-stork\python.exe' -u -m tools.benchmark.record_qwop_native `
-  --checkpoint 'D:\RL-walk-the-stork\runs\qwop\ppo_speed_20261016_retry_square0_s2_seed2\best_fast.pt' `
-  --output 'D:\RL-walk-the-stork\measurements\qwop_two_resets_NEW' `
+python -u -m tools.benchmark.record_qwop_native `
+  --checkpoint 'runs\qwop\ppo_speed_20261016_retry_square0_s2_seed2\best_fast.pt' `
+  --output 'measurements\qwop_two_resets_NEW' `
   --reset-count 2
 ```
 

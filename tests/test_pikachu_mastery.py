@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
+import importlib.util
 import unittest
 from unittest import mock
 
@@ -151,6 +152,7 @@ class MasteryTests(unittest.TestCase):
             self.assertFalse((output/'final.pt').exists());self.assertFalse((output/'goal_certificate.json').exists())
             self.assertEqual(json.loads((output/'status.json').read_text())['state'],'failed')
 
+    @unittest.skipUnless(importlib.util.find_spec('win32com'), 'pywin32 is required (Windows-only launcher path)')
     def test_launch_updates_manifest_workspace_pointer_from_frozen_import(self):
         from experiments.pikachu.launch import launch
         with tempfile.TemporaryDirectory() as folder:

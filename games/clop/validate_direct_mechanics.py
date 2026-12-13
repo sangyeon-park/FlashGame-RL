@@ -1,4 +1,5 @@
 """Compare separate injected direct fixtures with the prior Ruffle fixtures."""
+from runtime.paths import node_executable
 import argparse
 import json
 from pathlib import Path
@@ -27,7 +28,7 @@ for(let mode=0;mode<3;mode++){
 }
 process.stdout.write(JSON.stringify(result));
 '''
-    result=json.loads(subprocess.check_output([shutil.which('node'),'-e',program,str(ROOT/'direct_scene.cjs')],text=True))
+    result=json.loads(subprocess.check_output([node_executable(),'-e',program,str(ROOT/'direct_scene.cjs')],text=True))
     stats=np.asarray([r['stats'] for r in result],dtype=np.float32)
     np.testing.assert_array_equal(stats,np.asarray(reference['terminal_statistics'],dtype=np.float32))
     assert result[2]['lame'] and result[2]['motors']==[1]*8+[0]*8+[1]*4

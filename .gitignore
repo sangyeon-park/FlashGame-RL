@@ -193,11 +193,15 @@ measurements/qwop_analysis/oninputup.js
 /docs/migration/validation/smoke/*
 !/docs/migration/validation/smoke/report.json
 /docs/migration/baseline/
-/games/qwop/assets/QWOP.min.js
-/games/qwop/assets/assetbundle.parcel
+/games/qwop/html/assets/QWOP.min.js
+/games/qwop/html/assets/assetbundle.parcel
 /games/pikachu_volleyball/assets/upstream/
 /games/pikachu_volleyball/assets/duckll_upstream/
+/games/pikachu_volleyball/human_play/sprite_sheet.png
 /measurements/
+
+# Original game movies are never redistributed; keep local copies only.
+*.swf
 
 # Local compatibility junctions and archived experiment output
 /RL/
@@ -210,6 +214,8 @@ measurements/qwop_analysis/oninputup.js
 *.pt
 *.pth
 *.ckpt
+# The single best model of each game is published (checkpoints/README.md).
+!/checkpoints/**/*.pt
 *.onnx
 events.out.tfevents.*
 
@@ -248,11 +254,9 @@ events.out.tfevents.*
 /third_party/
 
 # Downloaded original Flash QWOP and locally generated training movie
-/games/qwop_flash/assets/
+/games/qwop/flash/assets/
 /games/clop/assets/
 
-# Pinned third-party QWOP-LYiHub checkout and locally compiled extension
-/games/qwop_lyihub/vendor/
 /games/dadnme/assets/
 /games/fancypants/assets/
 /games/ramen/assets/
@@ -261,3 +265,13 @@ events.out.tfevents.*
 /games/jukrim/assets/
 /games/lemonade/assets/
 /games/gogi/assets/
+
+# Bulky machine-generated inventories; regenerate locally instead of committing.
+/docs/architecture/file_inventory.json
+/docs/architecture/FILE_CATALOG.md
+/docs/architecture/DOCUMENT_INDEX.md
+/docs/migration/manifest.json
+/docs/comparisons/artifacts/*/comparison.json
+
+# Extracted game clip scripts; tools/benchmark/play_game.py re-exports them from the local SWF.
+/games/walk_the_stork/assets/autopilot_scripts/

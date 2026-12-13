@@ -178,9 +178,9 @@ optimizer/SIGReg/plasticity 정의, 행동·관측 의미, 구현 reference, SWF
 
 ## 근거
 
-- [TensorBoard 태그](/D:/RL-walk-the-stork/RL/tensorboard_logging.py)
-- [학습 CSV/상태/평가 기록](/D:/RL-walk-the-stork/RL/train_pqn.py:295)
-- [PQN 학습 통계](/D:/RL-walk-the-stork/RL/agent.py:80)
-- [PPO 학습 통계](/D:/RL-walk-the-stork/RL/ppo_agent.py:96)
-- [plasticity 정의](/D:/RL-walk-the-stork/RL/plasticity.py)
-- [실제 기록된 열과 이벤트 목록](/D:/RL-walk-the-stork/measurements/logging_inventory_20261004.json)
+- [TensorBoard 태그](RL/tensorboard_logging.py)
+- [학습 CSV/상태/평가 기록](RL/train_pqn.py:295)
+- [PQN 학습 통계](RL/agent.py:80)
+- [PPO 학습 통계](RL/ppo_agent.py:96)
+- [plasticity 정의](RL/plasticity.py)
+- [실제 기록된 열과 이벤트 목록](measurements/logging_inventory_20261004.json)

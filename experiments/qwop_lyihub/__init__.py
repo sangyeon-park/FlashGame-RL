@@ -1,1 +1,0 @@
-"""Reproducible QWOP-LYiHub experiments."""

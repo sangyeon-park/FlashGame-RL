@@ -68,6 +68,7 @@ class IndependentCourtPPOAgent(PPOAgent):
             for epoch in range(config.update_epochs):
                 np.random.shuffle(indices)
                 for mb in np.array_split(indices, number):
+                    mb = torch.as_tensor(mb, dtype=torch.long, device=obs.device)
                     if self.sigreg is None:
                         _, logprob, entropy, value = model.get_action_and_value(obs[mb, :35], actions[mb])
                     else:

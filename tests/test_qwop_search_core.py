@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from models.heads import ActorCritic
-from experiments.qwop.search_core import PreparedPopulationActor, centered_ranks, install_actor, mirrored_gradient, noise, pack_actor, population_logits
+from experiments.qwop.html.search_core import PreparedPopulationActor, centered_ranks, install_actor, mirrored_gradient, noise, pack_actor, population_logits
 
 
 class SearchCoreTests(unittest.TestCase):

@@ -6,8 +6,8 @@
 |---|---|---:|---|---|
 | 황새 걷기 | [walk-the-stork](walk-the-stork.md) | 3 | 왼쪽/없음/오른쪽 | 생존 +0.01, 사망 -1 |
 | 고군분투 | [struggling](struggling.md) | 167 | 버튼 뗌/누름 | 생존 +0.01, 사망 -1 |
-| QWOP | [qwop](qwop.md) | 253 | Q/W/O/P 16조합 | 높이 × 수직성 × 모터 토크 효율 × 전진 COM 속도 (run) |
-| QWOP-LYiHub | [qwop-lyihub](qwop_lyihub.md) | 68 (classic) | Q/W/O/P 16조합 | 원본 DLL/C++ task의 전진 점수 증가·완주 보상·실패 패널티 |
+| QWOP (`html`, 기본) | [qwop](qwop.md) | 253 | Q/W/O/P 16조합 | 높이 × 수직성 × 모터 토크 효율 × 전진 COM 속도 (run) |
+| QWOP (`flash`) | [qwop_flash](qwop_flash.md) | 253 | Q/W/O/P 16조합 | html run 보상과 같은 모양 (humanoid+speed) |
 | 피카츄배구 | [pikachu-volleyball](pikachu_volleyball.md) | 36 | 방향/강타 18조합 | 랠리 득점 +1, 실점·시간초과 -1 |
 | CLOP | [clop](clop.md) | 358 | H/J/K/L 16조합 | 왼쪽 몸통 진행량 / 48 |
 

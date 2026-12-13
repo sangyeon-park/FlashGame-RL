@@ -129,11 +129,11 @@ T는 floor/body/joint 좌표 의미를 대응시키는 함수다. D에는 전신
 
 ## 소스와 증거
 
-- `games/qwop_flash/fast_scene.cjs`: controller 순서, 수동 키·head torque.
-- `games/qwop/runtimes/adapter.js`: HTML5 updateGame 및 physics 호출.
-- `games/qwop_flash/assets/plain_physics.cjs`: Flash solver/clamp/constants.
-- `games/qwop/assets/QWOP.min.js`: 내려받은 HTML5 엔진의 실제 wrapper/solver/constants.
-- `envs/qwop/native_state.js`: 공통 raw 관측 의미.
+- `games/qwop/flash/fast_scene.cjs`: controller 순서, 수동 키·head torque.
+- `games/qwop/html/runtimes/adapter.js`: HTML5 updateGame 및 physics 호출.
+- `games/qwop/flash/assets/plain_physics.cjs`: Flash solver/clamp/constants.
+- `games/qwop/html/assets/QWOP.min.js`: 내려받은 HTML5 엔진의 실제 wrapper/solver/constants.
+- `envs/qwop/html/native_state.js`: 공통 raw 관측 의미.
 - `measurements/qwop_dynamics_mapping_20261020/analysis.json`: 16개 명령, runtime settings, 초기 관측, 지연 재생, metadata.
 - `measurements/qwop_speed_gap_20261020/html5_on_current_flash.json`: 수정 없는 Flash에서 HTML5 policy 재생.
 

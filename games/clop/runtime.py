@@ -8,7 +8,7 @@ import tempfile
 
 import numpy as np
 
-from games.qwop_flash.runtime import FlashRunner, HiddenRuffle
+from games.qwop.flash.runtime import FlashRunner, HiddenRuffle
 from .build import ROOT, SHA256
 
 OBSERVATION_DIM = 358

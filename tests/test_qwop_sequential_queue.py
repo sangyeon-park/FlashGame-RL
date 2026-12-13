@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from experiments.qwop.queue import verify
+from experiments.qwop.html.queue import verify
 
 
 class QueueCompletionTests(unittest.TestCase):

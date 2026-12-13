@@ -12,7 +12,6 @@ SOURCE_DIRECTORIES=('flashgame_rl','games','envs','models','algorithms','trainin
 # build/validate steps, and the runtimes verify their outputs through provenance
 # hashes (e.g. build_provenance.json pins ClopNative.exe).
 BUILD_ONLY_DIRECTORIES=frozenset((
-    'games/qwop_lyihub/vendor/third_party/pybind11',
     'games/clop/assets/native/cpp','games/clop/assets/native/obj','games/clop/assets/native/obj_scene',
     'games/clop/assets/native/src','games/clop/assets/native/shim',
     'games/clop/assets/original','games/clop/assets/simplified','games/clop/assets/training_export',

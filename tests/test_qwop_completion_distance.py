@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 import torch
 from configs.schema import EnvConfig, PQNConfig
-from envs.qwop.reward import completion_distance_episode_target as episode_target, completion_distance_frame_reward as frame_reward
+from envs.qwop.html.reward import completion_distance_episode_target as episode_target, completion_distance_frame_reward as frame_reward
 
 
 class CompletionDistanceTests(unittest.TestCase):
@@ -61,7 +61,7 @@ class CompletionDistanceTests(unittest.TestCase):
             torch.tensor([3000.]),torch.tensor([True]),torch.tensor([True])),torch.tensor([-.25]))
 
     def test_native_physics_parity_and_terminated_returns(self):
-        from envs.qwop.env import VectorQWOPEnv
+        from envs.qwop.html.env import VectorQWOPEnv
         wrapped=VectorQWOPEnv(3,replace(self.env,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         base=VectorQWOPEnv(3,replace(self.env,qwop_reward_mode='completion_time',qwop_workers=2),'cpu')
         self.addCleanup(wrapped.close);self.addCleanup(base.close)

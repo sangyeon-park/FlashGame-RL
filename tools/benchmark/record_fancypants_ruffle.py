@@ -28,7 +28,13 @@ from PIL import Image
 from games.dadnme.ruffle_trace import RUFFLE_WEB
 from games.fancypants.runtime import ROOT, node_executable
 
-FFMPEG = Path(r'C:/Program Files/BlueStacks_msi5/ffmpeg.exe')
+def _ffmpeg():
+    """ffmpeg from the FFMPEG environment variable or PATH; no machine-specific default."""
+    import os, shutil
+    return Path(os.environ.get('FFMPEG') or shutil.which('ffmpeg') or 'ffmpeg')
+
+
+FFMPEG = _ffmpeg()
 FPS = 30
 WIDTH, HEIGHT = 720, 480
 

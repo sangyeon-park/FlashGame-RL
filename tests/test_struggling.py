@@ -103,11 +103,13 @@ class StrugglingTests(unittest.TestCase):
         self.assertEqual(env.blocks[0], 1061)
         self.assertAlmostEqual(float(result.rewards[0]), .01, places=7)
 
+    @unittest.skipUnless((PROJECT_ROOT/'measurements/struggling_probe/stdout.log').exists(), 'recorded probe log is a local measurement, not in Git')
     def test_engine_recorded_transition(self):
         report = verify(PROJECT_ROOT/"measurements/struggling_probe/stdout.log")
         self.assertTrue(report["passed"], report)
         self.assertEqual(report["compared_frames"], 134)
 
+    @unittest.skipUnless((PROJECT_ROOT/'measurements/struggling_probe_flat/stdout.log').exists(), 'recorded probe log is a local measurement, not in Git')
     def test_engine_recorded_all_levels_and_ending_terrain(self):
         root = PROJECT_ROOT
         report = verify(root/"measurements/struggling_probe_flat/stdout.log", [2], {}, terrain_only=True)

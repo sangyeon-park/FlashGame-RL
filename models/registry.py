@@ -25,7 +25,7 @@ def _build_builtin_model(config):
                      config.get("observation_dim", 3), config.get("action_dim", 3))
     transform=None
     if config.get('qwop_completion_q_bounds'):
-        from envs.qwop.reward import CompletionValueBounds
+        from envs.qwop.html.reward import CompletionValueBounds
         transform=CompletionValueBounds()
     return MLP(config["hidden_size"], config["layer_norm"],
                config.get("observation_dim", 3), config.get("action_dim", 3),
@@ -68,18 +68,6 @@ def register_model(definition):
 
 for _name, _algorithms in [('mlp', ('pqn','ppo','sac')), ('flash_mlp', ('flashsac_discrete',)), ('fasttd3_mlp', ('fasttd3_keys',))]:
     register_model(BuiltinModel(_name, _algorithms))
-
-class LYiHubModelDefinition(ModelDefinition):
-    name='lyihub_tanh'
-    supported_algorithms=('ppo',)
-    def build(self,config):
-        from models.qwop_lyihub import LYiHubActorCritic
-        return LYiHubActorCritic(config)
-    def build_networks(self,config,device):
-        return {'model':self.build(config.to_dict()).to(device)}
-
-register_model(LYiHubModelDefinition())
-
 
 class PikachuSideHeadsDefinition(ModelDefinition):
     name='pikachu_side_heads'

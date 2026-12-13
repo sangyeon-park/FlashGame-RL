@@ -1,4 +1,5 @@
 """Injected mechanics fixtures; explicitly not a from-start gameplay claim."""
+from runtime.paths import node_executable
 import argparse
 import json
 from pathlib import Path
@@ -23,7 +24,7 @@ for(let mode=0;mode<3;mode++){
  const reward=s.step(mode===2?1:0);result.push([...s.observation(),...s.stats(reward)]);s.dispose();
 }process.stdout.write(JSON.stringify(result));
 '''
-    expected=np.asarray(json.loads(subprocess.check_output([shutil.which('node'),'-e',source,str(ROOT/'direct_scene.cjs')],text=True)),dtype=np.float32)
+    expected=np.asarray(json.loads(subprocess.check_output([node_executable(),'-e',source,str(ROOT/'direct_scene.cjs')],text=True)),dtype=np.float32)
     torch.set_num_threads(1)
     g=GpuNape(3,limit=100)
     g.inject_fixture([0,1,2])

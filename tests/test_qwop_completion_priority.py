@@ -5,7 +5,7 @@ from pathlib import Path
 from dataclasses import replace
 import torch
 from configs.schema import EnvConfig, PQNConfig
-from envs.qwop.reward import priority_distance as bounded_distance, priority_frame_reward as frame_reward, priority_episode_return as episode_return
+from envs.qwop.html.reward import priority_distance as bounded_distance, priority_frame_reward as frame_reward, priority_episode_return as episode_return
 
 class CompletionPriorityTests(unittest.TestCase):
     def setUp(self):
@@ -39,7 +39,7 @@ class CompletionPriorityTests(unittest.TestCase):
             with self.assertRaises(ValueError):replace(self.e,**{field:value}).validate()
         self.assertTrue(self.e.learning_terminated(torch.tensor(False),torch.tensor(True)).item())
     def test_native_parity_and_reported_endpoint(self):
-        from envs.qwop.env import VectorQWOPEnv
+        from envs.qwop.html.env import VectorQWOPEnv
         a=VectorQWOPEnv(3,replace(self.e,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         b=VectorQWOPEnv(3,replace(self.e,qwop_reward_mode='completion_time',qwop_workers=2),'cpu')
         self.addCleanup(a.close);self.addCleanup(b.close)
@@ -57,8 +57,8 @@ class CompletionPriorityTests(unittest.TestCase):
                 torch.testing.assert_close(x.episode_returns[done],target,rtol=0,atol=1e-6);count+=int(done.sum())
         self.assertGreater(count,0)
     def test_timeout_and_autoreset(self):
-        from envs.qwop.env import VectorQWOPEnv
-        from envs.qwop.tasks import CompletionPriorityEnv
+        from envs.qwop.html.env import VectorQWOPEnv
+        from envs.qwop.html.tasks import CompletionPriorityEnv
         base=VectorQWOPEnv(2,replace(self.e,qwop_reward_mode='completion_time',max_episode_steps=8,eval_max_steps=8,qwop_workers=1,qwop_worker_mode='thread'),'cpu')
         env=CompletionPriorityEnv(base,self.e);self.addCleanup(env.close);initial=env.reset().clone()
         for episode in range(2):

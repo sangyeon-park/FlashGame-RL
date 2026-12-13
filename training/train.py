@@ -71,9 +71,44 @@ def replay_main():
                  progress_interval=args.progress_interval,show_progress=args.progress)
 
 
+def merge_version_argument(argv=None):
+    """Fold ``--version V`` into ``--game``: ``--game qwop --version flash`` becomes ``--game qwop/flash``.
+
+    Every trainer parses ``--game`` itself, so the registered version ID is passed on in place.
+    """
+    import sys
+    argv = sys.argv if argv is None else argv
+    picker = argparse.ArgumentParser(add_help=False)
+    picker.add_argument('--game', default='walk-the-stork')
+    picker.add_argument('--version')
+    selected, _ = picker.parse_known_args(argv[1:])
+    from envs.registry import game_spec
+    try:
+        game = game_spec(selected.game, selected.version).id
+    except ValueError as error:
+        picker.error(str(error))
+    rest, skip = [argv[0]], False
+    for token in argv[1:]:
+        if skip:
+            skip = False
+        elif token == '--version':
+            skip = True
+        elif not token.startswith('--version='):
+            rest.append(token)
+    if '--game' in rest:
+        rest[rest.index('--game') + 1] = game
+    elif any(token.startswith('--game=') for token in rest):
+        rest = [f'--game={game}' if token.startswith('--game=') else token for token in rest]
+    elif game != 'walk-the-stork':
+        rest += ['--game', game]
+    argv[:] = rest
+    return game
+
+
 def main():
     from flashgame_rl.extensions import load_cli_plugins
     load_cli_plugins()
+    merge_version_argument()
     selection=argparse.ArgumentParser(add_help=False)
     selection.add_argument('--algorithm',choices=tuple(ALGORITHMS),default='pqn')
     selection.add_argument('--game',default='walk-the-stork')

@@ -110,7 +110,7 @@ class PublicAPITests(unittest.TestCase):
         finally:env.close()
 
     def test_import_and_physics_child_do_not_load_torch(self):
-        for code in ('import flashgame_rl','import games.qwop.runtimes.process'):
+        for code in ('import flashgame_rl','import games.qwop.html.runtimes.process'):
             result=subprocess.run([sys.executable,'-c',code+';import sys;assert "torch" not in sys.modules'],
                                   capture_output=True,text=True,timeout=30)
             self.assertEqual(result.returncode,0,result.stderr)

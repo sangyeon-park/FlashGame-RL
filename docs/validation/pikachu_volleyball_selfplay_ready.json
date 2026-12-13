@@ -12,7 +12,7 @@
     -1
   ],
   "separate_gae": true,
-  "group": "D:\\RL-walk-the-stork\\measurements\\pikachu_ppo_dual_20261017_160030",
-  "output": "D:\\RL-walk-the-stork\\runs\\pikachu-volleyball\\ppo_dual128x128_seed1_20261017_160030",
-  "manifest": "D:\\RL-walk-the-stork\\measurements\\pikachu_ppo_dual_20261017_160030\\manifest.json"
+  "group": "measurements\\pikachu_ppo_dual_20261017_160030",
+  "output": "runs\\pikachu-volleyball\\ppo_dual128x128_seed1_20261017_160030",
+  "manifest": "measurements\\pikachu_ppo_dual_20261017_160030\\manifest.json"
 }

@@ -1,7 +1,7 @@
 // Audit native geometry and candidate features; never edits game state definitions.
 'use strict';
 const assert = require('assert/strict');
-const E = require('../../games/qwop/runtimes/engine.cjs');
+const E = require('../../games/qwop/html/runtimes/engine.cjs');
 const PARTS = ['torso','head','leftArm','leftCalf','leftFoot','leftForearm','leftThigh',
   'rightArm','rightCalf','rightFoot','rightForearm','rightThigh','hurdleBase','hurdleTop'];
 const JOINTS = ['neck','leftShoulder','leftElbow','leftHip','leftKnee','leftAnkle',

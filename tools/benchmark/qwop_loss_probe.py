@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 from algorithms.registry import make_algorithm
 from configs.schema import PPOConfig
-from envs.qwop.env import VectorQWOPEnv
+from envs.qwop.html.env import VectorQWOPEnv
 from training.checkpoints import checkpoint_env_config
 from training.diagnostics import loss_interference
 from training.trainers.on_policy import set_seed

@@ -174,7 +174,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
     agent = make_algorithm(config, device, game=env_config.game)
     transfer_provenance=None
     if model_initialization is not None:
-        from experiments.qwop.transfer import initialize_model
+        from experiments.qwop.html.transfer import initialize_model
         transfer_provenance=initialize_model(agent,model_initialization)
     if checkpoint is not None:
         agent.model.load_state_dict(checkpoint["model_state_dict"])
@@ -255,11 +255,13 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                      "https://arxiv.org/pdf/2410.20634"]),
         wall_clock_start=datetime.now().astimezone().isoformat())
     from importlib import import_module
-    state_definition=import_module('envs.'+env_config.game.replace('-','_')+'.state')
+    from envs.registry import task_package
+    package=task_package(env_config.game)
+    state_definition=import_module(package+'.state')
     metadata['observation_order']=(list(state_definition.FEATURES) if env_config.game=='walk-the-stork' else
         list(state_definition.feature_names(env_config.qwop_observation_features)) if env_config.game=='qwop' else list(state_definition.feature_names()))
-    metadata['task_editing_files']={'state':f'envs/{env_config.game.replace("-","_")}/state.py',
-                                    'reward':f'envs/{env_config.game.replace("-","_")}/reward.py'}
+    metadata['task_editing_files']={'state':package.replace('.','/')+'/state.py',
+                                    'reward':package.replace('.','/')+'/reward.py'}
     metadata["game"] = env_config.game
     metadata['model_initialization']=transfer_provenance or dict(kind='fresh' if checkpoint is None else 'resume')
     if env_config.qwop_reward_mode=='completion_distance':
@@ -276,8 +278,8 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
         initial_hash.update(value.detach().cpu().contiguous().numpy().tobytes())
     metadata['initial_model_sha256']=initial_hash.hexdigest()
     if env_config.game == "qwop":
-        from envs.qwop.env import source_metadata
-        metadata.update(observation_definition='envs/qwop/state.py; docs/mdp/qwop.md',
+        from envs.qwop.html.env import source_metadata
+        metadata.update(observation_definition='envs/qwop/html/state.py; docs/mdp/qwop.md',
             action_mapping={str(a): ''.join(k for b,k in enumerate('QWOP') if a & (1 << b)) or 'none' for a in range(16)},
             physics_source="downloaded QWOP Main.update and embedded Box2D; world.step(0.04,5,5)",
             engine_source_sha256=source_metadata(),
@@ -311,7 +313,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
             observation_qualification="compact physical state plus joint caches; not a proven complete encoding of Box2D solver state")
     if env_config.humanoid_reward:
         metadata['reward_definition']=env_config.qwop_run_reward_definition
-        metadata['task_editing_files']['reward']='envs/qwop/reward.js'
+        metadata['task_editing_files']['reward']='envs/qwop/html/reward.js'
     if env_config.qwop_reward_mode=='completion_distance':
         metadata['reward_definition']=dict(mode='completion_distance',learning_gamma=config.gamma,
             episode_return_range=[-1.,1.],success='clip((250-finish_seconds)/200,0,1)',
@@ -478,7 +480,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                         lambda path: save_checkpoint(path, agent, config, env_config,
                             0, 0, metrics, recovery_state()))
                 write_json(output/'initial_evaluation.json',metrics)
-                from envs.qwop.env import is_better_qwop_evaluation
+                from envs.qwop.html.env import is_better_qwop_evaluation
                 if is_better_qwop_evaluation(metrics,None):
                     best_eval=dict(iteration=0,global_step=0,**metrics)
                     best_frames=metrics['safe_frames']
@@ -602,7 +604,7 @@ def _train(config, env_config, total_timesteps, output, run_kind, device, resume
                         is_best = (metrics["clear_rate"], metrics["mean_blocks"]) > (
                             best_eval["clear_rate"], best_eval["mean_blocks"])
                     if env_config.game == "qwop":
-                        from envs.qwop.env import is_better_qwop_evaluation
+                        from envs.qwop.html.env import is_better_qwop_evaluation
                         is_best = is_better_qwop_evaluation(metrics, best_eval)
                     if is_best:
                         best_frames = metrics["safe_frames"]

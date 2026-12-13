@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 from .build import ROOT
-from games.qwop_flash.transpile_physics import parse, closing
+from games.qwop.flash.transpile_physics import parse, closing
 
 
 def build():

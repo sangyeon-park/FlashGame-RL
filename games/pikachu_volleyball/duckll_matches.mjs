@@ -2,7 +2,7 @@
 import {PikaPhysics,PikaUserInput} from './assets/duckll_upstream/physics.js';
 import {setCustomRng} from './assets/duckll_upstream/rand.js';
 import {configure} from './duckll_ui.mjs';
-import {ACTIONS,observation} from './simulator.mjs';
+import {ACTIONS,observation,reply} from './simulator.mjs';
 import readline from 'node:readline';
 import {pathToFileURL} from 'node:url';
 
@@ -105,7 +105,7 @@ async function main() {
    else if(m.op==='reset')result=batch.reset(m.seeds,m.sides,m.serves);
    else if(m.op==='step')result=batch.step(m.actions);
    else throw Error('Unknown DuckLL match command');
-   process.stdout.write(JSON.stringify({result})+'\n');
+   reply(result);
   }catch(error){process.stdout.write(JSON.stringify({error:String(error.stack||error)})+'\n');}
  }
 }

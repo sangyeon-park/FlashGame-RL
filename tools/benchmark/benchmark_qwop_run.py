@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 import torch
 from envs.registry import resolve_config
-from envs.qwop.env import VectorQWOPEnv
+from envs.qwop.html.env import VectorQWOPEnv
 from runtime.paths import PROJECT_ROOT
 
 
@@ -37,7 +37,7 @@ def main():
             print('repeat',repeat+1,{mode:round(values[-1],3) for mode,values in seconds.items()},flush=True)
         medians={mode:statistics.median(values) for mode,values in seconds.items()}
         regression=100*(medians['run']/medians['completion_distance']-1)
-        paths=['envs/qwop/reward.js','games/qwop/runtimes/adapter.js','envs/qwop/tasks.py']
+        paths=['envs/qwop/html/reward.js','games/qwop/html/runtimes/adapter.js','envs/qwop/html/tasks.py']
         result=dict(parameters=vars(args)|{'output':str(args.output)},seconds=seconds,median_seconds=medians,
             run_time_regression_percent=regression,regression_below_10_percent=regression<10,
             python=platform.python_version(),platform=platform.platform(),torch=torch.__version__,

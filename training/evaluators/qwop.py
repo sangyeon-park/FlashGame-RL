@@ -4,7 +4,7 @@ import time
 import numpy as np
 import torch
 from dataclasses import replace
-from envs.qwop.env import VectorQWOPEnv, BEST_CRITERION, RUN_BEST_CRITERION
+from envs.qwop.html.env import VectorQWOPEnv, BEST_CRITERION, RUN_BEST_CRITERION
 @torch.no_grad()
 def evaluate_qwop(model, config, random_policy=False, seed=10001):
     from dataclasses import replace
@@ -26,12 +26,13 @@ def evaluate_qwop(model, config, random_policy=False, seed=10001):
             counts += np.bincount(actions.numpy()[active], minlength=len(key_masks))
             result = env.step(actions)
             obs = result.obs
-            for i in range(env.num_envs):
-                first_crossing = getattr(result,'first_100m_frame',None)
-                crossing = (int(first_crossing[i]) if first_crossing is not None else
-                    int(result.episode_frames[i]) if float(result.episode_distance[i]) >= 100. else -1)
-                if active[i] and frames_100m[i] is None and crossing >= 0:
-                    frames_100m[i] = crossing
+            # Vectorised over the batch; only rows that newly crossed 100 m reach the Python loop.
+            first_crossing = getattr(result,'first_100m_frame',None)
+            crossing = (first_crossing.numpy().astype(np.int64) if first_crossing is not None else
+                np.where(result.episode_distance.numpy() >= 100., result.episode_frames.numpy().astype(np.int64), -1))
+            for i in np.flatnonzero(active & (crossing >= 0)).tolist():
+                if frames_100m[i] is None:
+                    frames_100m[i] = int(crossing[i])
             for i in torch.where(result.terminated | result.truncated)[0].tolist():
                 if episodes[i] is None:
                     episodes[i] = dict(frames=int(result.episode_frames[i]),

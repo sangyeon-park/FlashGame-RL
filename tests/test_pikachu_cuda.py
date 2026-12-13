@@ -1,4 +1,5 @@
 """Real CUDA vs independent pinned JS fixtures, boundaries and PPO residency."""
+from runtime.paths import node_executable
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -37,8 +38,8 @@ class CudaTests(unittest.TestCase):
         torch.set_num_threads(1)
 
     def test_original_js_transitions_and_all_future_relevant_hidden_state(self):
-        if not shutil.which('node'): self.skipTest('Node reference required')
-        result=subprocess.run(['node',str(ROOT/'tests/reference/pikachu_cuda_transitions.mjs')],
+        if not node_executable(): self.skipTest('Node reference required')
+        result=subprocess.run([node_executable() or 'node',str(ROOT/'tests/reference/pikachu_cuda_transitions.mjs')],
                               capture_output=True,text=True,timeout=60,check=True)
         fixture=json.loads(result.stdout)
         rows=fixture['transitions'];n=len(rows)

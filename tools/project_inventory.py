@@ -111,8 +111,8 @@ def role(row):
     if p.parts[0] == "RL":
         if name.startswith("qwop_") or name in {"qwop.py", "audit_qwop_best_browser.py", "fetch_qwop.py"}:
             if any(word in name for word in ("study", "queue", "campaign", "ablation", "search", "diagnostic", "divergence", "transfer", "population")) or name in {"qwop_sac.py", "qwop_fast_offpolicy.py"}:
-                return "QWOP 실험·운영·분석", "experiments/qwop/"
-            return "QWOP 환경·런타임·보상", "src/storklab/games/qwop/"
+                return "QWOP 실험·운영·분석", "experiments/qwop/html/"
+            return "QWOP 환경·런타임·보상", "src/storklab/games/qwop/html/"
         if "struggling" in name and not name.startswith(("benchmark_", "probe_", "verify_", "replay_", "report_", "extract_")):
             return "고군분투 환경·점수", "src/storklab/games/struggling/"
         if name in {"env.py", "physics.py"}:

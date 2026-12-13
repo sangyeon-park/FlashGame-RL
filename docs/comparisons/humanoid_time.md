@@ -10,7 +10,7 @@ epsilon 기본값 = 0.06 / physical frame (게임 시간 1초당 1.8점)
 
 비용은 실제 진행한 각 물리 frame에만 부과한다. 종료 frame도 포함하고 reset에는 부과하지 않는다. repeat2에서는 실제2frame이면 총.12, 첫 frame에서 끝나면.06이다. H/V/토크와 관측253/행동16/물리/종료/horizon은 동일하다. 범위는[0,1]에서[-.06,.94]로 바뀌며 clip하지 않는다. 별도 보너스나 실패 페널티는 추가하지 않는다.
 
-수정 위치: envs/qwop/reward.js의 qwopFrameReward 분기. 값은 CLI `--humanoid-time-cost` 또는 EnvConfig.qwop_humanoid_time_cost로 설정한다. Chrome/Node/embedded/다중 프로세스에서 공통 함수를 사용한다. 비용은 유한한0이상 값이며0은 baseline 동등성 확인용이다.
+수정 위치: envs/qwop/html/reward.js의 qwopFrameReward 분기. 값은 CLI `--humanoid-time-cost` 또는 EnvConfig.qwop_humanoid_time_cost로 설정한다. Chrome/Node/embedded/다중 프로세스에서 공통 함수를 사용한다. 비용은 유한한0이상 값이며0은 baseline 동등성 확인용이다.
 
 ## 이 실험이 확인하는 것
 
@@ -31,7 +31,7 @@ epsilon 기본값 = 0.06 / physical frame (게임 시간 1초당 1.8점)
 
 ```powershell
 conda activate walk-the-stork
-Set-Location D:\RL-walk-the-stork
+Set-Location <repo>
 python -u -m training.train `
   --game qwop --task 'humanoid+time' --algorithm ppo `
   --humanoid-time-cost 0.06 `

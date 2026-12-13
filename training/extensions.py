@@ -87,12 +87,12 @@ def train(config, env_config, total_timesteps, output, device='cpu', *, memory_g
         if config.algorithm!='ppo':raise ValueError('Checkpoint continuation currently supports PPO only')
         if resume['config']!=config.to_dict():raise ValueError('Resume requires identical learner configuration')
         old=dict(resume['env_config']);new=env_config.to_dict()
-        if env_config.game=='qwop-flash':
+        if env_config.game=='qwop/flash':
             old.setdefault('policy_encoding','raw_v0')
         for values in (old,new):
             values.pop('backend',None);values.pop('runtime',None)
             if 'qwop_observation_features' in values:values['qwop_observation_features']=tuple(values['qwop_observation_features'])
-        if env_config.game!='qwop-flash' or old!=new:
+        if env_config.game!='qwop/flash' or old!=new:
             raise ValueError('Only a Flash backend migration with an unchanged task is supported')
         if resume['global_step']!=resume['iteration']*config.batch_size:
             raise ValueError('Resume checkpoint is not at an update boundary')

@@ -1,4 +1,5 @@
 """CLOP registration/ABI and training contracts without a desktop dependency."""
+from runtime.paths import node_executable
 from dataclasses import replace
 import os
 from pathlib import Path
@@ -135,7 +136,7 @@ class ClopTests(unittest.TestCase):
 class ClopDirectTests(unittest.TestCase):
     def test_sweep_preserves_original_ordered_collision_candidates(self):
         import subprocess,shutil
-        subprocess.run([shutil.which('node'),str(Path(__file__).parent/'reference/clop_sweep.cjs')],
+        subprocess.run([node_executable(),str(Path(__file__).parent/'reference/clop_sweep.cjs')],
                        check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=90)
 
     def test_disposal_releases_global_nape_registrations_and_heap(self):
@@ -143,7 +144,7 @@ class ClopDirectTests(unittest.TestCase):
         script=Path(__file__).parent/'reference/clop_lifetime.cjs'
         with tempfile.TemporaryDirectory() as temporary:
             report=Path(temporary)/'lifetime.json'
-            subprocess.run([shutil.which('node'),'--expose-gc','--max-old-space-size=256',str(script),'600','2',str(report)],
+            subprocess.run([node_executable(),'--expose-gc','--max-old-space-size=256',str(script),'600','2',str(report)],
                            check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=120)
             result=json.loads(report.read_text())
             self.assertTrue(result['passed'])

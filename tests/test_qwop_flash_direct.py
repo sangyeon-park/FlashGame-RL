@@ -9,16 +9,16 @@ import tempfile
 import unittest
 import numpy as np
 import torch
-from envs.qwop_flash.config import FlashConfig
+from envs.qwop.flash.config import FlashConfig
 
 
-@unittest.skipUnless(Path('games/qwop_flash/assets/plain_physics.cjs').exists(),'Requires extracted Flash assets')
+@unittest.skipUnless(Path('games/qwop/flash/assets/plain_physics.cjs').exists(),'Requires extracted Flash assets')
 class DirectTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):torch.set_num_threads(1)
 
     def test_world_isolation_reset_and_inactive(self):
-        from games.qwop_flash.fast_runtime import DirectRunner
+        from games.qwop.flash.fast_runtime import DirectRunner
         one=DirectRunner(1,limit=60);many=DirectRunner(3,limit=60)
         try:
             initial=one.initial.copy()
@@ -35,7 +35,7 @@ class DirectTests(unittest.TestCase):
 
     def test_tensor_final_state_and_timeout(self):
         from envs.registry import make_tensor_env
-        env=make_tensor_env('qwop-flash',2,config=FlashConfig(backend='direct',workers=2,max_episode_steps=3))
+        env=make_tensor_env('qwop',2,version='flash',config=FlashConfig(backend='direct',workers=2,max_episode_steps=3))
         try:
             initial=env.reset()
             for _ in range(3):outcome=env.step([4,0],active_mask=[True,False])
@@ -46,7 +46,7 @@ class DirectTests(unittest.TestCase):
         finally:env.close()
 
     def test_native_landing_and_fallen_after_jump_termination_distinction(self):
-        from games.qwop_flash.fast_runtime import DirectRunner
+        from games.qwop.flash.fast_runtime import DirectRunner
         for dx,clean in [(1000.,True),(990.,False)]:
             r=DirectRunner(1,limit=32,autoreset=False)
             try:

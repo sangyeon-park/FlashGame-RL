@@ -13,9 +13,9 @@ import numpy as np
 import torch
 from configs.schema import EnvConfig, PPOConfig
 from models.heads import ActorCritic
-from experiments.qwop.search_core import pack_actor, noise
-from experiments.qwop.population_eval import IndividualPopulationActor
-from experiments.qwop.parameter_search import SearchConfig, parameter_scales, population_vectors, step_center, pipeline, preflight_seeds, verify_fastest_preflight, exact_center_vector, search_indices
+from experiments.qwop.html.search_core import pack_actor, noise
+from experiments.qwop.html.population_eval import IndividualPopulationActor
+from experiments.qwop.html.parameter_search import SearchConfig, parameter_scales, population_vectors, step_center, pipeline, preflight_seeds, verify_fastest_preflight, exact_center_vector, search_indices
 
 
 class ShortNativeFixture:
@@ -75,10 +75,10 @@ class SearchTests(unittest.TestCase):
 
     def test_full_pipeline_counts_real_frames_and_only_verified_inherited_best(self):
         with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()),\
-             mock.patch('experiments.qwop.parameter_search.MemoryGate'),\
-             mock.patch('experiments.qwop.parameter_search.VectorQWOPEnv',ShortNativeFixture):
+             mock.patch('experiments.qwop.html.parameter_search.MemoryGate'),\
+             mock.patch('experiments.qwop.html.parameter_search.VectorQWOPEnv',ShortNativeFixture):
             manifest,metrics=self.fixture(Path(tmp));out=Path(manifest['jobs'][0]['output'])
-            with mock.patch('experiments.qwop.parameter_search.evaluate_qwop',return_value=metrics),\
+            with mock.patch('experiments.qwop.html.parameter_search.evaluate_qwop',return_value=metrics),\
                  mock.patch('training.evaluators.qwop.evaluate_qwop',return_value=metrics):
                 self.assertEqual(pipeline(manifest),0)
             result=json.loads((out/'results.json').read_text())
@@ -93,10 +93,10 @@ class SearchTests(unittest.TestCase):
 
     def test_generation_cap_is_failure_and_never_falsely_completed(self):
         with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()),\
-             mock.patch('experiments.qwop.parameter_search.MemoryGate'),\
-             mock.patch('experiments.qwop.parameter_search.VectorQWOPEnv',ShortNativeFixture):
+             mock.patch('experiments.qwop.html.parameter_search.MemoryGate'),\
+             mock.patch('experiments.qwop.html.parameter_search.VectorQWOPEnv',ShortNativeFixture):
             manifest,metrics=self.fixture(Path(tmp));manifest['search_config']['maximum_generations']=1
-            with mock.patch('experiments.qwop.parameter_search.evaluate_qwop',return_value=metrics),\
+            with mock.patch('experiments.qwop.html.parameter_search.evaluate_qwop',return_value=metrics),\
                  mock.patch('training.evaluators.qwop.evaluate_qwop',return_value=metrics):
                 with self.assertRaisesRegex(RuntimeError,'not completed'):pipeline(manifest)
             out=Path(manifest['jobs'][0]['output']);self.assertFalse((out/'results.json').exists())
@@ -104,14 +104,14 @@ class SearchTests(unittest.TestCase):
 
     def test_elite_only_never_moves_without_verified_improvement_or_uses_adam(self):
         with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()),\
-             mock.patch('experiments.qwop.parameter_search.MemoryGate'),\
-             mock.patch('experiments.qwop.parameter_search.VectorQWOPEnv',ShortNativeFixture):
+             mock.patch('experiments.qwop.html.parameter_search.MemoryGate'),\
+             mock.patch('experiments.qwop.html.parameter_search.VectorQWOPEnv',ShortNativeFixture):
             manifest,metrics=self.fixture(Path(tmp));out=Path(manifest['jobs'][0]['output'])
             manifest['search_config']['center_update']='verified_elite_only'
-            with mock.patch('experiments.qwop.parameter_search.evaluate_qwop',return_value=metrics),\
+            with mock.patch('experiments.qwop.html.parameter_search.evaluate_qwop',return_value=metrics),\
                  mock.patch('training.evaluators.qwop.evaluate_qwop',return_value=metrics),\
-                 mock.patch('experiments.qwop.parameter_search.mirrored_gradient') as gradient,\
-                 mock.patch('experiments.qwop.parameter_search.torch.optim.Adam') as optimizer:
+                 mock.patch('experiments.qwop.html.parameter_search.mirrored_gradient') as gradient,\
+                 mock.patch('experiments.qwop.html.parameter_search.torch.optim.Adam') as optimizer:
                 self.assertEqual(pipeline(manifest),0)
                 gradient.assert_not_called();optimizer.assert_not_called()
             source=torch.load(manifest['source_best'],weights_only=False)
@@ -124,8 +124,8 @@ class SearchTests(unittest.TestCase):
 
     def test_elite_only_adopts_verified_candidate_and_keeps_that_anchor(self):
         with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()),\
-             mock.patch('experiments.qwop.parameter_search.MemoryGate'),\
-             mock.patch('experiments.qwop.parameter_search.VectorQWOPEnv',ShortNativeFixture):
+             mock.patch('experiments.qwop.html.parameter_search.MemoryGate'),\
+             mock.patch('experiments.qwop.html.parameter_search.VectorQWOPEnv',ShortNativeFixture):
             manifest,metrics=self.fixture(Path(tmp));out=Path(manifest['jobs'][0]['output'])
             manifest['search_config']['center_update']='verified_elite_only'
             original=torch.load(manifest['source_best'],weights_only=False)['model_state_dict']
@@ -133,7 +133,7 @@ class SearchTests(unittest.TestCase):
             def verify(model,env):
                 unchanged=all(torch.equal(value,original[key]) for key,value in model.state_dict().items())
                 return metrics if unchanged else improved
-            with mock.patch('experiments.qwop.parameter_search.evaluate_qwop',return_value=metrics),\
+            with mock.patch('experiments.qwop.html.parameter_search.evaluate_qwop',return_value=metrics),\
                  mock.patch('training.evaluators.qwop.evaluate_qwop',side_effect=verify):
                 self.assertEqual(pipeline(manifest),0)
             rows=[json.loads(line) for line in (out/'run_support/generations.jsonl').read_text().splitlines()]
@@ -156,13 +156,13 @@ class SearchTests(unittest.TestCase):
                 if self.resets>1:self.frames[0]=1
                 return super().step(actions,active_mask)
         with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()),\
-             mock.patch('experiments.qwop.parameter_search.MemoryGate'),\
-             mock.patch('experiments.qwop.parameter_search.VectorQWOPEnv',ImprovingFixture):
+             mock.patch('experiments.qwop.html.parameter_search.MemoryGate'),\
+             mock.patch('experiments.qwop.html.parameter_search.VectorQWOPEnv',ImprovingFixture):
             manifest,metrics=self.fixture(Path(tmp));out=Path(manifest['jobs'][0]['output'])
             manifest['recover_preflight']=dict(population=4,source_best=manifest['source_best'],
                 source_sha256=manifest['source_best_sha256'],scale_floor=.001,seed=2026,sigma_grid=[.01],sigma=.01)
             improved=dict(metrics,frames=1.,safe_frames=1.,finish_time_seconds=1/30)
-            with mock.patch('experiments.qwop.parameter_search.evaluate_qwop',return_value=metrics),\
+            with mock.patch('experiments.qwop.html.parameter_search.evaluate_qwop',return_value=metrics),\
                  mock.patch('training.evaluators.qwop.evaluate_qwop',return_value=improved):
                 self.assertEqual(pipeline(manifest),0)
             result=json.loads((out/'results.json').read_text())
@@ -193,8 +193,8 @@ class SearchTests(unittest.TestCase):
 
     def test_head_only_pipeline_preserves_feature_extractor_after_acceptance(self):
         with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()),\
-             mock.patch('experiments.qwop.parameter_search.MemoryGate'),\
-             mock.patch('experiments.qwop.parameter_search.VectorQWOPEnv',ShortNativeFixture):
+             mock.patch('experiments.qwop.html.parameter_search.MemoryGate'),\
+             mock.patch('experiments.qwop.html.parameter_search.VectorQWOPEnv',ShortNativeFixture):
             manifest,metrics=self.fixture(Path(tmp));out=Path(manifest['jobs'][0]['output'])
             manifest['search_config'].update(center_update='verified_elite_only',search_scope='actor_head')
             original=torch.load(manifest['source_best'],weights_only=False)['model_state_dict']
@@ -204,7 +204,7 @@ class SearchTests(unittest.TestCase):
                     if not key.startswith('final.'):
                         self.assertEqual(value.numpy().tobytes(),original[key].numpy().tobytes())
                 return metrics if torch.equal(model.final.weight,original['final.weight']) else improved
-            with mock.patch('experiments.qwop.parameter_search.evaluate_qwop',return_value=metrics),\
+            with mock.patch('experiments.qwop.html.parameter_search.evaluate_qwop',return_value=metrics),\
                  mock.patch('training.evaluators.qwop.evaluate_qwop',side_effect=verify):self.assertEqual(pipeline(manifest),0)
             result=json.loads((out/'results.json').read_text())
             self.assertEqual(result['metadata']['searched_actor_parameters'],144)
@@ -229,16 +229,16 @@ class SearchTests(unittest.TestCase):
         previous=dict(frames=95.,finish_time_seconds=95/30,clear_rate=1.,terminated=True,truncated=False,
                       best_criterion='all_clean_landings_min_mean_finish_time')
         failed=dict(previous,clear_rate=0.,finish_time_seconds=None)
-        with mock.patch('experiments.qwop.parameter_search.verify_exported_candidate',return_value=failed) as evaluate:
+        with mock.patch('experiments.qwop.html.parameter_search.verify_exported_candidate',return_value=failed) as evaluate:
             vector,metrics,index=verify_fastest_preflight(model,vectors,result,None,previous)
             self.assertIsNone(vector);self.assertEqual(index,1);evaluate.assert_called_once()
         successful=dict(previous,frames=92.,finish_time_seconds=92/30)
-        with mock.patch('experiments.qwop.parameter_search.verify_exported_candidate',return_value=successful):
+        with mock.patch('experiments.qwop.html.parameter_search.verify_exported_candidate',return_value=successful):
             vector,metrics,index=verify_fastest_preflight(model,vectors,result,None,previous)
             torch.testing.assert_close(vector,vectors[1],rtol=0,atol=0)
             self.assertEqual(metrics,successful)
         result.success[:]=False
-        with mock.patch('experiments.qwop.parameter_search.verify_exported_candidate') as evaluate:
+        with mock.patch('experiments.qwop.html.parameter_search.verify_exported_candidate') as evaluate:
             self.assertEqual(verify_fastest_preflight(model,vectors,result,None,previous),(None,None,None))
             evaluate.assert_not_called()
 

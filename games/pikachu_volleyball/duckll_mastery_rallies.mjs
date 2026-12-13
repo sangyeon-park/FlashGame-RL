@@ -1,5 +1,6 @@
 // Original-serve training with small bounded position jitter; upstream unchanged.
 import {MatchBatch} from './duckll_matches.mjs';
+import {reply} from './simulator.mjs';
 import readline from 'node:readline';
 
 console.log=()=>{};
@@ -34,7 +35,7 @@ for await(const line of readline.createInterface({input:process.stdin,crlfDelay:
    result=batch.result();
   } else if(m.op==='step')result=batch.step(m.actions);
   else throw Error('Unsupported mastery rally operation');
-  process.stdout.write(JSON.stringify({result})+'\n');
+  reply(result);
  } catch(error) {
   process.stdout.write(JSON.stringify({error:String(error.stack||error)})+'\n');
  }

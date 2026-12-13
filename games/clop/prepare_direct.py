@@ -3,6 +3,7 @@
 No modern Nape replacement is used. Equivalence remains a validation claim,
 not an assumption from the release name. Downloaded sources stay local.
 """
+from runtime.paths import node_executable
 import hashlib
 import json
 from pathlib import Path
@@ -36,7 +37,7 @@ def fetch(url, digest, path):
 def ensure_koffi(project_root):
     destination=ROOT/'assets/koffi'
     if not (destination/'package.json').exists():
-        existing=project_root/'games/qwop_flash/assets/koffi'
+        existing=project_root/'games/qwop/flash/assets/koffi'
         if (existing/'package.json').exists():
             shutil.copytree(existing,destination,dirs_exist_ok=True)
         else:
@@ -122,7 +123,7 @@ def prepare():
     (ROOT/'assets/nape_defaults.json').write_text(json.dumps(defaults),encoding='utf-8')
     from .transpile_game import build
     game=build()
-    node=shutil.which('node')
+    node=node_executable()
     if not node:raise RuntimeError('Node.js is required to prepare CLOP controller tables')
     script="const {ClopScene}=require(process.argv[1]);const s=new ClopScene();process.stdout.write(JSON.stringify({front:s.horse._frontPositions,back:s.horse._backPositions}));s.dispose();"
     tables=subprocess.check_output([node,'-e',script,str(ROOT/'direct_scene.cjs')],text=True)

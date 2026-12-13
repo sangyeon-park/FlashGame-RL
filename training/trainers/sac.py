@@ -17,7 +17,7 @@ import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
 from configs.schema import EnvConfig
-from envs.qwop.env import VectorQWOPEnv, is_better_qwop_evaluation
+from envs.qwop.html.env import VectorQWOPEnv, is_better_qwop_evaluation
 from training.evaluators.qwop import evaluate_qwop
 from runtime.memory import MemoryGate, read, write
 from algorithms.sac import SACConfig, SACAgent, Replay, events, replay_transition
@@ -102,14 +102,17 @@ def run_phase(manifest,config,env_config,device,gate,*,preflight,expected_initia
                 if transition_frames is not None and not torch.all(transition_frames==1):raise RuntimeError('SAC baseline requires exact repeat1 transitions')
                 replay.add(*replay_transition(obs,result,actions));obs=result.obs
                 frames+=config.num_envs;rollout_seconds+=time.perf_counter()-t
+                rows=[]
                 for i in torch.where(result.terminated|result.truncated)[0].tolist():
                     success=bool(result.episode_success[i]) and bool(result.terminated[i]) and not bool(result.truncated[i])
                     episode_count+=1;clean_count+=success;timeout_count+=bool(result.truncated[i]);recent.append(success)
                     if not preflight:
-                        with (support/'episodes.jsonl').open('a',encoding='utf8') as f:
-                            f.write(json.dumps(dict(step=frames,frames=int(result.episode_frames[i]),success=success,
-                                truncated=bool(result.truncated[i]),score=float(result.episode_score[i]),distance_m=float(result.episode_distance[i]),
-                                ep_return=float(result.episode_returns[i])))+'\n')
+                        rows.append(json.dumps(dict(step=frames,frames=int(result.episode_frames[i]),success=success,
+                            truncated=bool(result.truncated[i]),score=float(result.episode_score[i]),distance_m=float(result.episode_distance[i]),
+                            ep_return=float(result.episode_returns[i])))+'\n')
+                if rows:
+                    # One append per step rather than one file open per finished episode.
+                    with (support/'episodes.jsonl').open('a',encoding='utf8') as f:f.writelines(rows)
                 t=time.perf_counter()
                 for index in events(before,frames,config.update_frequency,config.learning_starts):
                     gate.wait();last_metrics=agent.update(replay.sample(config.batch_size,device))
@@ -228,8 +231,8 @@ def pipeline(manifest):
         torch.cuda.set_per_process_memory_fraction(.6,0);torch.cuda.reset_peak_memory_stats()
     output=Path(manifest['jobs'][0]['output']);support=output/'run_support';group=Path(manifest['group'])
     gate=MemoryGate(support/'memory_gate.json');gate.wait()
-    from games.qwop.runtimes.chrome import ChromeRuntime
-    from envs.qwop.backends import VectorProcessQWOPEnv
+    from games.qwop.html.runtimes.chrome import ChromeRuntime
+    from envs.qwop.html.backends import VectorProcessQWOPEnv
     original_eval=ChromeRuntime.eval;original_dispatch=VectorProcessQWOPEnv._dispatch
     def guarded_eval(runtime,code):gate.wait();return original_eval(runtime,code)
     def guarded_dispatch(runtime,command):gate.wait();return original_dispatch(runtime,command)

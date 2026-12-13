@@ -35,7 +35,7 @@ class PQNTests(unittest.TestCase):
         env=EnvConfig(game='qwop',qwop_reward_mode='completion_time',qwop_potential_scale=1.,
                       max_episode_steps=7500,eval_max_steps=7500,alive_reward=0.,death_reward=-5.,
                       observation_mode='divide_100',physics_dtype='float64',eval_episodes=1)
-        from envs.qwop.state import NATIVE_FEATURES
+        from envs.qwop.html.state import NATIVE_FEATURES
         env=replace(env,qwop_observation_features=NATIVE_FEATURES)
         env.validate_training_objective(config)
         model=build_model(config.to_dict())
@@ -67,6 +67,7 @@ class PQNTests(unittest.TestCase):
             num_minibatches=2, hidden_size=16)
         self.agent = PQNAgent(self.config, "cpu")
 
+    @unittest.skipUnless((resource_path('RL/reference')/'model.py').exists(), 'local reference checkout (third_party/) is not present')
     def test_requested_architecture_matches_reference(self):
         reference = reference_class("MLP", "model.py", {"nn": nn})
         expected = reference((3,), 3, hidden_size=16, layer_norm=True)
@@ -78,6 +79,7 @@ class PQNTests(unittest.TestCase):
         self.assertEqual(sum(isinstance(x, nn.ReLU)
                              for x in self.agent.model.modules()), 2)
 
+    @unittest.skipUnless((resource_path('RL/reference')/'agent.py').exists(), 'local reference checkout (third_party/) is not present')
     def test_returns_match_reference_including_episode_boundaries(self):
         agent = self.agent
         agent.rewards_buf.copy_(torch.randn(5, 4))

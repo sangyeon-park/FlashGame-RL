@@ -65,7 +65,7 @@ a만 `.02`에서 `1/6`로 바꾼다. 모델·optimizer는 새로 초기화하며
 checkpoint는 설정 비교에만 사용한다. 동일 29,999,104프레임 완료 후
 정상 착지 시간으로 비교해야 하며, 시작 사실은 개선 결과가 아니다.
 
-Chrome·Node·embedded·process backend가 같은 `envs/qwop/reward.js`를 호출한다.
+Chrome·Node·embedded·process backend가 같은 `envs/qwop/html/reward.js`를 호출한다.
 `best.pt`는 평균 episode return 최대, `best_fast.pt`는 정상 착지 최소 시간이다.
 서로 다른 보상 task의 raw return은 직접 비교하지 않는다. 주요 비교 대상은
 같은 frame budget의 정상 완주 시간과 성공한 checkpoint 평가 수다.

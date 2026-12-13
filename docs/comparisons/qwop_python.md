@@ -118,4 +118,4 @@ WINNING_RECIPE는 browser HUD45.167초, checkpoint counter118,000,000, repeat2, 
 - [기록 조건](https://github.com/bicrick/qwop-python/blob/0105698b0c9100878b3b08b63365c23efdebe46a/docs/wr-hunt/WINNING_RECIPE.md)
 - [시간·전이 차이](https://github.com/bicrick/qwop-python/blob/0105698b0c9100878b3b08b63365c23efdebe46a/doc/TRANSFER_AND_METRICS.md)
 - [SB3 v2.1 모델](https://github.com/DLR-RM/stable-baselines3/blob/v2.1.0/stable_baselines3/common/policies.py)
-- 로컬: envs/qwop/state.py, reward.js, models/mlp.py, heads.py, algorithms/ppo.py, pqn.py와 각 run config.json.
+- 로컬: envs/qwop/html/state.py, reward.js, models/mlp.py, heads.py, algorithms/ppo.py, pqn.py와 각 run config.json.

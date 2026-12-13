@@ -155,7 +155,7 @@
 
 ### 3.3 QWOP (Bennett Foddy, 2008 **[외부]**)
 
-- **크리켓의 흔적 [코드].** 소스 [Athletics.as](../../games/qwop_flash/assets/original/scripts/wck/Athletics.as)에 `cricketball`, `BallCount`, `BallPlayedCount`, `lastBallTime`이 있고, 관절 클래스는 `BatsmanJoint`, 도형은 `Bat`, 넘어졌을 때 뜨는 창은 크리켓 판정 어필에서 따온 듯한 `Howzat`이다. 크리켓 게임 코드를 고쳐 만들었다고 볼 만하다. **[추정]** Foddy가 직접 그렇게 말한 자료는 찾지 못했다.
+- **크리켓의 흔적 [코드].** 소스 [Athletics.as](../../games/qwop/flash/assets/original/scripts/wck/Athletics.as)에 `cricketball`, `BallCount`, `BallPlayedCount`, `lastBallTime`이 있고, 관절 클래스는 `BatsmanJoint`, 도형은 `Bat`, 넘어졌을 때 뜨는 창은 크리켓 판정 어필에서 따온 듯한 `Howzat`이다. 크리켓 게임 코드를 고쳐 만들었다고 볼 만하다. **[추정]** Foddy가 직접 그렇게 말한 자료는 찾지 못했다.
 - **달릴수록 커지는 음악.** 파일명은 `5_COF.mp3`이고, 볼륨은 머리 속도 30프레임 평균으로 `(v-2)/15`다. HTML5판도 같은 식이다. **[코드]** Chariots of Fire라는 설명은 팬 위키에만 있다. **[외부, 약한 출처]**
 - **최대 음량은 세계 기록 페이스다.** 볼륨 100%는 17단위/초이고, 물리 시간이 시계의 1.2배이므로 환산하면 **100m 약 49초 페이스**다. 사람 최고 기록으로 보도된 48.34초와 거의 같다. 우연이지만 재미있다. **[계산·외부]**
 - **보이지 않는 손 [코드].** 머리에 매 프레임 `-400×(각도+0.2)` 토크가 들어간다. HTML5는 계수 -4. 달리기를 돕는 숨은 자세 보정이다.

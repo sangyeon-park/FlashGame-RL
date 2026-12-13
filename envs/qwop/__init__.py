@@ -1,1 +1,1 @@
-"""QWOP task editing surface: state.py, reward.py and native JS exports."""
+"""QWOP: one game with two versions, html (original HTML5, default) and flash (original SWF)."""

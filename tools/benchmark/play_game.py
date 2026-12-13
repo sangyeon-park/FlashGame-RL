@@ -9,6 +9,7 @@ import json
 import math
 import os
 import secrets
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -27,7 +28,13 @@ from games.walk_the_stork.simulator.physics import transition
 from training.checkpoints import write_json
 
 ROOT = PROJECT_ROOT
-FFMPEG = Path(r"C:\Program Files\BlueStacks_msi5\ffmpeg.exe")
+def _ffmpeg():
+    """ffmpeg from the FFMPEG environment variable or PATH; no machine-specific default."""
+    import os, shutil
+    return Path(os.environ.get('FFMPEG') or shutil.which('ffmpeg') or 'ffmpeg')
+
+
+FFMPEG = _ffmpeg()
 
 
 def decode(value):
@@ -43,36 +50,85 @@ def encode(value):
     return f"{hi if value > 0 else -hi},{lo},{exponent-53}"
 
 
-def build(output):
-    cache = Path(os.environ["TEMP"])/"walk-stork-ffdec"
-    java = next(cache.glob("jre/**/bin/java.exe"))
-    bridge = (resource_path('RL/RL/pqn_bridge.as')).read_text(encoding="utf-8")
-    with tempfile.TemporaryDirectory(prefix="stork-pqn-build-") as temp:
-        for source in (resource_path('RL/autopilot_scripts')).rglob("*.as"):
-            text = source.read_text(encoding="utf-8")
-            if "enterFrame" in source.name:
-                start = text.index("   if(getTimer()")
-                end = text.index("   _root.xx += xs;")
-                # Original SWF updates every enterFrame, with no 33ms gate.
-                text = text[:start] + '   if(going == "yes" && !pqnBeforeStep()) { return; }\n' + text[end:]
-                start = text.index("      autoBestDistance =")
-                end = text.index("      if(autoAction == -1)", start)
-                text = text[:start] + "      autoAction = pqnAction;\n" + text[end:]
-                marker = '   if(going == "no" && _currentframe < 19)'
-                text = text.replace(marker, '''   if(autoFrame > pqnLastTrace) {
+CLIP = 'frame_7/PlaceObject2_126_23'
+STEP_TRACE = '''   if(autoFrame > pqnLastTrace) {
       trace("PQN_EXACT," + autoFrame + ";" + pqnEncode(going == "no" ? autoPreAngle : body._rotation) + ";" +
          pqnEncode(bs) + ";" + pqnEncode(bi) + ";" + going + ";" + autoAction + ";" + pqnEncode(_rotation));
       pqnLastTrace = autoFrame;
       pqnAfterStep();
    }
-''' + marker)
-            else:
-                end = text.rfind("}")
-                text = text[:end] + "pqnLastTrace = 0;\n" + bridge + "\n" + text[end:]
-            target = Path(temp)/source.relative_to(resource_path('RL/autopilot_scripts'))
+'''
+ROW_TRACE = '''      trace("STORK_ROW," + autoEpisode + "," + autoFrame + "," +
+         (getTimer() - autoLogStarted) + "," + _root.metres + "," +
+         _root.xx + "," + autoPreAngle + "," + autoPreVelocity + "," +
+         autoPreOuter + "," + bi + "," + autoAction + "," +
+         body._rotation + "," + bs + "," + _rotation + "," + going + "," + fall);
+'''
+
+
+def _swap(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError(f'Unexpected game script; expected exactly one {old!r}')
+    return text.replace(old, new)
+
+
+def patch_enter_frame(text):
+    """Game clip script (exported from the local SWF) -> policy-driven script with exact-state traces."""
+    # The original SWF updates every enterFrame; the policy gate replaces any timing gate.
+    text = _swap(text, 'onClipEvent(enterFrame){\n',
+                 'onClipEvent(enterFrame){\n   if(going == "yes" && !pqnBeforeStep()) { return; }\n')
+    text = _swap(text, '   if(going == "yes")\n   {\n',
+                 '   if(going == "yes")\n   {\n      autoFrame++;\n      autoPreAngle = body._rotation;\n'
+                 '      autoPreVelocity = bs;\n      autoPreOuter = _rotation;\n')
+    text = _swap(text, '      if(Key.isDown(37))', '      autoAction = pqnAction;\n      if(autoAction == -1)')
+    text = _swap(text, '      if(Key.isDown(39))', '      if(autoAction == 1)')
+    marker = '   if(going == "no" && _currentframe < 19)'
+    return _swap(text, '   }\n'+marker, ROW_TRACE+'   }\n'+STEP_TRACE+marker)
+
+
+def patch_load(text, bridge):
+    text = _swap(text, '   bi = 1;\n', '''   bi = 1;
+   autoResidual = 0;
+   autoLastTick = getTimer();
+   autoFrame = 0;
+   autoEpisode = getTimer();
+   autoLogStarted = getTimer();
+   trace("STORK_LOG,version1," + autoEpisode);
+''')
+    end = text.rfind("}")
+    return text[:end] + "pqnLastTrace = 0;\n" + bridge + "\n" + text[end:]
+
+
+def ffdec_tools():
+    """Directory holding ffdec.jar and a jre: FFDEC_HOME, the temp cache, or the repository tool cache."""
+    for tools in (os.environ.get('FFDEC_HOME'), Path(tempfile.gettempdir())/"walk-stork-ffdec",
+                  PROJECT_ROOT/'.proof-deps/ffdec'):
+        if tools and (Path(tools)/'ffdec.jar').exists():
+            tools = Path(tools)
+            name = 'java.exe' if os.name == 'nt' else 'java'
+            java = next(tools.glob(f"jre/**/bin/{name}"), None) or shutil.which('java')
+            if java:
+                return tools, str(java)
+    raise FileNotFoundError('JPEXS FFDec (ffdec.jar) and Java are required; set FFDEC_HOME')
+
+
+def build(output):
+    """Patch the two game clip scripts of the local SWF; no game script is kept in the repository."""
+    cache, java = ffdec_tools()
+    swf = resource_path('RL/emulator/bird.swf')
+    bridge = (resource_path('RL/RL/pqn_bridge.as')).read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory(prefix="stork-pqn-build-") as temp:
+        exported, patched = Path(temp)/'export', Path(temp)/'patched'
+        subprocess.run([java, "-jar", str(cache/"ffdec.jar"), "-export", "script", str(exported), str(swf)],
+                       check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        for event in ('enterFrame', 'load'):
+            name = f'{CLIP}/CLIPACTIONRECORD onClipEvent({event}).as'
+            text = (exported/'scripts'/name).read_text(encoding="utf-8").replace('\r\n', '\n')
+            target = patched/name
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8")
-        starter = Path(temp)/"frame_1/DoAction.as"
+            target.write_text(patch_enter_frame(text) if event == 'enterFrame' else patch_load(text, bridge),
+                              encoding="utf-8")
+        starter = patched/"frame_1/DoAction.as"
         starter.parent.mkdir(parents=True, exist_ok=True)
         starter.write_text('''stop();
 trace("PQN_BOOT," + _root.pqnAutoStart);
@@ -85,8 +141,8 @@ onEnterFrame = function() {
 };
 ''',
                            encoding="utf-8")
-        subprocess.run([str(java), "-jar", str(cache/"ffdec.jar"), "-importScript",
-                        str(resource_path('RL/emulator/bird.swf')), str(output/"pqn_online.swf"), temp],
+        subprocess.run([java, "-jar", str(cache/"ffdec.jar"), "-importScript",
+                        str(swf), str(output/"pqn_online.swf"), str(patched)],
                        check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
 

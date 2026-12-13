@@ -19,7 +19,7 @@ from models.mlp import build_model
 
 class SACFixtures:
     def __init__(self,count,*args):
-        from envs.qwop.state import observation_dim
+        from envs.qwop.html.state import observation_dim
         self.num_envs=count;self.observation_dim=observation_dim()
     def reset(self):self.frames=torch.zeros(self.num_envs,dtype=torch.long);return torch.zeros(self.num_envs,self.observation_dim)
     def step(self,actions):

@@ -1,4 +1,5 @@
 """Run reward contracts, native backends and checkpoint selection."""
+from runtime.paths import node_executable
 import contextlib
 import io
 import json
@@ -14,7 +15,7 @@ import flashgame_rl
 from configs.schema import PQNConfig, PPOConfig
 from configs.off_policy import SACConfig, FastConfig
 from envs.registry import resolve_config
-from envs.qwop.env import VectorQWOPEnv, is_better_qwop_evaluation, RUN_BEST_CRITERION, BEST_CRITERION
+from envs.qwop.html.env import VectorQWOPEnv, is_better_qwop_evaluation, RUN_BEST_CRITERION, BEST_CRITERION
 from runtime.paths import PROJECT_ROOT
 
 
@@ -43,7 +44,7 @@ class QWOPRunTests(unittest.TestCase):
         self.assertEqual(checkpoint_env_config({'config':{'observation_dim':253},'env_config':old}).qwop_reward_mode,'progress')
 
     def test_native_geometry_and_formula_audit(self):
-        result=subprocess.run(['node',str(PROJECT_ROOT/'tools/benchmark/audit_qwop_run.cjs')],
+        result=subprocess.run([node_executable() or 'node',str(PROJECT_ROOT/'tools/benchmark/audit_qwop_run.cjs')],
             cwd=PROJECT_ROOT,capture_output=True,text=True,check=True)
         self.assertTrue(json.loads(result.stdout)['physics_unchanged'])
 

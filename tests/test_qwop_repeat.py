@@ -15,8 +15,8 @@ import torch
 
 from configs.schema import EnvConfig, PPOConfig
 from algorithms.ppo import PPOAgent
-from envs.qwop.env import VectorQWOPEnv
-from envs.qwop.tasks import RepeatQWOPEnv
+from envs.qwop.html.env import VectorQWOPEnv
+from envs.qwop.html.tasks import RepeatQWOPEnv
 from training.trainers.on_policy import train
 
 # Repeat tests deliberately exercise the legacy discounted progress reward.

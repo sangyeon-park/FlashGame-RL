@@ -10,7 +10,7 @@
 라이선스·고정 commit은 `algorithms/licenses/`와 [SOURCES.md](SOURCES.md)에 남긴다.
 과거 이관 manifest의 archive 경로는 당시 로컬 자료 위치를 뜻한다.
 
-이관 전 원본 소스와 환경 파일은 `archive/legacy`에 보존했다. 파일 경로·크기·SHA-256·새 모듈 대응표와 결과 이동 목록은 [migration/manifest.json](migration/manifest.json)에 있다. 루트의 화면 DDPG·PD·MPC·정확 인증 연구는 활성 benchmark에서 분리한 과거 자료다. 당시 코드 실행 환경을 새 API로 호환하는 작업은 포함하지 않았다.
+이관 전 원본 소스와 환경 파일은 `archive/legacy`에 보존했다. 파일 경로·크기·SHA-256·새 모듈 대응표와 결과 이동 목록은 `docs/migration/manifest.json`에 있다(3.4MB 자동 생성물이라 Git에는 포함하지 않으며 로컬 checkout에만 남아 있다). 루트의 화면 DDPG·PD·MPC·정확 인증 연구는 활성 benchmark에서 분리한 과거 자료다. 당시 코드 실행 환경을 새 API로 호환하는 작업은 포함하지 않았다.
 
 기존 `RL/results` 전체는 `runs`로 이동한다. 기존 파일 내용과 run 내부의 `run_support/source`는 재작성하지 않는다. 옛 절대 경로는 결과 디렉터리 junction으로 해석된다. 이 연결은 파일 접근용이며 옛 RL 학습 명령을 제공하지 않는다.
 

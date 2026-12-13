@@ -89,8 +89,8 @@ def write_markdown_report(directory):
             best=min(cases,key=lambda r:r["total_seconds"]["mean"])
             lines.append(f"| {names[game]} | {algorithm.upper()} | " + " | ".join(formatted(r,"total_seconds") for r in cases) + f" | {best['rollout_device'].upper()}→{best['update_device'].upper()} |")
     lines += ["", "## 재현", "", "```powershell",
-        "Set-Location 'D:\\RL-walk-the-stork'",
-        "& 'C:\\Users\\tkddu\\miniconda3\\envs\\walk-the-stork\\python.exe' -m tools.benchmark.benchmark_devices --iterations 20 --warmup 5 --repeats 3 --output measurements/device_benchmark_new",
+        "Set-Location <repo>",
+        "python -m tools.benchmark.benchmark_devices --iterations 20 --warmup 5 --repeats 3 --output measurements/device_benchmark_new",
         "```", "", "results.json에 각 iteration의 시간, loss, 설정, seed, 소스 해시를 보존했다.",
         "다른 배치 크기·optimizer·SIGReg 설정·장치에서의 속도는 별도 측정해야 한다."]
     path=directory/"REPORT.md"

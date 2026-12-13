@@ -1,7 +1,7 @@
 """Existing SAC/Flash/TD3 defaults and validated bounds."""
 from dataclasses import dataclass, asdict, field
 import math
-from envs.qwop.state import observation_dim
+from envs.qwop.html.state import observation_dim
 
 @dataclass(frozen=True)
 class SACConfig:

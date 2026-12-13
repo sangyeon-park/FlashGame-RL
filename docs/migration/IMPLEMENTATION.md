@@ -1,6 +1,6 @@
 # FlashGame-RL 구현 결과
 
-검증일: 2026-10-13. 실제 디렉터리 D:/RL-walk-the-stork의 이름은 유지했다.
+검증일: 2026-10-13. 실제 디렉터리 <repo>의 이름은 유지했다.
 
 ## 구조
 
@@ -22,7 +22,7 @@ games, envs, models, algorithms, training, runtime, configs, experiments, tools,
 
 ## 파일 보존과 경로
 
-[manifest](manifest.json)의 원본 356개 SHA-256과 결과 파일 8,063개 SHA-256을 이관 후 다시 대조했다. 모두 일치했다. measurements 3,014개 파일은 크기와 수정 시각이 유지되는 것을 확인했다. 대형 측정 JSON 전체를 재해시하거나 재검증한 결과는 아니다.
+manifest(`docs/migration/manifest.json`, Git 제외 로컬 파일)의 원본 356개 SHA-256과 결과 파일 8,063개 SHA-256을 이관 후 다시 대조했다. 모두 일치했다. measurements 3,014개 파일은 크기와 수정 시각이 유지되는 것을 확인했다. 대형 측정 JSON 전체를 재해시하거나 재검증한 결과는 아니다.
 
 기존 RL/results 전체를 runs로 이동하고 옛 위치에 directory junction을 만들었다. run 내부 frozen source는 그대로다. 옛 RL 실행 명령은 제공하지 않는다. 보존 결과는 [file_integrity](validation/file_integrity.json)에 있다.
 

@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from configs.schema import PPOConfig,EnvConfig
-from experiments.qwop import speed_campaign
+from experiments.qwop.html import speed_campaign
 
 
 class SpeedCampaignTest(unittest.TestCase):

@@ -68,7 +68,7 @@ Ruffle의 고정 버전 소스: [Math 구현](https://github.com/ruffle-rs/ruffl
 진행은 결과 폴더의 `status.json`에 기록한다. `environment_training.max_training_torso_distance_m`는 학습 중 최대 몸통 거리, `latest_eval`/`best_fast_eval`은 별도의 greedy 평가다. 완료 시 best/best_fast/final을 독립 평가한다. 게임 시간은 nominal 30Hz로 환산한다.
 
 ```powershell
-python -m experiments.qwop_flash.study --prepare --backend direct
+python -m experiments.qwop.flash.study --prepare --backend direct
 python -m runtime.study --manifest measurements/NEW_SCRATCH/manifest.json
 ```
 

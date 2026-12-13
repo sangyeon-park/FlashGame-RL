@@ -33,7 +33,7 @@ Flash는 느리게 실행됐지만 같은 프레임과 업데이트를 완료했
 
 Flash의 큰 세 입력은 `neck.motor_speed/10`, `leftElbow.motor_speed/10`, `rightElbow.motor_speed/10`이다. 목 RMS는 99,215.69, 두 팔꿈치 각각 RMS는 48,412.29였다. 이 큰 값이 관측된 행에서 해당 모터는 비활성 상태다.
 
-원본 `games/qwop_flash/assets/original/scripts/wck/Joint.as`의 spring 처리(247행 부근)는 `SetMotorSpeed(angle > 0 ? -1000000 : 1000000)`를 실행한다. direct 구현은 `games/qwop_flash/fast_scene.cjs:123`에서 이를 유지한다. 관측 export가 이를 10으로 나누면서 ±100,000이 된다. 이는 신체의 실제 각속도와 다른 모터 목표값/내부 캐시다. 기존 공통 인코딩의 `SCALES={}`는 추가 크기 조절을 하지 않는다.
+원본 `games/qwop/flash/assets/original/scripts/wck/Joint.as`의 spring 처리(247행 부근)는 `SetMotorSpeed(angle > 0 ? -1000000 : 1000000)`를 실행한다. direct 구현은 `games/qwop/flash/fast_scene.cjs:123`에서 이를 유지한다. 관측 export가 이를 10으로 나누면서 ±100,000이 된다. 이는 신체의 실제 각속도와 다른 모터 목표값/내부 캐시다. 기존 공통 인코딩의 `SCALES={}`는 추가 크기 조절을 하지 않는다.
 
 ## 2. 같은 Flash 상태에서 입력 세 개만 제거하면 초기 포화가 풀린다
 

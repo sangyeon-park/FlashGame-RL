@@ -27,7 +27,7 @@ def source_audit():
     changed = [p.as_posix() for p in paths if (original/p).read_bytes() != (exported/p).read_bytes()]
     if changed:
         raise AssertionError(f'Original physics source changed: {changed}')
-    from games.qwop_flash.build import method_span
+    from games.qwop.flash.build import method_span
     checked = []
     for filename, signature in (
         ('Horse.as', 'override public function update()'),
