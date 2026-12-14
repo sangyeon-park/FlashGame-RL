@@ -14,7 +14,12 @@
 | CLOP | `clop` | [clop/README.md](clop/README.md) | [games/clop](../games/clop) (원본 Nape: native C++ / Node / Ruffle) |
 | Dad 'n Me | `dadnme` | [dadnme/README.md](dadnme/README.md) | [games/dadnme](../games/dadnme) (headless AVM1 엔진) |
 | Fancy Pants Adventures | `fancypants` | [fancypants/README.md](fancypants/README.md) | [games/fancypants](../games/fancypants) (headless AVM1 엔진) |
-| 한국 Flash 게임 6종 | `ramen`, `mandu`, `nunbit`, `jukrim`, `gogi`, `lemonade` | [kflash/README.md](kflash/README.md) | [games/kflash](../games/kflash) (공용 AVM1 엔진) + `games/<id>/` |
+| 슈의 라면가게 | `ramen` | [ramen/README.md](ramen/README.md) | [games/ramen](../games/ramen) (MDP) + [games/kflash](../games/kflash) (공용 AVM1 엔진) |
+| 고향만두 만들기 | `mandu` | [mandu/README.md](mandu/README.md) | [games/mandu](../games/mandu) (MDP) + [games/kflash](../games/kflash) (공용 AVM1 엔진) |
+| 눈빛보내기 | `nunbit` | [nunbit/README.md](nunbit/README.md) | [games/nunbit](../games/nunbit) (MDP) + [games/kflash](../games/kflash) (공용 AVM1 엔진) |
+| 죽림고수 | `jukrim` | [jukrim/README.md](jukrim/README.md) | [games/jukrim](../games/jukrim) (MDP) + [games/kflash](../games/kflash) (공용 AVM1 엔진) |
+| 줌마의 고기굽기 | `gogi` | [gogi/README.md](gogi/README.md) | [games/gogi](../games/gogi) (MDP) + [games/kflash](../games/kflash) (공용 AVM1 엔진) |
+| 레모네이드 팔기 | `lemonade` | [lemonade/README.md](lemonade/README.md) | [games/lemonade](../games/lemonade) (MDP) + [games/kflash](../games/kflash) (공용 AVM1 엔진) |
 
 `flashgame-rl list`가 등록된 게임과 관측·행동 차원을 보여 준다.
 
@@ -34,7 +39,8 @@ envs/
 ├── clop/                # README, env, state, config, evaluate, gpu_env
 ├── dadnme/              # README, env, config, evaluate
 ├── fancypants/          # README, env, config, evaluate
-└── kflash/              # README; 여섯 게임이 같이 쓰는 env, config, evaluate
+├── kflash/              # README; 아래 여섯 게임이 같이 쓰는 env, config, evaluate
+└── ramen/ mandu/ nunbit/ jukrim/ gogi/ lemonade/   # 게임마다 README (MDP는 games/<id>/game.cjs)
 ```
 
 게임 폴더의 파일은 역할이 정해져 있다. 게임마다 필요한 것만 둔다.
@@ -48,8 +54,8 @@ envs/
 | `evaluate.py` | 원래 시작 상태에서의 평가 |
 | `README.md` | 게임, 목표, MDP, 최고 모델 |
 
-AVM1 엔진에서 도는 게임(Dad 'n Me, Fancy Pants, 한국 게임)은 관측과 보상을 엔진 쪽 JavaScript(`games/<id>/env_core.cjs`, `game.cjs`)에서 계산한다.
-엔진 안에서 한 번에 계산하는 편이 빠르기 때문이다. 이 경우 `envs/<game>/`에는 설정과 배치 연결만 있다.
+AVM1 엔진에서 도는 게임(Dad 'n Me, Fancy Pants, 라면가게·고향만두·눈빛보내기·죽림고수·고기굽기·레모네이드)은 관측과 보상을 엔진 쪽 JavaScript(`games/<id>/env_core.cjs`, `game.cjs`)에서 계산한다.
+엔진 안에서 한 번에 계산하는 편이 빠르기 때문이다. 이 경우 `envs/<game>/`에는 설정과 배치 연결만 있다. 여섯 한국 게임은 이 연결을 [`envs/kflash/`](kflash/README.md) 하나로 같이 쓴다.
 
 ## 공통 계약
 

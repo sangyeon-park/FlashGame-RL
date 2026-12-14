@@ -73,4 +73,5 @@ objects.
 
 `docs/media/*.webp` are 8-second silent excerpts of the best checkpoints playing the original games
 (see [`docs/media/README.md`](media/README.md)). They show the original game art; the games, their art and
-sound remain the property of their authors and are not covered by this repository's MIT License.
+sound remain the property of their authors and are not covered by this repository's MIT License. The full-episode videos
+linked from the game READMEs are GitHub attachments outside the repository and are covered the same way.

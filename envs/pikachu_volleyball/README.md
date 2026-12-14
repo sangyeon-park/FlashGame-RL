@@ -1,13 +1,19 @@
 # 피카츄 배구 (Pikachu Volleyball) — `pikachu-volleyball`
 
-![best model](../../docs/media/pikachu-volleyball.webp)
+https://github.com/user-attachments/assets/4843e6ee-08cf-450c-99a6-8c675608004f
+
+https://github.com/user-attachments/assets/bdc9694c-ccd8-4196-ab07-1e5aa10e0871
+
+<sub>한 경기 전체 (11분 12초, 15:8). GitHub 첨부 크기(10 MB) 때문에 두 부분(각 5분 36초)으로 나누고 432 px로 줄여 압축했다.</sub>
 
 최고 모델 [`checkpoints/pikachu-volleyball/best_left.pt`](../../checkpoints/pikachu-volleyball/best_left.pt),
 [`best_right.pt`](../../checkpoints/pikachu-volleyball/best_right.pt) (PPO, CUDA self-play iteration 1280, 5,368,709,120 step).
 코트마다 네트워크가 하나씩이다. 웹사이트의 공개 모델(왼쪽 v5 / 오른쪽 v6)을 상대로 로컬에서 20전 20승을 거뒀고,
 공식 사이트 대전에서도 10전 10승을 거뒀다.
 영상(왼쪽이 이 모델, 오른쪽이 사이트 v6)은 로컬에 고정한 사이트 사본에서 사이트의 렌더러로 그린 15:8 경기다.
-소리는 녹음하지 않았다.
+소리는 **재구성**이다. 같은 경기를 다시 돌리며 사이트의 소리 객체가 매 프레임 부른 재생·정지 호출을 기록하고,
+사이트의 원본 음원 파일을 사이트와 같은 음량·좌우 위치(스테레오 ±0.75)·압축기 구성으로 오프라인 렌더링했다.
+사이트 기본 설정대로 배경음악은 꺼져 있고 효과음만 나온다. 다시 돌린 경기의 점수·물리 프레임 수·영상 프레임 수가 녹화와 같았다.
 
 ## 게임
 

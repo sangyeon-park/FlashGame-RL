@@ -1,12 +1,14 @@
 # The Fancy Pants Adventures: World 1 — `fancypants`
 
-![best model](../../docs/media/fancypants.webp)
+https://github.com/user-attachments/assets/f7b245cc-44d7-4fa6-aa8f-459abaee714e
+
+<sub>한 에피소드 전체 (3분 4초), 원본 게임과 원본 소리. GitHub 첨부 크기(10 MB)에 맞춰 다시 압축했다.</sub>
 
 최고 모델 [`checkpoints/fancypants/best.pt`](../../checkpoints/fancypants/best.pt)
 (PPO + RND 탐험 보너스, CNN 정책 `fancypants_cnn`, route 보상, γ 0.999, 32,768,000 step).
 학습 중 평가 최고값은 경로 진행도 3.21이다. Level 1 → Bonus 2 → Level 2를 지나 **Bonus 4까지 가지만 World 1은 아직 깨지 못했다.**
 영상은 행동을 샘플링한 한 판(torch seed 5, 진행도 3.28, 5,517프레임)을 원본 SWF로 Ruffle web에서 재생한 것이다.
-엔진 trace가 모든 프레임에서 일치했다.
+엔진 trace가 모든 프레임에서 일치했다. 소리는 Ruffle web 믹서의 출력이다.
 
 ## 게임
 

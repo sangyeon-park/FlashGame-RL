@@ -1,10 +1,13 @@
 # 고군분투 (Struggling) — `struggling`
 
-![best model](../../docs/media/struggling.webp)
+https://github.com/user-attachments/assets/67494dd4-05a5-4db9-8105-ff1330fd51db
+
+<sub>한 에피소드 전체 (3분 57초, 엔딩까지), 원본 게임과 원본 소리. GitHub 첨부 크기(10 MB)에 맞춰 다시 압축했다.</sub>
 
 최고 모델 [`checkpoints/struggling/best.pt`](../../checkpoints/struggling/best.pt) (PQN, 27,852,800 step).
 평가 패턴 16개 중 15개에서 엔딩에 도달했다(클리어율 0.9375). 영상은 평가 에피소드 하나(6,949프레임, 1,063블록)의
 입력과 지형 추첨을 원본 SWF에서 그대로 재생한 것이다. 원본 엔진 로그와 simulator가 6,949프레임 전부에서 일치했다.
+소리는 Ruffle web 믹서의 출력을 이상적인 시계로 받은 것이다.
 
 ## 게임
 

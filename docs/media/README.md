@@ -7,7 +7,7 @@ original Pikachu Volleyball web build. The model sees the same inputs as in the 
 
 Each clip is an 8-second excerpt, letterboxed to 320×240 at 12 fps, without sound.
 They are cut from the full recordings by [`tools/video_analysis/make_readme_clips.py`](../../tools/video_analysis/make_readme_clips.py);
-the full recordings (with the original game's sound, except Pikachu Volleyball) stay in the untracked `measurements/` folder.
+the full recordings stay in the untracked `measurements/` folder.
 
 | Clip | Episode | Check | Recorder |
 |---|---|---|---|
@@ -21,5 +21,20 @@ the full recordings (with the original game's sound, except Pikachu Volleyball) 
 | `fancypants.webp` | sampled actions (torch seed 5), progress 3.28 (Bonus 4) | trace identical over 5,517 frames | `tools/benchmark/record_fancypants_ruffle.py` |
 | `ramen.webp` … `lemonade.webp` | one evaluation episode of each Korean game | trace identical through the episode | `tools/benchmark/record_kflash_ruffle.py` |
 
-The game art and sound in these clips belong to the original authors; the games themselves are not redistributed here
+## Full-episode videos
+
+Each game README starts with one **whole episode** as an MP4 video with sound. The videos are hosted as GitHub attachments
+(`github.com/user-attachments/...`), not in the repository. [`tools/video_analysis/make_readme_videos.py`](../../tools/video_analysis/make_readme_videos.py)
+re-encodes the full recordings to fit the 10 MB attachment limit (H.264/AAC; the frame rate is halved only for Dad 'n Me,
+the 11-minute Pikachu Volleyball match is split into two parts and the 38-minute Walk the Stork episode into eight).
+
+| Game | Sound |
+|---|---|
+| Walk the Stork, Struggling, Dad 'n Me, Fancy Pants, 슈의 라면가게, 고향만두 만들기, 눈빛보내기, 죽림고수, 줌마의 고기굽기, 레모네이드 팔기 | output of the Ruffle web audio mixer on the same ideal clock as the video |
+| QWOP (html) | the original page's WebAudio output, recorded with the screen |
+| CLOP | rebuilt from the original SWF sound effects at the recorded game events |
+| QWOP (flash) | rebuilt: the original ActionScript sound rules applied to the recorded episode, with the samples from the SWF |
+| Pikachu Volleyball | rebuilt: the site's sound calls logged while replaying the same match, rendered from the site's sound files with its volume, stereo pan and compressor; background music off (site default) |
+
+The game art and sound in these clips and videos belong to the original authors; the games themselves are not redistributed here
 (see the main README's license section).

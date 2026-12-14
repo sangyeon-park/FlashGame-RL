@@ -2,6 +2,39 @@
 
 A Gymnasium-compatible benchmark for learning state-based game policies, with native batched simulators and a common training/evaluation interface.
 
+## Best models
+
+Each clip is the best checkpoint of that game playing the **original game** (original SWF in Ruffle, or the original web build), driven by the same actions as in the simulator. Click a clip for the full recorded episode with sound, how the game works, its goal and the MDP.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><a href="envs/walk_the_stork/README.md"><img src="docs/media/walk-the-stork.webp" width="200" alt="Walk the Stork"><br><b>Walk the Stork</b></a><br><sub>78,010 m (PPO)</sub></td>
+    <td align="center" width="25%"><a href="envs/struggling/README.md"><img src="docs/media/struggling.webp" width="200" alt="Struggling"><br><b>Struggling</b></a><br><sub>clear rate 0.94 (PQN)</sub></td>
+    <td align="center" width="25%"><a href="envs/qwop/README.md"><img src="docs/media/qwop-html.webp" width="200" alt="QWOP (html)"><br><b>QWOP (html)</b></a><br><sub>100 m in 41.20 s</sub></td>
+    <td align="center" width="25%"><a href="envs/qwop/README.md"><img src="docs/media/qwop-flash.webp" width="200" alt="QWOP (flash)"><br><b>QWOP (flash)</b></a><br><sub>100 m in 51.13 s</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="envs/pikachu_volleyball/README.md"><img src="docs/media/pikachu-volleyball.webp" width="200" alt="Pikachu Volleyball"><br><b>Pikachu Volleyball</b></a><br><sub>20/20 vs site models</sub></td>
+    <td align="center" width="25%"><a href="envs/clop/README.md"><img src="docs/media/clop.webp" width="200" alt="CLOP"><br><b>CLOP</b></a><br><sub>finish in 40 s</sub></td>
+    <td align="center" width="25%"><a href="envs/dadnme/README.md"><img src="docs/media/dadnme.webp" width="200" alt="Dad 'n Me"><br><b>Dad 'n Me</b></a><br><sub>8/10 clears, 8 combo families</sub></td>
+    <td align="center" width="25%"><a href="envs/fancypants/README.md"><img src="docs/media/fancypants.webp" width="200" alt="Fancy Pants"><br><b>Fancy Pants</b></a><br><sub>reaches Bonus 4 (not cleared)</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="envs/ramen/README.md"><img src="docs/media/ramen.webp" width="200" alt="슈의 라면가게"><br><b>슈의 라면가게</b></a><br><sub>win, 15,000원</sub></td>
+    <td align="center" width="25%"><a href="envs/mandu/README.md"><img src="docs/media/mandu.webp" width="200" alt="고향만두 만들기"><br><b>고향만두 만들기</b></a><br><sub>success 1.0</sub></td>
+    <td align="center" width="25%"><a href="envs/nunbit/README.md"><img src="docs/media/nunbit.webp" width="200" alt="눈빛보내기"><br><b>눈빛보내기</b></a><br><sub>117,323 points</sub></td>
+    <td align="center" width="25%"><a href="envs/jukrim/README.md"><img src="docs/media/jukrim.webp" width="200" alt="죽림고수"><br><b>죽림고수</b></a><br><sub>10.1 s survival</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="envs/gogi/README.md"><img src="docs/media/gogi.webp" width="200" alt="줌마의 고기굽기"><br><b>줌마의 고기굽기</b></a><br><sub>8/8 clears (sampled)</sub></td>
+    <td align="center" width="25%"><a href="envs/lemonade/README.md"><img src="docs/media/lemonade.webp" width="200" alt="레모네이드 팔기"><br><b>레모네이드 팔기</b></a><br><sub>story finished, 14/14</sub></td>
+  </tr>
+</table>
+
+These clips are 8-second silent excerpts; each game's README shows one whole episode as a video with sound. Sources: [docs/media/README.md](docs/media/README.md). All environments: [envs/README.md](envs/README.md).
+
+## Games
+
 | Game ID | Version | Game source | Observation | Actions |
 |---|---|---|---:|---:|
 | `walk-the-stork` | | Flash SWF-derived physics | 3 | 3 |
@@ -12,42 +45,16 @@ A Gymnasium-compatible benchmark for learning state-based game policies, with na
 | `clop` | | Original-source Nape on CPU (Node or bit-identical native C++); experimental complete CUDA physics | 358 | 16 |
 | `dadnme` | | Original Dad 'n Me AVM1 bytecode on a headless engine (Node, native C++ or CUDA; frame-exact vs Ruffle web) | 256 | 36 |
 | `fancypants` | | Original Fancy Pants World 1 AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 1127 | 18 |
-| `ramen`, `mandu`, `nunbit`, `jukrim`, `gogi`, `lemonade` | | Six Korean Flash games on a shared AVM1 engine (frame-exact vs Ruffle web) | 23-169 | 2-21 |
+| `ramen` | | Original 슈의 라면가게 (Shu's Ramen Shop) AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 86 | 14 |
+| `mandu` | | Original 고향만두 만들기 (Gohyang Mandu) AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 59 | 17 |
+| `nunbit` | | Original 눈빛보내기 (Nunbit) AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 96 | 12 |
+| `jukrim` | | Original 죽림고수 (Jukrim Gosu) AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 80 | 9 |
+| `gogi` | | Original 줌마의 고기굽기 (Gogi) AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 169 | 21 |
+| `lemonade` | | Original 레모네이드 팔기 (Lemonade) AVM1 bytecode on the headless engine (frame-exact vs Ruffle web) | 23 | 2 |
 
 A game with several versions keeps one game ID: choose the version with `--version` on the command line (`flashgame-rl train --game qwop --version flash ...`), `version=` in `make`/`make_vector`/`make_tensor_env`/`resolve_config`, or `gym.make("FlashGameRL/QWOP-v0", version="flash")`. The default version keeps the plain ID; another version is stored as `<game>/<version>` (for example `qwop/flash`) in configs, checkpoints and the default run folder `runs/qwop/flash/`. Checkpoints saved under the former ID `qwop-flash` still load. The best trained model of each game is kept in [`checkpoints/`](checkpoints/README.md).
 
 Training runs use the simulators. A simulator evaluation is distinct from Ruffle playback, state injection or a recorded real-game attempt. Compact QWOP observations are not claimed to contain every hidden solver variable.
-
-## Best models
-
-Each clip is the best checkpoint of that game playing the **original game** (original SWF in Ruffle, or the original web build), driven by the same actions as in the simulator. Click a clip for how the game works, its goal and the MDP.
-
-<table>
-  <tr>
-    <td align="center" width="25%"><a href="envs/walk_the_stork/README.md"><img src="docs/media/walk-the-stork.webp" width="200" alt="Walk the Stork"><br><b>Walk the Stork</b></a><br><sub>78,010 m (PPO)</sub></td>
-    <td align="center" width="25%"><a href="envs/struggling/README.md"><img src="docs/media/struggling.webp" width="200" alt="Struggling"><br><b>Struggling</b></a><br><sub>clear rate 0.94 (PQN)</sub></td>
-    <td align="center" width="25%"><a href="envs/qwop/README.md"><img src="docs/media/qwop-html.webp" width="200" alt="QWOP (html)"><br><b>QWOP (html)</b></a><br><sub>100 m in 41.20 s</sub></td>
-    <td align="center" width="25%"><a href="envs/qwop/README.md"><img src="docs/media/qwop-flash.webp" width="200" alt="QWOP (flash)"><br><b>QWOP (flash)</b></a><br><sub>100 m in 51.13 s</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="25%"><a href="envs/pikachu_volleyball/README.md"><img src="docs/media/pikachu-volleyball.webp" width="200" alt="Pikachu Volleyball"><br><b>Pikachu Volleyball</b></a><br><sub>20/20 vs site models (silent)</sub></td>
-    <td align="center" width="25%"><a href="envs/clop/README.md"><img src="docs/media/clop.webp" width="200" alt="CLOP"><br><b>CLOP</b></a><br><sub>finish in 40 s</sub></td>
-    <td align="center" width="25%"><a href="envs/dadnme/README.md"><img src="docs/media/dadnme.webp" width="200" alt="Dad 'n Me"><br><b>Dad 'n Me</b></a><br><sub>8/10 clears, 8 combo families</sub></td>
-    <td align="center" width="25%"><a href="envs/fancypants/README.md"><img src="docs/media/fancypants.webp" width="200" alt="Fancy Pants"><br><b>Fancy Pants</b></a><br><sub>reaches Bonus 4 (not cleared)</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="25%"><a href="envs/kflash/README.md#슈의-라면가게--ramen"><img src="docs/media/ramen.webp" width="200" alt="슈의 라면가게"><br><b>슈의 라면가게</b></a><br><sub>win, 15,000원</sub></td>
-    <td align="center" width="25%"><a href="envs/kflash/README.md#고향만두-만들기--mandu"><img src="docs/media/mandu.webp" width="200" alt="고향만두 만들기"><br><b>고향만두 만들기</b></a><br><sub>success 1.0</sub></td>
-    <td align="center" width="25%"><a href="envs/kflash/README.md#눈빛보내기--nunbit"><img src="docs/media/nunbit.webp" width="200" alt="눈빛보내기"><br><b>눈빛보내기</b></a><br><sub>117,323 points</sub></td>
-    <td align="center" width="25%"><a href="envs/kflash/README.md#죽림고수--jukrim"><img src="docs/media/jukrim.webp" width="200" alt="죽림고수"><br><b>죽림고수</b></a><br><sub>10.1 s survival</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="25%"><a href="envs/kflash/README.md#줌마의-고기굽기--gogi"><img src="docs/media/gogi.webp" width="200" alt="줌마의 고기굽기"><br><b>줌마의 고기굽기</b></a><br><sub>8/8 clears (sampled)</sub></td>
-    <td align="center" width="25%"><a href="envs/kflash/README.md#레모네이드-팔기--lemonade"><img src="docs/media/lemonade.webp" width="200" alt="레모네이드 팔기"><br><b>레모네이드 팔기</b></a><br><sub>story finished, 14/14</sub></td>
-  </tr>
-</table>
-
-Clips are 8-second silent excerpts; their sources are listed in [docs/media/README.md](docs/media/README.md). All environments: [envs/README.md](envs/README.md).
 
 ## Install
 
@@ -230,4 +237,4 @@ Start with [envs/README.md](envs/README.md) and the game's own `envs/<game>/READ
 
 The code in this repository is released under the [MIT License](LICENSE). Bundled or adapted third-party code keeps its own license; see [source attribution](docs/SOURCES.md) and `algorithms/licenses/`.
 
-The games themselves (QWOP, CLOP, Walk the Stork, Struggling, Pikachu Volleyball, Dad 'n Me, Fancy Pants Adventures and the Korean Flash games) belong to their respective authors and publishers. This project is an unaffiliated research benchmark: it does not redistribute original game movies, scripts or art. Assets are downloaded from their public sources by the `fetch-*` commands or must be supplied locally, and the MIT License does not apply to them. The only original game imagery in the repository is the short silent gameplay clips in [`docs/media/`](docs/media/README.md), recorded from the trained models playing each game; the MIT License does not apply to them either.
+The games themselves (QWOP, CLOP, Walk the Stork, Struggling, Pikachu Volleyball, Dad 'n Me, Fancy Pants Adventures, 슈의 라면가게, 고향만두 만들기, 눈빛보내기, 죽림고수, 줌마의 고기굽기 and 레모네이드 팔기) belong to their respective authors and publishers. This project is an unaffiliated research benchmark: it does not redistribute original game movies, scripts or art. Assets are downloaded from their public sources by the `fetch-*` commands or must be supplied locally, and the MIT License does not apply to them. The only original game imagery in the repository is the short silent gameplay clips in [`docs/media/`](docs/media/README.md), recorded from the trained models playing each game. The full-episode videos with sound shown in the game READMEs are hosted as GitHub attachments, not in the repository. The MIT License applies to neither.

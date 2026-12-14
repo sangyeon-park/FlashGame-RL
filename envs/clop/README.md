@@ -1,6 +1,8 @@
 # CLOP — `clop`
 
-![best model](../../docs/media/clop.webp)
+https://github.com/user-attachments/assets/3f8847da-0fd4-4fb8-8722-eb808494bb35
+
+<sub>한 에피소드 전체 (44초, 결승까지). GitHub 첨부 크기(10 MB)에 맞춰 다시 압축했다.</sub>
 
 최고 모델 [`checkpoints/clop/best.pt`](../../checkpoints/clop/best.pt) (PPO, `math=web`, 속도 제곱 보상, 29,491,200 step).
 코스를 **2,400 업데이트**(물리 40초)에 완주한다(평가 클리어율 1.0). 영상은 원본 SWF를 Ruffle web에서 실행하고 같은 행동열을 넣은 녹화다.

@@ -2,9 +2,18 @@
 
 | `html` (기본) | `flash` |
 |---|---|
-| ![html best model](../../docs/media/qwop-html.webp) | ![flash best model](../../docs/media/qwop-flash.webp) |
 | [`checkpoints/qwop/html/best.pt`](../../checkpoints/qwop/html/best.pt) PPO, 29,900,800 step | [`checkpoints/qwop/flash/best.pt`](../../checkpoints/qwop/flash/best.pt) PPO, 25,804,800 step |
 | 100 m를 넘어지지 않고 완주, 게임 시간 **41.20초** (seed 10001). 원본 HTML5 게임에서 녹화 | 100 m 완주, 게임 시간 **51.13초** (seed 10001). 원본 Flash 물리 |
+
+**`html`** — 한 에피소드 전체 (47초). 원본 웹 페이지가 재생한 화면과 WebAudio 소리를 그대로 녹화했다.
+
+https://github.com/user-attachments/assets/ec7c4d4f-0302-446d-80b0-2417b9e11b53
+
+**`flash`** — 한 에피소드 전체 (54초). 원본 SWF를 Ruffle에서 재생한 화면이다. 소리는 **재구성**이다: 원본 ActionScript의 소리 규칙(머리 속도에 따른 관중 소리 음량, 넘어질 때 충격 속도에 따른 효과음)을 같은 에피소드의 기록에 적용하고, SWF에 든 원본 음원으로 합성했다. 이 판에서는 넘어지지 않아 관중 소리만 난다.
+
+https://github.com/user-attachments/assets/74876296-a463-4678-9715-37732ed1c516
+
+<sub>두 영상 모두 GitHub 첨부 크기(10 MB)에 맞춰 다시 압축했다.</sub>
 
 ## 게임
 

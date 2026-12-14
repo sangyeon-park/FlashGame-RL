@@ -1,10 +1,46 @@
 # 황새 걷기 (Walk the Stork) — `walk-the-stork`
 
-![best model](../../docs/media/walk-the-stork.webp)
+https://github.com/user-attachments/assets/37f75c0f-09b7-4e81-911c-88ae6df1c0f1
+
+<sub>한 에피소드 전체 (38분 7초, 넘어질 때까지)의 1/8 (0:00–4:46). 원본 게임과 원본 소리. GitHub 첨부 크기(10 MB) 때문에 8부분으로 나누어 압축했다.</sub>
+
+<details>
+<summary>나머지 7부분 (4:46–38:07)</summary>
+
+**2/8** (4:46–9:32)
+
+https://github.com/user-attachments/assets/b6d2b8a7-afcb-4c40-9980-9f8276acd5e4
+
+**3/8** (9:32–14:18)
+
+https://github.com/user-attachments/assets/3a707c2b-0ce9-4724-ab7b-dbb497823fb1
+
+**4/8** (14:18–19:03)
+
+https://github.com/user-attachments/assets/c199fc16-76aa-411b-8822-94dfe954db9b
+
+**5/8** (19:03–23:49)
+
+https://github.com/user-attachments/assets/a237eb18-b5f2-4e75-a028-e217b4a254e2
+
+**6/8** (23:49–28:35)
+
+https://github.com/user-attachments/assets/3c0852ed-d90c-4d54-a11c-8a899c51ab4e
+
+**7/8** (28:35–33:21)
+
+https://github.com/user-attachments/assets/957b8a1e-d328-456b-b819-7d4b89f718cc
+
+**8/8** (33:21–38:07)
+
+https://github.com/user-attachments/assets/001c924d-84d4-4e98-a2a8-464a0d979267
+
+</details>
 
 최고 모델 [`checkpoints/walk-the-stork/best.pt`](../../checkpoints/walk-the-stork/best.pt) (PPO, 24,985,600 step).
-원래 시작 상태에서 한 번의 결정적 에피소드로 **78,010 m**를 걷고 넘어졌다. 영상은 원본 SWF를 Ruffle에서 실행하고
-모델이 게임의 실제 상태를 받아 키를 고른 장면이다(위는 그중 8초).
+원래 시작 상태에서 한 번의 결정적 에피소드로 **78,010 m**(68,549프레임)를 걷고 넘어졌다. 영상은 이 에피소드 전체를 원본 SWF로 Ruffle web에서 실행하고
+모델이 매번 게임의 실제 상태를 받아 키를 고른 녹화다. 게임 화면의 최종 거리도 78,010 m로 simulator와 같았다.
+소리는 Ruffle web 믹서의 출력을 이상적인 시계로 받은 것이다.
 
 ## 게임
 

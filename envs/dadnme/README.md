@@ -1,6 +1,8 @@
 # Dad 'n Me — `dadnme`
 
-![best model](../../docs/media/dadnme.webp)
+https://github.com/user-attachments/assets/4685daab-6d97-453b-aa8a-3d2ba488b690
+
+<sub>한 에피소드 전체 (3분 35초, 클리어까지), 원본 게임과 원본 소리. GitHub 첨부 크기(10 MB)에 맞추려고 45 fps를 22.5 fps로 줄여 다시 압축했다.</sub>
 
 최고 모델 [`checkpoints/dadnme/best.pt`](../../checkpoints/dadnme/best.pt) (PPO, 보상 `combo_v5`, 말 적 포함, 시작부 사다리 보상, 12,288,000 step).
 greedy 10판 중 **8판을 클리어**했고(203–227초), 콤보 계열 8가지를 섞어 쓴다.
