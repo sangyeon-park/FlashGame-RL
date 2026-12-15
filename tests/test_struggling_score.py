@@ -9,6 +9,7 @@ import torch
 from configs.schema import EnvConfig
 from envs.struggling.env import VectorStrugglingEnv
 from games.struggling.simulator.score import CoinScore
+from tools.benchmark.replay_struggling import parse_scores, supply_coins
 
 
 class ScoreTests(unittest.TestCase):
@@ -29,6 +30,16 @@ class ScoreTests(unittest.TestCase):
         score.items[0,0,0]=132
         score.collect(np.array([365.]),np.array([0]),np.array([0.]),np.array([0]))
         self.assertEqual(score.scores[0],5)
+
+    def test_original_coin_layouts_replace_the_simulator_draw(self):
+        coins,scores=parse_scores(["REPLAY_COINS,10,3,32:133;;20","REPLAY_COINS,20,0,","REPLAY_SCORE,11,50"])
+        self.assertEqual(coins,[[[32,133],[],[20]],[]])
+        self.assertEqual(scores,{11:50})
+        score=CoinScore(1,1)
+        supply_coins(score,coins)
+        score.queue_pattern(0,[2,2,2])
+        self.assertEqual(score.pending[0],coins[0])
+        self.assertEqual(score.remaining[0,score.group[0]],2)
 
     def test_terminal_score_is_preserved_before_individual_autoreset(self):
         config=EnvConfig(.01,-1.,"divide_100","float64",None,20,1,game="struggling")

@@ -1,12 +1,13 @@
 # 고군분투 (Struggling) — `struggling`
 
-https://github.com/user-attachments/assets/67494dd4-05a5-4db9-8105-ff1330fd51db
+https://github.com/user-attachments/assets/f19261eb-b8ed-424c-98cc-c8e9d4cdad2c
 
 <sub>한 에피소드 전체 (3분 57초, 엔딩까지), 원본 게임과 원본 소리. GitHub 첨부 크기(10 MB)에 맞춰 다시 압축했다.</sub>
 
 최고 모델 [`checkpoints/struggling/best.pt`](../../checkpoints/struggling/best.pt) (PQN, 27,852,800 step).
 평가 패턴 16개 중 15개에서 엔딩에 도달했다(클리어율 0.9375). 영상은 평가 에피소드 하나(6,949프레임, 1,063블록)의
 입력과 지형 추첨을 원본 SWF에서 그대로 재생한 것이다. 원본 엔진 로그와 simulator가 6,949프레임 전부에서 일치했다.
+점수도 매 프레임 일치했다(최종 58,835점). 동전 배치는 원본 게임이 추첨한 것이다.
 소리는 Ruffle web 믹서의 출력을 이상적인 시계로 받은 것이다.
 
 ## 게임
@@ -32,6 +33,8 @@ Flash 게임 *고군분투*의 일반 모드. 고양이가 오른쪽으로 자�
 ## 목표
 
 - **게임 목표:** 죽지 않고 레벨 6의 엔딩까지 간다(동전 점수는 부가).
+- **점수 보호:** 원본은 `getTimer()`와 `Date`의 차이가 변하면 스피드핵으로 보고 점수 추가를 버린다. 가상 시계로 원본을 실행할 때는
+  두 시계가 함께 흘러야 점수가 정상으로 오른다(`record_ruffle_web.py`의 `pin_date=False`).
 - **학습 목표:** 생존 프레임을 최대화하고 엔딩 블록이 생성되면 성공으로 끝난다. 동전 점수는 보상에 넣지 않는다.
 
 ## MDP

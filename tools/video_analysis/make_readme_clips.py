@@ -19,7 +19,7 @@ M = PROJECT_ROOT/'measurements'
 # name: (recording, start seconds, length seconds)
 CLIPS = {
     'walk-the-stork': (M/'walk_the_stork_best_readme_20261214/walk_the_stork_original.mp4', 30, 8),
-    'struggling': (M/'struggling_best_readme_20261214/struggling_original.mp4', 150, 8),
+    'struggling': (M/'struggling_best_readme_20261215/struggling_original.mp4', 150, 8),
     'qwop-html': (M/'qwop_best_video_20261016/qwop_best_41p20s.mp4', 34, 8),
     'qwop-flash': (M/'qwop_flash_best_video_20261020/qwop_flash_best_fast_51_13s.mp4', 44, 8),
     'pikachu-volleyball': (M/'pikachu_best_readme_20261214/pikachu_original_silent.mp4', 20, 8),

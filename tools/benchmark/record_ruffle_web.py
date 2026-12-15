@@ -5,6 +5,7 @@
               physics; frames on which the game waits for the answer are not encoded.
   struggling: the replay SWF built by replay_struggling.py (recorded greedy inputs and map draws on
               the original game code); its engine log is checked with replay_struggling's verifier.
+              Date runs with the clock: the game drops score changes when Date and getTimer drift apart.
 
 Both run in Ruffle web 0.6.0 in headless Chrome on an ideal 30 fps clock. Frames come from Ruffle's
 renderer canvas and the sound from Ruffle's own mixer (reconstructed scheduling, not a device capture).
@@ -78,11 +79,12 @@ def stork_policy(checkpoint, buffer_steps):
 
 
 def record(out, swf, size, *, parameters=None, policy=None, token=None, frame_pattern=None, frames=None,
-           tail=0, stop_pattern=None, name='original.mp4'):
+           tail=0, stop_pattern=None, pin_date=True, name='original.mp4'):
     """Play `swf` in Ruffle web and encode one video frame per game frame.
 
     frame_pattern: a console line matching it marks a new game frame; ticks without one (the game is
     waiting for the policy) are not encoded. Without it every tick is a frame.
+    pin_date: an argument-less `new Date` stays at the seed time instead of running with the clock.
     """
     ffmpeg = _ffmpeg()
     width, height = size
@@ -133,7 +135,7 @@ def record(out, swf, size, *, parameters=None, policy=None, token=None, frame_pa
             browser = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required',
                 '--disable-background-timer-throttling', '--disable-renderer-backgrounding'])
             tab = browser.new_page(viewport=dict(width=width, height=height), device_scale_factor=1)
-            tab.add_init_script('window.rlSeedClock=0;')
+            tab.add_init_script(f'window.rlSeedClock=0;window.rlPinDate={str(pin_date).lower()};')
             tab.add_init_script(path=str(CLOCK))
             tab.route('**/*', lambda route: route.continue_() if route.request.url.startswith(local) else route.abort())
 
@@ -241,6 +243,7 @@ def main():
         from tools.benchmark.replay_struggling import verify_engine
         record_json = json.loads((out/'replay.json').read_text(encoding='utf-8'))
         report = record(out, out/'pqn_episode.swf', (640, 480), stop_pattern='REPLAY_ENDING_SCREEN', tail=150,
+                        pin_date=False,
                         name='struggling_original.mp4')
         report['verification'] = {k: v for k, v in verify_engine(record_json, out/'console.txt').items()
                                   if k not in ('errors', 'flash_sound_positions_ms')}

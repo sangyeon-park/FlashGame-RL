@@ -1,7 +1,9 @@
 // Deterministic browser clock and PCM sink for the unmodified Ruffle web audio mixer (Fancy Pants copy
 // of dadnme_capture_clock.js). Ruffle mixes its original SWF sounds into ping-pong AudioBuffers; we
 // copy those buffers and fire their completion callbacks on the same ideal clock as the frames.
-// An argument-less `new Date` returns window.rlSeedClock: Ruffle seeds AVM1 random() from it.
+// An argument-less `new Date` returns window.rlSeedClock (Ruffle seeds AVM1 random() from it), or, with
+// window.rlPinDate false, rlSeedClock + rlClock like a browser clock. Games that compare Date with getTimer
+// (NHN SecurityNumber speed-hack check in Struggling) need the running Date.
 window.rlClock = 0;
 window.rlRaf = new Map();
 window.rlNextRaf = 1;
@@ -13,7 +15,7 @@ Object.defineProperty(performance, 'now', {value: () => window.rlClock});
 {
   const RealDate = Date;
   class SeedDate extends RealDate {
-    constructor(...a) { if (a.length) super(...a); else super(window.rlSeedClock); }
+    constructor(...a) { if (a.length) super(...a); else super(window.rlPinDate === false ? window.rlSeedClock + window.rlClock : window.rlSeedClock); }
     static now() { return epoch + window.rlClock; }
   }
   window.Date = SeedDate;

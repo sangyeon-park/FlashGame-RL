@@ -38,11 +38,14 @@ class CoinScore:
         for idx in np.flatnonzero(mask):
             self.pending[idx]=[]
 
+    def draw_columns(self, choices):
+        return choices[self.rng.integers(len(choices))] if choices else []
+
     def queue_pattern(self, idx, pattern):
         if self.pending[idx]:
             return
         choices=TEMPLATES.get(tuple(pattern),[])
-        columns=choices[self.rng.integers(len(choices))] if choices else []
+        columns=self.draw_columns(choices)
         self.pending[idx]=list(columns)
         self.group[idx]=(self.group[idx]+1)%9
         gold=sum(v<100 for column in columns for v in column)

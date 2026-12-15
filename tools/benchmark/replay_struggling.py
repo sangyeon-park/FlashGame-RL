@@ -101,6 +101,19 @@ def build(record, output, tools):
         "  var pattern = _root.replayMaps[_root.replayMapIndex++];\n"
         '  trace("REPLAY_MAP,"+_root.probeFrame+","+level+","+pattern.join(":"));\n'
         "  return pattern.concat();\n};")
+    # Coin layouts stay the original random draws; log them so the score can be checked frame by frame.
+    script = script.replace('wrapProbe("gRun_EnterFrame");',
+        'var replayGetItem = ItemData.prototype.getItem;\n'
+        'ItemData.prototype.getItem = function(map) {\n'
+        '  var columns = replayGetItem.apply(this,arguments);\n'
+        '  var text = [];\n'
+        '  for (var i=0; i<columns.length; i++) { text.push(columns[i].join(":")); }\n'
+        '  trace("REPLAY_COINS,"+_root.probeFrame+","+columns.length+","+text.join(";"));\n'
+        '  return columns;\n};\n'
+        'wrapProbe("gRun_EnterFrame");', 1)
+    script = script.replace('trace("STRUGGLE_AFTER,"+_root.probeFrame+",stage,"+probeState(this));',
+        'trace("STRUGGLE_AFTER,"+_root.probeFrame+",stage,"+probeState(this));\n'
+        '  trace("REPLAY_SCORE,"+_root.probeFrame+","+this.score._num);')
     buttons = json.dumps(record["actions"], separators=(",", ":"))
     script = script.replace("_root.probeFrame = 0;",
         f"_root.replayActions = {buttons};\n_root.replayButton = 0;\n_root.probeFrame = 0;")
@@ -143,11 +156,36 @@ def build(record, output, tools):
                   replay_swf_sha256=digest(target))
 
 
+def parse_scores(lines):
+    """Coin layouts drawn by the original game, in order, and its displayed score after each stage callback."""
+    coins, scores = [], {}
+    for line in lines:
+        if "REPLAY_COINS," in line:
+            _, count, text = line.split("REPLAY_COINS,", 1)[1].split(",")
+            columns = text.strip().split(";") if int(count) else []
+            coins.append([[int(v) for v in column.split(":") if v] for column in columns])
+        elif "REPLAY_SCORE," in line:
+            frame, score = line.split("REPLAY_SCORE,", 1)[1].split(",")
+            scores[int(frame)] = int(float(score))
+    return coins, scores
+
+
+def supply_coins(coin_score, coins):
+    """Make CoinScore use the given layouts instead of its own draws."""
+    layouts = iter(coins)
+
+    def draw(choices):
+        return next(layouts, [])
+    coin_score.draw_columns = draw
+
+
 def verify_engine(record, log):
     states, deaths, finishes = {}, [], []
     ending = False
     audio_volume, audio_positions = None, []
-    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+    lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+    coins, scores = parse_scores(lines)
+    for line in lines:
         if "REPLAY_AUDIO_INIT," in line:
             audio_volume = float(line.split("REPLAY_AUDIO_INIT,", 1)[1])
         if "REPLAY_AUDIO_PROGRESS," in line:
@@ -168,10 +206,15 @@ def verify_engine(record, log):
             # Model termination is at finish entry, before later character callbacks.
             states[frame] = row[2:]
     env = replay_env(record)
+    supply_coins(env.coin_score, coins)
     errors, maximum = [], 0.
+    score_errors = 0
     fields = ("y", "dy", "mode", "click", "tx", "ty", "level", "count", "nextway", "rotation")
     for frame, action in enumerate(record["actions"], 1):
         env.step(np.array([action]), autoreset=False)
+        if scores.get(frame) != int(env.coin_score.scores[0]):
+            score_errors += 1
+            errors.append(dict(frame=frame, field="score", model=int(env.coin_score.scores[0]), engine=scores.get(frame)))
         row = states.get(frame)
         if row is None:
             errors.append(dict(frame=frame, field="missing_engine_frame"))
@@ -206,6 +249,7 @@ def verify_engine(record, log):
         swf_sha256=record["replay_swf_sha256"], engine_log=str(log.resolve()),
         flash_sound_volume=audio_volume, flash_sound_positions_ms=audio_positions,
         flash_audio_playback_observed=audio_playing,
+        final_score=scores.get(record["frames"]), model_score=int(env.coin_score.scores[0]), score_error_count=score_errors,
         error_count=len(errors), errors=errors[:30],
         scope="Original-start native SWF replay of recorded PQN inputs and evaluated map sequence; original coin randomness retained")
 

@@ -18,7 +18,7 @@ M = ROOT/'measurements'
 SOURCES = {
     'walk-the-stork': (M/'walk_the_stork_full_episode_20261214/walk_the_stork_original.mp4', M/'walk_the_stork_full_episode_20261214/original_audio.wav',
                        {'parts': 8}),
-    'struggling': (M/'struggling_best_readme_20261214/struggling_original.mp4', M/'struggling_best_readme_20261214/original_audio.wav', {}),
+    'struggling': (M/'struggling_best_readme_20261215/struggling_original.mp4', M/'struggling_best_readme_20261215/original_audio.wav', {}),
     'qwop-html': (M/'qwop_best_native_timer_20261016/qwop_native_audio.mp4', None, {}),
     'qwop-flash': (M/'qwop_flash_best_video_20261020/qwop_flash_best_fast_51_13s.mp4',
                    M/'qwop_flash_best_video_20261020/original_audio.wav', {}),

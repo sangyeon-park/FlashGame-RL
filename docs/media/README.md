@@ -12,7 +12,7 @@ the full recordings stay in the untracked `measurements/` folder.
 | Clip | Episode | Check | Recorder |
 |---|---|---|---|
 | `walk-the-stork.webp` | deterministic model-only run from the original start, 78,010 m | policy served live to the SWF; 0 faults, 0 replans | `tools/benchmark/record_ruffle_web.py stork` |
-| `struggling.webp` | evaluation pattern replay, level cleared | 6,949 frames compared, max error 7.1e-14 | `tools/benchmark/record_ruffle_web.py struggling` |
+| `struggling.webp` | evaluation pattern replay, level cleared | 6,949 frames compared, max error 7.1e-14; on-screen score equal on every frame (58,835) | `tools/benchmark/record_ruffle_web.py struggling` |
 | `qwop-html.webp` | seed 10001, 100 m in 41.20 s | original web page in Chrome | one-off script kept with the recording |
 | `qwop-flash.webp` | seed 10001, 100 m in 51.13 s | original SWF in Ruffle | one-off script kept with the recording |
 | `pikachu-volleyball.webp` | left: best model, right: website model v6; 15:8 | score and 14,884 physics frames match the comparison run; silent | pinned site snapshot, site renderer |
